@@ -14,6 +14,9 @@ const REPORT: Report = {
     ],
     removed: [test],
     deletedFiles: [{ file: 'tests/orders/limit-order.test.ts', tests: 2 }],
+    copiedBodies: [{ added: test, existing: test }],
+    addedEmpty: [test],
+    addedWithoutAssertions: [test],
     assertsNothing: [{ ...test, from: 1 }],
     rewritten: [{ file: 'tests/strategies/crossover.test.ts', removed: 1, added: 2 }],
     renamed: [{ from: test, to: { ...test, name: 'orders > fills a market order at the last trade' } }],
@@ -42,6 +45,19 @@ describe("the scan's report, as the comment step reads it", () => {
       },
     };
     expect(parseReport(JSON.parse(JSON.stringify(outsideConfigs)))).toEqual(outsideConfigs);
+  });
+
+  it('reads reports written before added-body checks', () => {
+    const { copiedBodies, addedEmpty, addedWithoutAssertions, ...older } = REPORT.sections;
+    expect(copiedBodies).toHaveLength(1);
+    expect(addedEmpty).toHaveLength(1);
+    expect(addedWithoutAssertions).toHaveLength(1);
+    expect(parseReport({ ...REPORT, sections: older }).sections).toEqual({
+      ...older,
+      copiedBodies: [],
+      addedEmpty: [],
+      addedWithoutAssertions: [],
+    });
   });
 
   // A pull request from a fork runs its own copy of the workflow that writes the report.

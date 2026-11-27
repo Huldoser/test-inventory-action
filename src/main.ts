@@ -94,7 +94,16 @@ export async function scanPullRequest(context: Context): Promise<void> {
   const pull = event.pull_request;
   if (!pull) {
     appendFileSync(summary, 'test-inventory reports on `pull_request` events; this run had none to compare.\n');
-    setOutputs(env, { 'wont-run': 0, 'turned-off': 0, removed: 0, 'asserts-nothing': 0, 'report-dir': '' });
+    setOutputs(env, {
+      'wont-run': 0,
+      'turned-off': 0,
+      removed: 0,
+      'asserts-nothing': 0,
+      'copied-bodies': 0,
+      'added-without-assertions': 0,
+      'added-empty': 0,
+      'report-dir': '',
+    });
     return;
   }
   const workspace = required(env, 'GITHUB_WORKSPACE');
@@ -118,7 +127,16 @@ export async function scanPullRequest(context: Context): Promise<void> {
     } catch (error) {
       if (!signal.aborted) throw error;
       appendFileSync(summary, `test-inventory stopped scanning after ${minutes} minutes, the time limit; no report.\n`);
-      setOutputs(env, { 'wont-run': 0, 'turned-off': 0, removed: 0, 'asserts-nothing': 0, 'report-dir': '' });
+      setOutputs(env, {
+        'wont-run': 0,
+        'turned-off': 0,
+        removed: 0,
+        'asserts-nothing': 0,
+        'copied-bodies': 0,
+        'added-without-assertions': 0,
+        'added-empty': 0,
+        'report-dir': '',
+      });
       return;
     }
     const [baseScan, headScan] = scans;
@@ -149,6 +167,9 @@ export async function scanPullRequest(context: Context): Promise<void> {
       'turned-off': turnedOffCount(sections),
       removed: sections.removed.length,
       'asserts-nothing': sections.assertsNothing.length,
+      'copied-bodies': sections.copiedBodies.length,
+      'added-without-assertions': sections.addedWithoutAssertions.length,
+      'added-empty': sections.addedEmpty.length,
       'report-dir': reportDir,
     });
   } finally {

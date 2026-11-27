@@ -20,6 +20,9 @@ const EMPTY: Sections = {
   removed: [],
   deletedFiles: [],
   assertsNothing: [],
+  copiedBodies: [],
+  addedWithoutAssertions: [],
+  addedEmpty: [],
   rewritten: [],
   renamed: [],
   helpersChanged: [],
@@ -66,6 +69,14 @@ describe('the comment and job summary', () => {
       removed: [t('rsi › is 0 when prices only fall', 'tests/indicators/rsi.test.ts', 16)],
       deletedFiles: [{ file: 'tests/orders/limit-order.test.ts', tests: 1 }],
       assertsNothing: [{ ...t('portfolio › reports unrealised P&L', 'tests/portfolio/pnl.test.ts', 2), from: 1 }],
+      copiedBodies: [
+        {
+          added: t('orders › clears the closing auction', 'tests/auction.test.ts', 13),
+          existing: t('orders › clears the opening auction', 'tests/auction.test.ts', 5),
+        },
+      ],
+      addedEmpty: [t('opens the auction', 'tests/auction.test.ts', 27)],
+      addedWithoutAssertions: [t('orders › rejects a late auction order', 'tests/auction.test.ts', 22)],
       rewritten: [{ file: 'tests/strategies/crossover.test.ts', removed: 1, added: 2 }],
       renamed: [
         {
@@ -211,7 +222,7 @@ describe('the verdict at the top', () => {
       SOURCE,
     );
     expect(body).toContain(
-      "> **9 tests need a look before this merges:** 1 won't run, 1 is turned off, 2 were removed, 3 were in 2 deleted files and 2 have no assertions left.",
+      "> **9 findings need a look before this merges:** 1 won't run, 1 is turned off, 2 were removed, 3 were in 2 deleted files and 2 have no assertions left.",
     );
     expect(body).toContain('· node:test 22.12.0 ·');
   });
@@ -226,7 +237,7 @@ describe('the verdict at the top', () => {
       COMMENT_LIMIT,
       SOURCE,
     );
-    expect(body).toContain('> **1 test needs a look before this merges:** 1 has no assertions left.');
+    expect(body).toContain('> **1 finding needs a look before this merges:** 1 has no assertions left.');
     expect(body).toContain(
       '[`app/(shop)/checkout.test.tsx:4`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/app/%28shop%29/checkout.test.tsx#L4)',
     );

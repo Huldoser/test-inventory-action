@@ -106,9 +106,22 @@ export function renderReport(sections, facts, limit, source) {
                 `${agree(deleted, 'was', 'were')} in ${sections.deletedFiles.length === 1 ? 'a deleted file' : `${sections.deletedFiles.length} deleted files`}`,
             sections.assertsNothing.length > 0 &&
                 agree(sections.assertsNothing.length, 'has no assertions left', 'have no assertions left'),
+            sections.copiedBodies.length > 0 &&
+                agree(sections.copiedBodies.length, 'matches an existing body', 'match existing bodies'),
+            sections.addedEmpty.length > 0 &&
+                agree(sections.addedEmpty.length, 'has an empty callback', 'have empty callbacks'),
+            sections.addedWithoutAssertions.length > 0 &&
+                agree(sections.addedWithoutAssertions.length, 'has no assertion call in its added body', 'have no assertion calls in their added bodies'),
         ].filter((part) => part !== false);
-        const total = wontRun + turnedOff + sections.removed.length + deleted + sections.assertsNothing.length;
-        lines.push('> [!WARNING]', `> **${agree(total, 'test needs', 'tests need')} a look before this merges:** ${series(parts)}.`, '>', '> This is a heads-up, not a failing check; it updates on every push.', '');
+        const total = wontRun +
+            turnedOff +
+            sections.removed.length +
+            deleted +
+            sections.assertsNothing.length +
+            sections.copiedBodies.length +
+            sections.addedWithoutAssertions.length +
+            sections.addedEmpty.length;
+        lines.push('> [!WARNING]', `> **${agree(total, 'finding needs', 'findings need')} a look before this merges:** ${series(parts)}.`, '>', '> This is a heads-up, not a failing check; it updates on every push.', '');
     }
     /**
      * A visible section: its heading with the count, a line on what it means and what to do about it, and the docs page
@@ -161,6 +174,23 @@ export function renderReport(sections, facts, limit, source) {
     if (sections.assertsNothing.length > 0) {
         section('No assertions left', plural(sections.assertsNothing.length, 'test'), 'Tests that had `expect` calls and now have none, so they pass unless the code throws. Add an `expect` back, or remove the test.', 'reference/output#what-the-body-does');
         rowsOf(['Test', 'Location', 'Had'], sections.assertsNothing.map((item) => [text(item.name), atHead(item), plural(item.from, '`expect` call')]));
+    }
+    if (sections.copiedBodies.length > 0) {
+        section('Added with matching bodies', plural(sections.copiedBodies.length, 'test'), 'Each new test has the same callback code as a test retained from the base. Check the inputs and setup at each location.', 'guide/diff#matches-and-changes');
+        rowsOf(['Added test', 'Location', 'Existing test', 'Location'], sections.copiedBodies.map(({ added, existing }) => [
+            text(added.name),
+            atHead(added),
+            text(existing.name),
+            atHead(existing),
+        ]));
+    }
+    if (sections.addedEmpty.length > 0) {
+        section('Added with empty callbacks', plural(sections.addedEmpty.length, 'test'), 'These active tests supply a callback with no statements. A wrapper or hook can still perform checks.', 'reference/output#what-the-body-does');
+        rowsOf(['Test', 'Location'], sections.addedEmpty.map((item) => [text(item.name), atHead(item)]));
+    }
+    if (sections.addedWithoutAssertions.length > 0) {
+        section('Added without assertion calls', plural(sections.addedWithoutAssertions.length, 'test'), 'These added active tests have no assertion calls in their inspected callbacks. Hooks can still assert.', 'reference/output#what-the-body-does');
+        rowsOf(['Test', 'Location'], sections.addedWithoutAssertions.map((item) => [text(item.name), atHead(item)]));
     }
     const details = (title, count, header, rows, align) => {
         if (rows.length > 0)

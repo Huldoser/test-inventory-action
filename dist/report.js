@@ -86,6 +86,12 @@ export function parseReport(value) {
                 ...testRef(entry, at),
                 from: count(object(entry, at).from, `${at}.from`),
             })),
+            copiedBodies: array(sections.copiedBodies === undefined ? [] : sections.copiedBodies, 'copiedBodies', (entry, at) => {
+                const pair = object(entry, at);
+                return { added: testRef(pair.added, `${at}.added`), existing: testRef(pair.existing, `${at}.existing`) };
+            }),
+            addedEmpty: array(sections.addedEmpty === undefined ? [] : sections.addedEmpty, 'addedEmpty', testRef),
+            addedWithoutAssertions: array(sections.addedWithoutAssertions === undefined ? [] : sections.addedWithoutAssertions, 'addedWithoutAssertions', testRef),
             rewritten: array(sections.rewritten, 'rewritten', (entry, at) => {
                 const file = object(entry, at);
                 return {

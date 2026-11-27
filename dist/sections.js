@@ -1,8 +1,18 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { diffInventories } from 'test-inventory';
+import { FIXTURE_PATH } from "./statuses.js";
 /** The sections the comment shows; the others are collapsed. */
-export const VISIBLE = ['wontRun', 'turnedOff', 'removed', 'deletedFiles', 'assertsNothing'];
+export const VISIBLE = [
+    'wontRun',
+    'turnedOff',
+    'removed',
+    'deletedFiles',
+    'assertsNothing',
+    'copiedBodies',
+    'addedEmpty',
+    'addedWithoutAssertions',
+];
 const ref = (test) => ({
     name: [...test.suitePath, test.title].join(' › '),
     file: test.relativeFilePath,
@@ -56,6 +66,9 @@ export function sectionsOf(base, head, changedFiles) {
         removed: [],
         deletedFiles: [],
         assertsNothing: [],
+        copiedBodies: [],
+        addedEmpty: [],
+        addedWithoutAssertions: [],
         rewritten: [],
         renamed: [],
         helpersChanged: [],
@@ -86,6 +99,20 @@ export function sectionsOf(base, head, changedFiles) {
     }
     const removed = [];
     const added = [];
+    const reviewable = (test) => !wontRun.has(test.relativeFilePath) && !FIXTURE_PATH.test(test.relativeFilePath);
+    const recordAddition = (test, framework) => {
+        added.push(test);
+        if (!reviewable(test) || !test.isActive || test.isBenchmark || test.isTypeTest)
+            return;
+        if (framework === 'playwright' || framework === 'cypress' || framework === 'node')
+            return;
+        if ('hasAssertionCall' in test) {
+            if (test.hasAssertionCall === false)
+                sections.addedWithoutAssertions.push(ref(test));
+        }
+        else if (test.hasEmptyBody)
+            sections.addedEmpty.push(ref(test));
+    };
     const turnedOff = new Map();
     const helpers = new Map();
     const frameworks = new Set([...Object.keys(base.inventories), ...Object.keys(head.inventories)]);
@@ -93,14 +120,32 @@ export function sectionsOf(base, head, changedFiles) {
         const before = base.inventories[framework];
         const after = head.inventories[framework];
         if (!before || !after) {
-            added.push(...(after?.tests ?? []));
+            for (const test of after?.tests ?? [])
+                recordAddition(test, framework);
             removed.push(...(before?.tests ?? []));
             continue;
         }
-        for (const change of diffInventories(before, after).changes) {
+        const diff = diffInventories(before, after);
+        const previousBodies = new Map(before.tests.map((test) => [test.id, test.bodyHash]));
+        const retained = new Map();
+        for (const test of after.tests) {
+            if (test.bodyHash &&
+                !test.hasEmptyBody &&
+                reviewable(test) &&
+                test.declaredAt === null &&
+                previousBodies.get(test.id) === test.bodyHash &&
+                !retained.has(test.bodyHash))
+                retained.set(test.bodyHash, ref(test));
+        }
+        for (const change of diff.changes) {
             if (change.match === null) {
-                if (change.after)
-                    added.push(change.after);
+                if (change.after) {
+                    const test = change.after;
+                    recordAddition(test, framework);
+                    const original = test.bodyHash && retained.get(test.bodyHash);
+                    if (original && test.declaredAt === null && reviewable(test))
+                        sections.copiedBodies.push({ added: ref(test), existing: original });
+                }
                 else
                     removed.push(change.before);
                 continue;
@@ -170,6 +215,9 @@ export function sectionsOf(base, head, changedFiles) {
         .filter((test) => !wontRun.has(test.relativeFilePath) && !rewritten.has(test.relativeFilePath))
         .map(ref)
         .sort(byLocation);
+    sections.copiedBodies.sort((a, b) => byLocation(a.added, b.added));
+    sections.addedEmpty.sort(byLocation);
+    sections.addedWithoutAssertions.sort(byLocation);
     sections.removed.sort(byLocation);
     sections.assertsNothing.sort(byLocation);
     sections.fewerAssertions.sort(byLocation);
