@@ -1,5 +1,15 @@
 # test-inventory-action
 
+## 0.3.0
+
+### Minor Changes
+
+- Report added tests whose callbacks match a retained test or whose active callbacks contain no assertion calls. Link to the matching test and expose counts as action outputs.
+
+### Patch Changes
+
+- Scan with [test-inventory 0.13.0](https://github.com/Huldoser/test-inventory/releases/tag/v0.13.0). Reports follow runner configs selected in GitHub Actions workflows and locally assigned Mocha registration methods, and keep collected tests when dependency analysis fails.
+
 ## 0.2.6
 
 ### Patch Changes
