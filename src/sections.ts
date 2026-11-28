@@ -161,9 +161,8 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
     added.push(test);
     if (!reviewable(test) || !test.isActive || test.isBenchmark || test.isTypeTest) return;
     if (framework === 'playwright' || framework === 'cypress' || framework === 'node') return;
-    if ('hasAssertionCall' in test) {
-      if (test.hasAssertionCall === false) sections.addedWithoutAssertions.push(ref(test));
-    } else if (test.hasEmptyBody) sections.addedEmpty.push(ref(test));
+    if (test.hasEmptyBody) sections.addedEmpty.push(ref(test));
+    else if (test.hasAssertionCall === false) sections.addedWithoutAssertions.push(ref(test));
   };
   const turnedOff = new Map<string, Omit<Sections['turnedOff'][number], 'tests'> & { tests: TestRecord[] }>();
   const helpers = new Map<string, TestRef[]>();

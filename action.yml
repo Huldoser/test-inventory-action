@@ -40,10 +40,10 @@ outputs:
     description: Added tests with the same nonempty callback code as a retained test.
     value: ${{ steps.run.outputs.copied-bodies }}
   added-empty:
-    description: Added active tests with empty callbacks when the scanner has no assertion analysis.
+    description: Added active tests with empty callbacks.
     value: ${{ steps.run.outputs.added-empty }}
   added-without-assertions:
-    description: Added active tests with no assertion calls detected in a fully inspected callback.
+    description: Added active tests with no assertion calls detected in a fully inspected, nonempty callback.
     value: ${{ steps.run.outputs.added-without-assertions }}
   report-dir:
     description: The folder holding report.json, to upload as the artifact comment mode reads.

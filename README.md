@@ -23,8 +23,8 @@ The comment shows what a reviewer should look at:
 - **Test files deleted**.
 - **No assertions left**: tests that had `expect` calls and now have none.
 - **Added with matching bodies**: a new test has the same callback code as a retained test of the same runner, ignoring whitespace and comments. The comment links to both. Inputs and hooks may differ. Invocations of shared test declarations are excluded.
-- **Added with empty callbacks**: the pinned scanner reports that the added callback has no statements. A wrapper or hook can still perform checks. Scanners with assertion analysis use the following section instead.
-- **Added without assertion calls**: a new active test has an inspectable callback without an assertion call. Scanners with assertion analysis omit unknown helpers. Playwright, Cypress, node:test, benchmarks and type tests are excluded.
+- **Added with empty callbacks**: the scanner reports that the added callback has no statements. A wrapper or hook can still perform checks.
+- **Added without assertion calls**: a new active test has an inspected, nonempty callback without an assertion call. Unknown helpers are left out. Playwright, Cypress, node:test, benchmarks and type tests are excluded.
 
 The added-body checks omit fixture, template, example, mock and benchmark directories.
 

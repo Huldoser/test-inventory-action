@@ -386,7 +386,7 @@ describe("a pull request's test changes, by section", () => {
           inventories: {
             vitest: {
               ...inventory,
-              tests: [{ ...inventory.tests[1], hasAssertionCall } as (typeof inventory.tests)[number]],
+              tests: [{ ...inventory.tests[1], hasAssertionCall }],
             },
           },
         },

@@ -106,12 +106,10 @@ export function sectionsOf(base, head, changedFiles) {
             return;
         if (framework === 'playwright' || framework === 'cypress' || framework === 'node')
             return;
-        if ('hasAssertionCall' in test) {
-            if (test.hasAssertionCall === false)
-                sections.addedWithoutAssertions.push(ref(test));
-        }
-        else if (test.hasEmptyBody)
+        if (test.hasEmptyBody)
             sections.addedEmpty.push(ref(test));
+        else if (test.hasAssertionCall === false)
+            sections.addedWithoutAssertions.push(ref(test));
     };
     const turnedOff = new Map();
     const helpers = new Map();
