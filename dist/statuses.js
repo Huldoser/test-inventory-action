@@ -1,4 +1,4 @@
-const FIXTURE_PATH = /(?:^|\/)(?:__)?(?:fixtures?|templates?|examples?|benchmarks?|bench|mocks?)(?:__)?\//i;
+export const FIXTURE_PATH = /(?:^|\/)(?:__)?(?:fixtures?|templates?|examples?|benchmarks?|bench|mocks?)(?:__)?\//i;
 const TYPE_TEST = /[-.](?:test|spec)-d\.[cm]?[jt]sx?$/;
 /**
  * The status of each file that a runner's scan reports as `file-not-run`. A file counts as collected only when a config

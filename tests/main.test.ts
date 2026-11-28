@@ -72,10 +72,10 @@ describe('scan mode, in a pull_request workflow', () => {
     });
     expect(await main({ ...env, GITHUB_WORKSPACE: pr.root, MODE: 'scan' })).toBe('Scanned the pull request.');
     expect(read(files.summary)).toContain(
-      "> **3 tests need a look before this merges:** 1 won't run, 1 is turned off and 1 was in a deleted file.",
+      "> **3 findings need a look before this merges:** 1 won't run, 1 is turned off and 1 was in a deleted file.",
     );
     expect(read(files.output)).toBe(
-      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\nreport-dir=${files.reportDir}\n`,
+      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=${files.reportDir}\n`,
     );
     const report = JSON.parse(read(path.join(files.reportDir, 'report.json'))) as { number: number; head: string };
     expect(report).toMatchObject({ number: 42, head: pr.head, repository: 'trading-desk/strategy-engine' });
@@ -103,7 +103,7 @@ describe('scan mode, in a pull_request workflow', () => {
     });
     await scanPullRequest(context({ ...env, GITHUB_WORKSPACE: pr.root }));
     expect(read(files.output)).toContain('turned-off=1\nremoved=0\n');
-    expect(read(files.summary)).toContain('> **1 test needs a look before this merges:** 1 is turned off.');
+    expect(read(files.summary)).toContain('> **1 finding needs a look before this merges:** 1 is turned off.');
     expect(read(files.summary)).toContain(
       `base [\`${pr.main.slice(0, 7)}\`](https://github.com/trading-desk/strategy-engine/commit/${pr.main}) → head`,
     );
@@ -127,7 +127,7 @@ describe('scan mode, in a pull_request workflow', () => {
     expect(routes).toEqual([
       `https://api.github.com/repos/trading-desk/strategy-engine/compare/main...${head}?per_page=1`,
     ]);
-    expect(read(files.summary)).toContain('> **1 test needs a look before this merges:** 1 is turned off.');
+    expect(read(files.summary)).toContain('> **1 finding needs a look before this merges:** 1 is turned off.');
   });
 
   // A private repository's checkout keeps no credentials when `persist-credentials` is false, as the README has it.
@@ -181,7 +181,9 @@ describe('scan mode, in a pull_request workflow', () => {
     expect(read(files.summary)).toBe(
       'test-inventory reports on `pull_request` events; this run had none to compare.\n',
     );
-    expect(read(files.output)).toBe('wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\nreport-dir=\n');
+    expect(read(files.output)).toBe(
+      'wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=\n',
+    );
   });
 
   it('needs the variables GitHub Actions sets, and scans when no mode is given', async () => {

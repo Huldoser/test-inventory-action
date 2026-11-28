@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { diffInventories, type Framework, type TestRecord, type TestState } from 'test-inventory';
+import { FIXTURE_PATH } from './statuses.ts';
 import type { RevisionScan } from './scan.ts';
 
 /** A test, as the comment names it. */
@@ -33,6 +34,9 @@ export interface Sections {
   deletedFiles: { file: string; tests: number }[];
   /** Tests that had assertions and now have none. */
   assertsNothing: (TestRef & { from: number })[];
+  copiedBodies: { added: TestRef; existing: TestRef }[];
+  addedEmpty: TestRef[];
+  addedWithoutAssertions: TestRef[];
   /** Files where tests were removed and others added: rewritten, renamed and edited, or replaced. */
   rewritten: { file: string; removed: number; added: number }[];
   renamed: { from: TestRef; to: TestRef }[];
@@ -43,7 +47,16 @@ export interface Sections {
 }
 
 /** The sections the comment shows; the others are collapsed. */
-export const VISIBLE = ['wontRun', 'turnedOff', 'removed', 'deletedFiles', 'assertsNothing'] as const;
+export const VISIBLE = [
+  'wontRun',
+  'turnedOff',
+  'removed',
+  'deletedFiles',
+  'assertsNothing',
+  'copiedBodies',
+  'addedEmpty',
+  'addedWithoutAssertions',
+] as const;
 
 const ref = (test: TestRecord): TestRef => ({
   name: [...test.suitePath, test.title].join(' › '),
@@ -108,6 +121,9 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
     removed: [],
     deletedFiles: [],
     assertsNothing: [],
+    copiedBodies: [],
+    addedEmpty: [],
+    addedWithoutAssertions: [],
     rewritten: [],
     renamed: [],
     helpersChanged: [],
@@ -139,6 +155,16 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
 
   const removed: TestRecord[] = [];
   const added: TestRecord[] = [];
+  const reviewable = (test: TestRecord) =>
+    !wontRun.has(test.relativeFilePath) && !FIXTURE_PATH.test(test.relativeFilePath);
+  const recordAddition = (test: TestRecord, framework: Framework) => {
+    added.push(test);
+    if (!reviewable(test) || !test.isActive || test.isBenchmark || test.isTypeTest) return;
+    if (framework === 'playwright' || framework === 'cypress' || framework === 'node') return;
+    if ('hasAssertionCall' in test) {
+      if (test.hasAssertionCall === false) sections.addedWithoutAssertions.push(ref(test));
+    } else if (test.hasEmptyBody) sections.addedEmpty.push(ref(test));
+  };
   const turnedOff = new Map<string, Omit<Sections['turnedOff'][number], 'tests'> & { tests: TestRecord[] }>();
   const helpers = new Map<string, TestRef[]>();
   const frameworks = new Set([...Object.keys(base.inventories), ...Object.keys(head.inventories)]) as Set<Framework>;
@@ -146,14 +172,33 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
     const before = base.inventories[framework];
     const after = head.inventories[framework];
     if (!before || !after) {
-      added.push(...(after?.tests ?? []));
+      for (const test of after?.tests ?? []) recordAddition(test, framework);
       removed.push(...(before?.tests ?? []));
       continue;
     }
-    for (const change of diffInventories(before, after).changes) {
+    const diff = diffInventories(before, after);
+    const previousBodies = new Map(before.tests.map((test) => [test.id, test.bodyHash]));
+    const retained = new Map<string, TestRef>();
+    for (const test of after.tests) {
+      if (
+        test.bodyHash &&
+        !test.hasEmptyBody &&
+        reviewable(test) &&
+        test.declaredAt === null &&
+        previousBodies.get(test.id) === test.bodyHash &&
+        !retained.has(test.bodyHash)
+      )
+        retained.set(test.bodyHash, ref(test));
+    }
+    for (const change of diff.changes) {
       if (change.match === null) {
-        if (change.after) added.push(change.after);
-        else removed.push(change.before);
+        if (change.after) {
+          const test = change.after;
+          recordAddition(test, framework);
+          const original = test.bodyHash && retained.get(test.bodyHash);
+          if (original && test.declaredAt === null && reviewable(test))
+            sections.copiedBodies.push({ added: ref(test), existing: original });
+        } else removed.push(change.before);
         continue;
       }
       const { kinds, before: was, after: now } = change;
@@ -215,6 +260,9 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
     .filter((test) => !wontRun.has(test.relativeFilePath) && !rewritten.has(test.relativeFilePath))
     .map(ref)
     .sort(byLocation);
+  sections.copiedBodies.sort((a, b) => byLocation(a.added, b.added));
+  sections.addedEmpty.sort(byLocation);
+  sections.addedWithoutAssertions.sort(byLocation);
   sections.removed.sort(byLocation);
   sections.assertsNothing.sort(byLocation);
   sections.fewerAssertions.sort(byLocation);

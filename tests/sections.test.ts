@@ -111,6 +111,8 @@ describe("a pull request's test changes, by section", () => {
             "name": "fills at the last trade",
           },
         ],
+        "addedEmpty": [],
+        "addedWithoutAssertions": [],
         "assertsNothing": [
           {
             "file": "tests/portfolio/pnl.test.ts",
@@ -119,6 +121,7 @@ describe("a pull request's test changes, by section", () => {
             "name": "reports unrealised P&L",
           },
         ],
+        "copiedBodies": [],
         "deletedFiles": [
           {
             "file": "tests/orders/limit-order.test.ts",
@@ -293,6 +296,105 @@ describe("a pull request's test changes, by section", () => {
         ],
       },
     ]);
+  });
+
+  it('identifies added tests that repeat a retained body or have an empty callback', async () => {
+    const file = 'tests/orders/quotes.test.ts';
+    const existing = [
+      "import { expect, it } from 'vitest';",
+      "it('quotes the closing price', () => { expect(quote()).toBe(100); });",
+      "it('opens the book', () => {});",
+    ].join('\n');
+    const updated = [
+      existing,
+      "it('quotes the opening price', () => { expect(quote()).toBe(100); });",
+      "it('rejects a crossed quote', () => { /* add the regression here */ });",
+      "it.skip('waits for the auction', () => {});",
+      "it('uses the broker assertion helper', () => checkQuote());",
+      "it('quotes the intraday price', () => { expect(quote()).toBe(100); });",
+    ].join('\n');
+    const sections = await compare(
+      { 'package.json': VITEST_PACKAGE, 'vitest.config.ts': CONFIG, [file]: existing },
+      { [file]: updated },
+      [file],
+    );
+    expect(sections.copiedBodies).toEqual([
+      {
+        added: { name: 'quotes the opening price', file, line: 4 },
+        existing: { name: 'quotes the closing price', file, line: 2 },
+      },
+      {
+        added: { name: 'quotes the intraday price', file, line: 8 },
+        existing: { name: 'quotes the closing price', file, line: 2 },
+      },
+    ]);
+    expect(sections.addedEmpty).toEqual([{ name: 'rejects a crossed quote', file, line: 5 }]);
+    expect(isQuiet(sections)).toBe(false);
+  });
+
+  it('leaves out tests registered by a shared contract when a second spec invokes that contract', async () => {
+    const contract =
+      "import { it, expect } from 'vitest'; export function fees() { it('charges commission', () => expect(commission()).toBe(1)); }";
+    const first = 'tests/orders/paper.test.ts';
+    const second = 'tests/orders/live.test.ts';
+    const registration = (title: string) =>
+      `import { it, expect } from 'vitest'; import { fees } from './fees'; fees(); it('${title}', () => expect('${title}').toBeTruthy());`;
+    const sections = await compare(
+      {
+        'package.json': VITEST_PACKAGE,
+        'vitest.config.ts': CONFIG,
+        'tests/orders/fees.ts': contract,
+        [first]: registration('paper quote'),
+      },
+      { [second]: registration('live quote') },
+      [second],
+    );
+    expect(sections.added.map((test) => test.file)).toContain(second);
+    expect(sections.copiedBodies).toEqual([]);
+  });
+
+  it('leaves example callbacks out of added body findings even when the runner collects them', async () => {
+    const file = 'tests/orders/quotes.test.ts';
+    const sample = 'tests/fixtures/trading/quotes.test.ts';
+    const callback = "import { it, expect } from 'vitest'; it('quotes a spread', () => expect(2).toBe(2));";
+    const sections = await compare(
+      { 'package.json': VITEST_PACKAGE, 'vitest.config.ts': CONFIG, [file]: callback },
+      { [sample]: callback + "\nit('opens a sample order', () => {});" },
+      [sample],
+    );
+    expect(sections.added).toHaveLength(2);
+    expect(sections.addedEmpty).toEqual([]);
+    expect(sections.copiedBodies).toEqual([]);
+  });
+
+  it('reports only callbacks a scanner with assertion analysis has proved free of calls to assertions', async () => {
+    const root = folder();
+    write(root, {
+      'package.json': VITEST_PACKAGE,
+      'vitest.config.ts': CONFIG,
+      'tests/pnl/fees.test.ts': FEES_TEST('    void 1.52;'),
+    });
+    const scan = await scanRevision(root, discover(root), AbortSignal.timeout(60_000));
+    const inventory = scan.inventories.vitest;
+    if (!inventory) throw new Error('The quote fixture should produce a Vitest inventory');
+    const base = { root, inventories: {}, statuses: new Map() };
+    const compareAssertion = (hasAssertionCall: boolean | null) =>
+      sectionsOf(
+        base,
+        {
+          ...scan,
+          inventories: {
+            vitest: {
+              ...inventory,
+              tests: [{ ...inventory.tests[1], hasAssertionCall } as (typeof inventory.tests)[number]],
+            },
+          },
+        },
+        [],
+      );
+    expect(compareAssertion(false).addedWithoutAssertions).toHaveLength(1);
+    expect(compareAssertion(null).addedWithoutAssertions).toEqual([]);
+    expect(compareAssertion(true).addedWithoutAssertions).toEqual([]);
   });
 
   it('is quiet when no test changed', async () => {

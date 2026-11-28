@@ -8,7 +8,7 @@ import type { Framework, Inventory } from 'test-inventory';
  */
 export type FileStatus = 'wont-run' | 'collected-by-another-runner' | 'fixture' | 'type-test' | 'runner-without-config';
 
-const FIXTURE_PATH = /(?:^|\/)(?:__)?(?:fixtures?|templates?|examples?|benchmarks?|bench|mocks?)(?:__)?\//i;
+export const FIXTURE_PATH = /(?:^|\/)(?:__)?(?:fixtures?|templates?|examples?|benchmarks?|bench|mocks?)(?:__)?\//i;
 const TYPE_TEST = /[-.](?:test|spec)-d\.[cm]?[jt]sx?$/;
 
 /**

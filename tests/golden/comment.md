@@ -2,7 +2,7 @@
 ### <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-dark.svg"><img src="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-light.svg" alt="" width="20" height="20" align="top"></picture> Test changes
 
 > [!WARNING]
-> **14 tests need a look before this merges:** 7 won't run, 4 are turned off, 1 was removed, 1 was in a deleted file and 1 has no assertions left.
+> **17 findings need a look before this merges:** 7 won't run, 4 are turned off, 1 was removed, 1 was in a deleted file, 1 has no assertions left, 1 matches an existing body, 1 has an empty callback and 1 has no assertion call in its added body.
 >
 > This is a heads-up, not a failing check; it updates on every push.
 
@@ -60,6 +60,30 @@
 | Test | Location | Had |
 | --- | --- | --- |
 | portfolio › reports unrealised P&amp;L | [`tests/portfolio/pnl.test.ts:2`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/portfolio/pnl.test.ts#L2) | 1 `expect` call |
+
+#### Added with matching bodies · 1 test
+
+<sub>Each new test has the same callback code as a test retained from the base. Check the inputs and setup at each location. [Docs](https://huldoser.github.io/test-inventory/guide/diff#matches-and-changes)</sub>
+
+| Added test | Location | Existing test | Location |
+| --- | --- | --- | --- |
+| orders › clears the closing auction | [`tests/auction.test.ts:13`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/auction.test.ts#L13) | orders › clears the opening auction | [`tests/auction.test.ts:5`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/auction.test.ts#L5) |
+
+#### Added with empty callbacks · 1 test
+
+<sub>These active tests supply a callback with no statements. A wrapper or hook can still perform checks. [Docs](https://huldoser.github.io/test-inventory/reference/output#what-the-body-does)</sub>
+
+| Test | Location |
+| --- | --- |
+| opens the auction | [`tests/auction.test.ts:27`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/auction.test.ts#L27) |
+
+#### Added without assertion calls · 1 test
+
+<sub>These added active tests have no assertion calls in their inspected callbacks. Hooks can still assert. [Docs](https://huldoser.github.io/test-inventory/reference/output#what-the-body-does)</sub>
+
+| Test | Location |
+| --- | --- |
+| orders › rejects a late auction order | [`tests/auction.test.ts:22`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/auction.test.ts#L22) |
 
 <details><summary><b>Rewritten or replaced in the same file</b> · 1 file</summary>
 
