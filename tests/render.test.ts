@@ -273,3 +273,11 @@ describe('text from the scanned project', () => {
     expect(code('a ``double`` tick')).toBe('```a ``double`` tick```');
   });
 });
+
+it('uses a note when added callbacks without runtime assertions are the only finding', () => {
+  const inspection = t('orders › infers the settlement type', 'tests/settlement.spec.ts', 14);
+  const body = renderReport({ ...EMPTY, addedWithoutAssertions: [inspection] }, FACTS, COMMENT_LIMIT, SOURCE);
+  expect(body).toContain('> [!NOTE]\n> 1 added callback has no runtime assertion call.');
+  expect(body).toContain('check types at compile time');
+  expect(body).toContain('assertions in a hook');
+});

@@ -2,7 +2,7 @@
 ### <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-dark.svg"><img src="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-light.svg" alt="" width="20" height="20" align="top"></picture> Test changes
 
 > [!WARNING]
-> **17 findings need a look before this merges:** 7 won't run, 4 are turned off, 1 was removed, 1 was in a deleted file, 1 has no assertions left, 1 matches an existing body, 1 has an empty callback and 1 has no assertion call in its added body.
+> **17 findings need a look before this merges:** 7 won't run, 4 are turned off, 1 was removed, 1 was in a deleted file, 1 has no assertions left, 1 matches an existing body, 1 has an empty callback and 1 added callback has no runtime assertion call.
 >
 > This is a heads-up, not a failing check; it updates on every push.
 
@@ -77,9 +77,9 @@
 | --- | --- |
 | opens the auction | [`tests/auction.test.ts:27`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/auction.test.ts#L27) |
 
-#### Added without assertion calls · 1 test
+#### Added callbacks without runtime assertions · 1 test
 
-<sub>These added active tests have no assertion calls in their inspected callbacks. Hooks can still assert. [Docs](https://huldoser.github.io/test-inventory/reference/output#what-the-body-does)</sub>
+<sub>The scanner found no runtime assertion call in these callbacks. A test can check types at compile time or rely on assertions in a hook. [Docs](https://huldoser.github.io/test-inventory/reference/output#what-the-body-does)</sub>
 
 | Test | Location |
 | --- | --- |

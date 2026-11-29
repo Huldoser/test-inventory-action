@@ -43,7 +43,7 @@ outputs:
     description: Added active tests with empty callbacks.
     value: ${{ steps.run.outputs.added-empty }}
   added-without-assertions:
-    description: Added active tests with no assertion calls detected in a fully inspected, nonempty callback.
+    description: Added active tests with no runtime assertion calls detected in a fully inspected, nonempty callback.
     value: ${{ steps.run.outputs.added-without-assertions }}
   report-dir:
     description: The folder holding report.json, to upload as the artifact comment mode reads.
