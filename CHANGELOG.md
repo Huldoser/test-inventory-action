@@ -1,5 +1,12 @@
 # test-inventory-action
 
+## 0.3.1
+
+### Patch Changes
+
+- Explain in pull request comments that an added callback without runtime assertions can check types at compile time or rely on a hook. Show a note when these callbacks are the only finding.
+- Scan with [test-inventory 0.13.1](https://github.com/Huldoser/test-inventory/releases/tag/v0.13.1). Reports can find tests selected through local reusable workflows and shell `exec`, and recognize assertions through TypeScript casts and Node assertion imports.
+
 ## 0.3.0
 
 ### Minor Changes
