@@ -24,7 +24,7 @@ The comment shows what a reviewer should look at:
 - **No assertions left**: tests that had `expect` calls and now have none.
 - **Added with matching bodies**: a new test has the same callback code as a retained test of the same runner, ignoring whitespace and comments. The comment links to both. Inputs and hooks may differ. Invocations of shared test declarations are excluded.
 - **Added with empty callbacks**: the scanner reports that the added callback has no statements. A wrapper or hook can still perform checks.
-- **Added without assertion calls**: a new active test has an inspected, nonempty callback without an assertion call. Unknown helpers are left out. Playwright, Cypress, node:test, benchmarks and type tests are excluded.
+- **Added callbacks without runtime assertions**: the scanner found no runtime assertion call in an active, nonempty callback. TypeScript can check types at compile time, and a hook can assert at runtime. The comment uses a note when this is the only finding. The scan excludes opaque helpers, Playwright, Cypress, node:test, benchmarks and tests the runner identifies as type tests.
 
 The added-body checks omit fixture, template, example, mock and benchmark directories.
 

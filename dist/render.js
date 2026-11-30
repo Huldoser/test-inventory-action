@@ -98,6 +98,7 @@ export function renderReport(sections, facts, limit, source) {
         lines.push('> [!NOTE]', '> No test stops running, is turned off, removed or left without assertions in this pull request.', '');
     }
     else {
+        const runtimeAssertions = agree(sections.addedWithoutAssertions.length, 'added callback has no runtime assertion call', 'added callbacks have no runtime assertion calls');
         const parts = [
             wontRun > 0 && `${wontRun} won't run`,
             turnedOff > 0 && agree(turnedOff, 'is turned off', 'are turned off'),
@@ -110,8 +111,7 @@ export function renderReport(sections, facts, limit, source) {
                 agree(sections.copiedBodies.length, 'matches an existing body', 'match existing bodies'),
             sections.addedEmpty.length > 0 &&
                 agree(sections.addedEmpty.length, 'has an empty callback', 'have empty callbacks'),
-            sections.addedWithoutAssertions.length > 0 &&
-                agree(sections.addedWithoutAssertions.length, 'has no assertion call in its added body', 'have no assertion calls in their added bodies'),
+            sections.addedWithoutAssertions.length > 0 && runtimeAssertions,
         ].filter((part) => part !== false);
         const total = wontRun +
             turnedOff +
@@ -121,7 +121,12 @@ export function renderReport(sections, facts, limit, source) {
             sections.copiedBodies.length +
             sections.addedWithoutAssertions.length +
             sections.addedEmpty.length;
-        lines.push('> [!WARNING]', `> **${agree(total, 'finding needs', 'findings need')} a look before this merges:** ${series(parts)}.`, '>', '> This is a heads-up, not a failing check; it updates on every push.', '');
+        if (total === sections.addedWithoutAssertions.length) {
+            lines.push('> [!NOTE]', `> ${runtimeAssertions}. TypeScript may check the types at compile time.`, '');
+        }
+        else {
+            lines.push('> [!WARNING]', `> **${agree(total, 'finding needs', 'findings need')} a look before this merges:** ${series(parts)}.`, '>', '> This is a heads-up, not a failing check; it updates on every push.', '');
+        }
     }
     /**
      * A visible section: its heading with the count, a line on what it means and what to do about it, and the docs page
@@ -189,7 +194,7 @@ export function renderReport(sections, facts, limit, source) {
         rowsOf(['Test', 'Location'], sections.addedEmpty.map((item) => [text(item.name), atHead(item)]));
     }
     if (sections.addedWithoutAssertions.length > 0) {
-        section('Added without assertion calls', plural(sections.addedWithoutAssertions.length, 'test'), 'These added active tests have no assertion calls in their inspected callbacks. Hooks can still assert.', 'reference/output#what-the-body-does');
+        section('Added callbacks without runtime assertions', plural(sections.addedWithoutAssertions.length, 'test'), 'The scanner found no runtime assertion call in these callbacks. A test can check types at compile time or rely on assertions in a hook.', 'reference/output#what-the-body-does');
         rowsOf(['Test', 'Location'], sections.addedWithoutAssertions.map((item) => [text(item.name), atHead(item)]));
     }
     const details = (title, count, header, rows, align) => {
