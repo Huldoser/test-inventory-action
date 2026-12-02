@@ -44,7 +44,8 @@ jobs:
   test:
     name: Test (Node ${{ matrix.node }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    # A macOS job takes a few minutes, so one that hangs there ends sooner.
+    timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 10 || 20 }}
     strategy:
       fail-fast: false
       matrix:
