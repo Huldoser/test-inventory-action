@@ -1,0 +1,31 @@
+# After the version PR merges: gh workflow run release.yml --ref main
+# This publishes a GitHub Release. Verify the Marketplace listing separately.
+name: Release Action
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: publish-action-release
+      cancel-in-progress: false
+    permissions:
+      contents: write # create the exact version tag and its GitHub Release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Publish the version in package.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release.ts
