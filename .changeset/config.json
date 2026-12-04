@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/@changesets/config@4/schema.json",
   "changelog": ["@changesets/changelog-github", { "repo": "Huldoser/test-inventory-action", "disableThanks": true }],
   "commit": false,
+  "privatePackages": { "version": true, "tag": false },
   "access": "restricted",
   "baseBranch": "main"
 }

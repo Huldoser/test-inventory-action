@@ -1,5 +1,11 @@
 # test-inventory-action
 
+## 0.3.2
+
+### Patch Changes
+
+- Scan pull requests with [test-inventory 0.13.2](https://github.com/Huldoser/test-inventory/releases/tag/v0.13.2). Reports use the corrected Mocha globs and WebdriverIO 10.2 exclusions, and account for dot folders in Bun, Jasmine and Playwright projects.
+
 ## 0.3.1
 
 ### Patch Changes
