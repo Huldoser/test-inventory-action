@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { releaseNotes, nextStep } from '../scripts/release.ts';
+import { releaseNotes, nextStep, waitForStep } from '../scripts/release.ts';
 
 const changelog =
   '# test-inventory-action\n\n## 0.4.0\n\n### Minor Changes\n\n- Report options tests.\n\n## 0.3.1\n\n- Previous release.';
@@ -47,4 +47,23 @@ it('refuses stale main, a conflicting tag, an orphan release or conflicting rele
     expect(() => plan(tagged, [{ ...published, ...change }])).toThrow(/release/i);
   }
   expect(() => plan(tagged, [published, published])).toThrow(/release/i);
+});
+
+it('retries verification until the expected release state settles or attempts are exhausted', async () => {
+  const sleeps: number[] = [];
+  const sleep = (ms: number) => {
+    sleeps.push(ms);
+    return Promise.resolve();
+  };
+  expect(await waitForStep(() => 'done', 'done', { attempts: 3, delayMs: 10, sleep })).toBe('done');
+  expect(sleeps).toEqual([]);
+
+  const states = ['create release', 'create release', 'done'] as const;
+  let index = 0;
+  expect(await waitForStep(() => states[index++], 'done', { attempts: 4, delayMs: 25, sleep })).toBe('done');
+  expect(sleeps).toEqual([25, 25]);
+
+  sleeps.length = 0;
+  expect(await waitForStep(() => 'create release', 'done', { attempts: 3, delayMs: 5, sleep })).toBe('create release');
+  expect(sleeps).toEqual([5, 5]);
 });
