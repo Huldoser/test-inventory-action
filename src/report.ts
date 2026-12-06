@@ -108,6 +108,25 @@ export function parseReport(value: unknown): Report {
         ...testRef(entry, at),
         from: count(object(entry, at).from, `${at}.from`),
       })),
+      focused: array(sections.focused === undefined ? [] : sections.focused, 'focused', testRef),
+      vacuousAssertions: array(
+        sections.vacuousAssertions === undefined ? [] : sections.vacuousAssertions,
+        'vacuousAssertions',
+        (entry, at) => ({
+          ...testRef(entry, at),
+          count: count(object(entry, at).count, `${at}.count`),
+        }),
+      ),
+      weakenedAssertions: array(
+        sections.weakenedAssertions === undefined ? [] : sections.weakenedAssertions,
+        'weakenedAssertions',
+        (entry, at) => ({
+          ...testRef(entry, at),
+          weak: count(object(entry, at).weak, `${at}.weak`),
+          specificFrom: count(object(entry, at).specificFrom, `${at}.specificFrom`),
+          specificTo: count(object(entry, at).specificTo, `${at}.specificTo`),
+        }),
+      ),
       copiedBodies: array(
         sections.copiedBodies === undefined ? [] : sections.copiedBodies,
         'copiedBodies',

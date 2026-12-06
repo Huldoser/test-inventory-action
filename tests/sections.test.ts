@@ -137,6 +137,7 @@ describe("a pull request's test changes, by section", () => {
             "to": 1,
           },
         ],
+        "focused": [],
         "helpersChanged": [
           {
             "file": "src/pnl/fees.ts",
@@ -207,6 +208,15 @@ describe("a pull request's test changes, by section", () => {
             "was": null,
           },
         ],
+        "vacuousAssertions": [
+          {
+            "count": 1,
+            "file": "tests/orders/market-order.test.ts",
+            "line": 2,
+            "name": "fills at the last trade",
+          },
+        ],
+        "weakenedAssertions": [],
         "wontRun": [
           {
             "change": "new",
@@ -395,6 +405,39 @@ describe("a pull request's test changes, by section", () => {
     expect(compareAssertion(false).addedWithoutAssertions).toHaveLength(1);
     expect(compareAssertion(null).addedWithoutAssertions).toEqual([]);
     expect(compareAssertion(true).addedWithoutAssertions).toEqual([]);
+  });
+
+  it('reports newly focused tests, vacuous assertions and weakened assertions', async () => {
+    const file = 'tests/orders/integrity.test.ts';
+    const before = [
+      "import { expect, it } from 'vitest';",
+      "it('checks market fill', () => { expect(order.price).toBe(100); });",
+      "it('checks stop trigger', () => { expect(order.price).toBe(100); expect(order.qty).toBe(10); });",
+      "it('checks guard addition', () => { expect(order.price).toBe(100); });",
+      "it('checks slippage cap', () => { expect(order.slippage).toBe(0.01); });",
+    ].join('\n');
+    const after = [
+      "import { expect, it } from 'vitest';",
+      "it.only('checks market fill', () => { expect(order.price).toBe(100); });",
+      "it('checks stop trigger', () => { expect(order.price).toBeDefined(); expect(order.qty).toBe(10); });",
+      "it('checks guard addition', () => { expect(order).toBeDefined(); expect(order.price).toBe(100); });",
+      "it('checks slippage cap', () => { expect(order.slippage).toBe(order.slippage); });",
+      "it('adds vacuous check', () => { expect(true).toBe(true); });",
+      "it.only('adds focused test', () => { expect(order.qty).toBe(10); });",
+    ].join('\n');
+    const sections = await compare(
+      { 'package.json': VITEST_PACKAGE, 'vitest.config.ts': CONFIG, [file]: before },
+      { [file]: after },
+      [file],
+    );
+    expect(sections.focused.map((item) => item.name)).toEqual(['checks market fill', 'adds focused test']);
+    expect(sections.vacuousAssertions).toEqual([
+      { name: 'checks slippage cap', file, line: 5, count: 1 },
+      { name: 'adds vacuous check', file, line: 6, count: 1 },
+    ]);
+    expect(sections.weakenedAssertions).toEqual([
+      { name: 'checks stop trigger', file, line: 3, weak: 1, specificFrom: 2, specificTo: 1 },
+    ]);
   });
 
   it('is quiet when no test changed', async () => {

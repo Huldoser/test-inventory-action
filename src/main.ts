@@ -80,12 +80,53 @@ async function baseOf(context: Context, pull: PullRequestEvent, workspace: strin
   return github.mergeBase(required(env, 'GITHUB_REPOSITORY'), pull.base.ref, pull.head.sha);
 }
 
+const ZERO_COUNTS = {
+  'wont-run': 0,
+  'turned-off': 0,
+  removed: 0,
+  'asserts-nothing': 0,
+  focused: 0,
+  'vacuous-assertions': 0,
+  'weakened-assertions': 0,
+  'copied-bodies': 0,
+  'added-without-assertions': 0,
+  'added-empty': 0,
+} as const;
+
+export type GateKey = keyof typeof ZERO_COUNTS;
+const GATE_KEYS = new Set<string>(Object.keys(ZERO_COUNTS));
+
+/** Parses `fail-on` and returns any configured finding gates with nonzero counts. */
+export function evaluateFailOn(failOn: string | undefined, counts: Record<GateKey, number>): GateKey[] {
+  const tokens = (failOn ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (tokens.length === 0) return [];
+  const selected = new Set<GateKey>();
+  for (const token of tokens) {
+    if (token === 'any') {
+      for (const key of GATE_KEYS) selected.add(key as GateKey);
+    } else if (GATE_KEYS.has(token)) {
+      selected.add(token as GateKey);
+    } else {
+      throw new Error(`Unknown fail-on value "${token}". Allowed values: any, ${[...GATE_KEYS].join(', ')}.`);
+    }
+  }
+  return [...selected].filter((key) => counts[key] > 0);
+}
+
+export interface ScanResult {
+  report: Report;
+  counts: Record<GateKey, number>;
+}
+
 /**
  * Scan mode, in a `pull_request` workflow: scans the pull request's base and head, writes the report to the job summary
- * and to `report.json` in the report folder for the comment step, and sets the outputs. It never fails because of what
- * the report says.
+ * and to `report.json` in the report folder for the comment step, and sets the outputs. Never fails unless `fail-on`
+ * is explicitly configured.
  */
-export async function scanPullRequest(context: Context): Promise<void> {
+export async function scanPullRequest(context: Context): Promise<ScanResult | null> {
   const { env, git, scan } = context;
   const event = JSON.parse(readFileSync(required(env, 'GITHUB_EVENT_PATH'), 'utf8')) as {
     pull_request?: PullRequestEvent;
@@ -94,17 +135,8 @@ export async function scanPullRequest(context: Context): Promise<void> {
   const pull = event.pull_request;
   if (!pull) {
     appendFileSync(summary, 'test-inventory reports on `pull_request` events; this run had none to compare.\n');
-    setOutputs(env, {
-      'wont-run': 0,
-      'turned-off': 0,
-      removed: 0,
-      'asserts-nothing': 0,
-      'copied-bodies': 0,
-      'added-without-assertions': 0,
-      'added-empty': 0,
-      'report-dir': '',
-    });
-    return;
+    setOutputs(env, { ...ZERO_COUNTS, 'report-dir': '' });
+    return null;
   }
   const workspace = required(env, 'GITHUB_WORKSPACE');
   const reportDir = required(env, 'REPORT_DIR');
@@ -127,17 +159,8 @@ export async function scanPullRequest(context: Context): Promise<void> {
     } catch (error) {
       if (!signal.aborted) throw error;
       appendFileSync(summary, `test-inventory stopped scanning after ${minutes} minutes, the time limit; no report.\n`);
-      setOutputs(env, {
-        'wont-run': 0,
-        'turned-off': 0,
-        removed: 0,
-        'asserts-nothing': 0,
-        'copied-bodies': 0,
-        'added-without-assertions': 0,
-        'added-empty': 0,
-        'report-dir': '',
-      });
-      return;
+      setOutputs(env, { ...ZERO_COUNTS, 'report-dir': '' });
+      return null;
     }
     const [baseScan, headScan] = scans;
     const sections = sectionsOf(baseScan, headScan, changed);
@@ -159,21 +182,46 @@ export async function scanPullRequest(context: Context): Promise<void> {
       sections,
       facts,
     };
-    mkdirSync(reportDir, { recursive: true });
-    writeFileSync(path.join(reportDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
-    appendFileSync(summary, renderReport(sections, facts, SUMMARY_LIMIT, sourceOf(env)));
-    setOutputs(env, {
+    const counts: Record<GateKey, number> = {
       'wont-run': sections.wontRun.reduce((sum, file) => sum + file.tests, 0),
       'turned-off': turnedOffCount(sections),
       removed: sections.removed.length,
       'asserts-nothing': sections.assertsNothing.length,
+      focused: sections.focused.length,
+      'vacuous-assertions': sections.vacuousAssertions.length,
+      'weakened-assertions': sections.weakenedAssertions.length,
       'copied-bodies': sections.copiedBodies.length,
       'added-without-assertions': sections.addedWithoutAssertions.length,
       'added-empty': sections.addedEmpty.length,
-      'report-dir': reportDir,
-    });
+    };
+    mkdirSync(reportDir, { recursive: true });
+    writeFileSync(path.join(reportDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
+    appendFileSync(summary, renderReport(sections, facts, SUMMARY_LIMIT, sourceOf(env)));
+    setOutputs(env, { ...counts, 'report-dir': reportDir });
+    return { report, counts };
   } finally {
     git(['worktree', 'remove', '--force', baseRoot], workspace);
+  }
+}
+
+/** Single-workflow mode for repositories without untrusted forks: scans and immediately upserts the PR comment. */
+export async function scanAndComment(context: Context): Promise<string> {
+  const result = await scanPullRequest(context);
+  if (!result) return 'Scanned the pull request.';
+  const { env } = context;
+  const repository = required(env, 'GITHUB_REPOSITORY');
+  const github = context.github(required(env, 'GITHUB_TOKEN'), env.GITHUB_API_URL ?? 'https://api.github.com');
+  const body = renderReport(result.report.sections, result.report.facts, COMMENT_LIMIT, sourceOf(env));
+  const outcome = await github.upsertComment(repository, result.report.number, body, isQuiet(result.report.sections));
+  enforceFailOn(env.FAIL_ON, result.counts);
+  return `Comment on #${result.report.number}: ${outcome}.`;
+}
+
+function enforceFailOn(failOn: string | undefined, counts: Record<GateKey, number>): void {
+  const triggered = evaluateFailOn(failOn, counts);
+  if (triggered.length > 0) {
+    const details = triggered.map((key) => `${key}=${counts[key]}`).join(', ');
+    throw new Error(`test-inventory fail-on gate triggered: ${details}.`);
   }
 }
 
@@ -220,7 +268,10 @@ export async function main(env: Context['env']): Promise<string> {
     scan: scanRevision,
   };
   if (env.MODE === 'comment') return commentOnPullRequest(context);
-  if ((env.MODE ?? 'scan') !== 'scan') throw new Error(`The mode input is scan or comment, not ${env.MODE}.`);
-  await scanPullRequest(context);
+  if (env.MODE === 'scan-and-comment') return scanAndComment(context);
+  if ((env.MODE ?? 'scan') !== 'scan')
+    throw new Error(`The mode input is scan, comment or scan-and-comment, not ${env.MODE}.`);
+  const result = await scanPullRequest(context);
+  if (result) enforceFailOn(env.FAIL_ON, result.counts);
   return 'Scanned the pull request.';
 }

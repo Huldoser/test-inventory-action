@@ -34,6 +34,12 @@ export interface Sections {
   deletedFiles: { file: string; tests: number }[];
   /** Tests that had assertions and now have none. */
   assertsNothing: (TestRef & { from: number })[];
+  /** Tests newly marked `.only`. */
+  focused: TestRef[];
+  /** Tests that added or introduced assertions that always pass regardless of runtime behavior. */
+  vacuousAssertions: (TestRef & { count: number })[];
+  /** Tests that replaced specific assertions with weak presence/truthiness checks. */
+  weakenedAssertions: (TestRef & { weak: number; specificFrom: number; specificTo: number })[];
   copiedBodies: { added: TestRef; existing: TestRef }[];
   addedEmpty: TestRef[];
   addedWithoutAssertions: TestRef[];
@@ -53,6 +59,9 @@ export const VISIBLE = [
   'removed',
   'deletedFiles',
   'assertsNothing',
+  'focused',
+  'vacuousAssertions',
+  'weakenedAssertions',
   'copiedBodies',
   'addedEmpty',
   'addedWithoutAssertions',
@@ -121,6 +130,9 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
     removed: [],
     deletedFiles: [],
     assertsNothing: [],
+    focused: [],
+    vacuousAssertions: [],
+    weakenedAssertions: [],
     copiedBodies: [],
     addedEmpty: [],
     addedWithoutAssertions: [],
@@ -157,10 +169,13 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
   const added: TestRecord[] = [];
   const reviewable = (test: TestRecord) =>
     !wontRun.has(test.relativeFilePath) && !FIXTURE_PATH.test(test.relativeFilePath);
-  const recordAddition = (test: TestRecord, framework: Framework) => {
+  const recordAddition = (test: TestRecord) => {
     added.push(test);
-    if (!reviewable(test) || !test.isActive || test.isBenchmark || test.isTypeTest) return;
-    if (framework === 'playwright' || framework === 'cypress' || framework === 'node') return;
+    if (!reviewable(test)) return;
+    if (test.isOnly) sections.focused.push(ref(test));
+    if (test.vacuousAssertionCount > 0)
+      sections.vacuousAssertions.push({ ...ref(test), count: test.vacuousAssertionCount });
+    if (!test.isActive || test.isBenchmark || test.isTypeTest) return;
     if (test.hasEmptyBody) sections.addedEmpty.push(ref(test));
     else if (test.hasAssertionCall === false) sections.addedWithoutAssertions.push(ref(test));
   };
@@ -171,7 +186,7 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
     const before = base.inventories[framework];
     const after = head.inventories[framework];
     if (!before || !after) {
-      for (const test of after?.tests ?? []) recordAddition(test, framework);
+      for (const test of after?.tests ?? []) recordAddition(test);
       removed.push(...(before?.tests ?? []));
       continue;
     }
@@ -193,7 +208,7 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
       if (change.match === null) {
         if (change.after) {
           const test = change.after;
-          recordAddition(test, framework);
+          recordAddition(test);
           const original = test.bodyHash && retained.get(test.bodyHash);
           if (original && test.declaredAt === null && reviewable(test))
             sections.copiedBodies.push({ added: ref(test), existing: original });
@@ -218,10 +233,23 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
         group.tests.push(now);
         turnedOff.set(key, group);
       }
-      if (was.expectCount > 0 && now.expectCount === 0)
-        sections.assertsNothing.push({ ...ref(now), from: was.expectCount });
-      else if (now.expectCount < was.expectCount)
-        sections.fewerAssertions.push({ ...ref(now), from: was.expectCount, to: now.expectCount });
+      if (!was.isOnly && now.isOnly && reviewable(now)) sections.focused.push(ref(now));
+      if (was.assertionCount > 0 && now.assertionCount === 0)
+        sections.assertsNothing.push({ ...ref(now), from: was.assertionCount });
+      else if (now.assertionCount < was.assertionCount)
+        sections.fewerAssertions.push({ ...ref(now), from: was.assertionCount, to: now.assertionCount });
+      if (now.vacuousAssertionCount > was.vacuousAssertionCount && reviewable(now))
+        sections.vacuousAssertions.push({ ...ref(now), count: now.vacuousAssertionCount });
+      const specificBefore = was.assertionCount - was.weakAssertionCount - was.vacuousAssertionCount;
+      const specificAfter = now.assertionCount - now.weakAssertionCount - now.vacuousAssertionCount;
+      if (now.weakAssertionCount > was.weakAssertionCount && specificAfter < specificBefore && reviewable(now)) {
+        sections.weakenedAssertions.push({
+          ...ref(now),
+          weak: now.weakAssertionCount,
+          specificFrom: specificBefore,
+          specificTo: specificAfter,
+        });
+      }
       if (kinds.includes('renamed') || kinds.includes('moved')) sections.renamed.push({ from: ref(was), to: ref(now) });
       if (kinds.includes('dependenciesChanged') && !change.changedFields.includes('bodyHash')) {
         for (const file of now.dependencies) {
@@ -264,6 +292,9 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
   sections.addedWithoutAssertions.sort(byLocation);
   sections.removed.sort(byLocation);
   sections.assertsNothing.sort(byLocation);
+  sections.focused.sort(byLocation);
+  sections.vacuousAssertions.sort(byLocation);
+  sections.weakenedAssertions.sort(byLocation);
   sections.fewerAssertions.sort(byLocation);
   return sections;
 }

@@ -2,7 +2,7 @@
 ### <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-dark.svg"><img src="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-light.svg" alt="" width="20" height="20" align="top"></picture> Test changes
 
 > [!WARNING]
-> **17 findings need a look before this merges:** 7 won't run, 4 are turned off, 1 was removed, 1 was in a deleted file, 1 has no assertions left, 1 matches an existing body, 1 has an empty callback and 1 added callback has no runtime assertion call.
+> **20 findings need a look before this merges:** 7 won't run, 4 are turned off, 1 was removed, 1 was in a deleted file, 1 has no assertions left, 1 is focused with `.only`, 1 has a vacuous assertion, 1 has weakened assertions, 1 matches an existing body, 1 has an empty callback and 1 added callback has no runtime assertion call.
 >
 > This is a heads-up, not a failing check; it updates on every push.
 
@@ -55,11 +55,35 @@
 
 #### No assertions left · 1 test
 
-<sub>Tests that had `expect` calls and now have none, so they pass unless the code throws. Add an `expect` back, or remove the test. [Docs](https://huldoser.github.io/test-inventory/reference/output#what-the-body-does)</sub>
+<sub>Tests that had assertions and now have none, so they pass unless the code throws. Add an assertion back, or remove the test. [Docs](https://huldoser.github.io/test-inventory/reference/output#what-the-body-does)</sub>
 
 | Test | Location | Had |
 | --- | --- | --- |
-| portfolio › reports unrealised P&amp;L | [`tests/portfolio/pnl.test.ts:2`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/portfolio/pnl.test.ts#L2) | 1 `expect` call |
+| portfolio › reports unrealised P&amp;L | [`tests/portfolio/pnl.test.ts:2`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/portfolio/pnl.test.ts#L2) | 1 assertion |
+
+#### Focused (`.only`) · 1 test
+
+<sub>Tests newly marked `.only` restrict what the runner executes and can silently skip the rest of the suite in CI. [Docs](https://huldoser.github.io/test-inventory/reference/output#tests)</sub>
+
+| Test | Location |
+| --- | --- |
+| orders › submits a market order | [`tests/orders/market-order.test.ts:9`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/orders/market-order.test.ts#L9) |
+
+#### Vacuous assertions · 1 test
+
+<sub>Tests containing assertions that always pass regardless of runtime behavior, such as `expect(true).toBe(true)` or `expect(x).toBe(x)`. [Docs](https://huldoser.github.io/test-inventory/reference/output#tests)</sub>
+
+| Test | Location | Vacuous |
+| --- | --- | --: |
+| orders › validates stop trigger | [`tests/orders/stop-order.test.ts:12`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/orders/stop-order.test.ts#L12) | 1 |
+
+#### Weakened assertions · 1 test
+
+<sub>Tests that replaced specific assertions with broad checks such as `toBeDefined()`, `toBeTruthy()` or `assert.ok(x)`. [Docs](https://huldoser.github.io/test-inventory/guide/diff#matches-and-changes)</sub>
+
+| Test | Location | Specific assertions | Weak assertions |
+| --- | --- | --: | --: |
+| pricing › computes bid-ask spread | [`tests/pricing/spread.test.ts:18`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/pricing/spread.test.ts#L18) | 2 → 1 | 1 |
 
 #### Added with matching bodies · 1 test
 
@@ -112,7 +136,7 @@
 
 <details><summary><b>Fewer assertions</b> · 1 test</summary>
 
-| Test | Location | `expect` calls |
+| Test | Location | Assertions |
 | --- | --- | --- |
 | fees › adds the SEC fee only to sales | [`tests/pnl/fees.test.ts:13`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/pnl/fees.test.ts#L13) | 2 → 1 |
 

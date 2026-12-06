@@ -20,6 +20,9 @@ const EMPTY: Sections = {
   removed: [],
   deletedFiles: [],
   assertsNothing: [],
+  focused: [],
+  vacuousAssertions: [],
+  weakenedAssertions: [],
   copiedBodies: [],
   addedWithoutAssertions: [],
   addedEmpty: [],
@@ -69,6 +72,16 @@ describe('the comment and job summary', () => {
       removed: [t('rsi › is 0 when prices only fall', 'tests/indicators/rsi.test.ts', 16)],
       deletedFiles: [{ file: 'tests/orders/limit-order.test.ts', tests: 1 }],
       assertsNothing: [{ ...t('portfolio › reports unrealised P&L', 'tests/portfolio/pnl.test.ts', 2), from: 1 }],
+      focused: [t('orders › submits a market order', 'tests/orders/market-order.test.ts', 9)],
+      vacuousAssertions: [{ ...t('orders › validates stop trigger', 'tests/orders/stop-order.test.ts', 12), count: 1 }],
+      weakenedAssertions: [
+        {
+          ...t('pricing › computes bid-ask spread', 'tests/pricing/spread.test.ts', 18),
+          weak: 1,
+          specificFrom: 2,
+          specificTo: 1,
+        },
+      ],
       copiedBodies: [
         {
           added: t('orders › clears the closing auction', 'tests/auction.test.ts', 13),
