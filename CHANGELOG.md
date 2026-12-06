@@ -1,5 +1,15 @@
 # test-inventory-action
 
+## 0.4.0
+
+### Minor Changes
+
+- [#38](https://github.com/Huldoser/test-inventory-action/pull/38) [`1b1898b`](https://github.com/Huldoser/test-inventory-action/commit/1b1898b907deb022eb6a6f5a8c54d631070323c7) - Pinned `test-inventory` to `0.14.0` and added PR reporting and outputs for newly focused tests (`focused`), vacuous
+  assertions (`vacuous-assertions`) and weakened assertions (`weakened-assertions`). Broadened `asserts-nothing` to cover
+  `node:assert`, Chai `assert.*` and Cypress `.should()`, and broadened `added-without-assertions` across all 9 runners.
+  Added optional `fail-on` gating (empty by default) and single-workflow `mode: scan-and-comment` for repositories without
+  untrusted forks.
+
 ## 0.3.2
 
 ### Patch Changes
