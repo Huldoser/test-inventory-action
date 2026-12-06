@@ -214,6 +214,11 @@ async function api(head: string) {
         });
         response.statusCode = 201;
         response.end('{}');
+      } else if (route.startsWith('PATCH /repos/trading-desk/strategy-engine/issues/comments/')) {
+        const id = Number(route.split('/').at(-1));
+        const target = comments.find((item) => item.id === id);
+        if (target) target.body = (JSON.parse(body) as { body: string }).body;
+        response.end('{}');
       } else {
         response.statusCode = 404;
         response.end('{}');
