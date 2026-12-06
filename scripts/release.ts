@@ -37,7 +37,22 @@ export function nextStep(sha: string, tag: string, body: string, refs: string, r
   return 'done';
 }
 
-function publish() {
+/** Polls `read` until `expected` or `attempts` are exhausted, absorbing brief GitHub API propagation lag after POST. */
+export async function waitForStep<T extends string>(
+  read: () => T,
+  expected: T,
+  options: { attempts?: number; delayMs?: number; sleep?: (ms: number) => Promise<void> } = {},
+): Promise<T> {
+  const { attempts = 5, delayMs = 1500, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)) } = options;
+  let current = read();
+  for (let attempt = 1; current !== expected && attempt < attempts; attempt += 1) {
+    await sleep(delayMs);
+    current = read();
+  }
+  return current;
+}
+
+async function publish() {
   const { GITHUB_SHA: sha, GITHUB_REF, GITHUB_REF_PROTECTED, GITHUB_EVENT_NAME } = process.env;
   const cmd = (program: string, ...args: string[]) => run(program, args, process.cwd());
   if (
@@ -69,7 +84,7 @@ function publish() {
   if (step === 'create tag') {
     // POST only: if another publisher creates the tag first, stop instead of moving it.
     api('--method', 'POST', 'repos/{owner}/{repo}/git/refs', '-f', `ref=${ref}`, '-f', `sha=${sha}`);
-    step = state();
+    step = await waitForStep(state, 'create release');
   }
   if (step === 'create release') {
     api(
@@ -89,10 +104,10 @@ function publish() {
       '-F',
       'prerelease=false',
     );
-    step = state();
+    step = await waitForStep(state, 'done');
   }
   if (step !== 'done') throw new Error(`Could not verify the release for ${tag}`);
   console.log(`Verified ${tag} at ${sha}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) publish();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await publish();
