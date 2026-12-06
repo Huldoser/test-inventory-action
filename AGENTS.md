@@ -24,7 +24,7 @@ Notes for coding agents working in this repository.
 
 ## Conventions that are easy to get wrong
 
-- The action never fails a check because of what it finds; teams gate on its outputs themselves.
+- By default (`fail-on: ''`), the action never fails a check because of what it finds; teams opt in via `fail-on` or gate on outputs themselves. `mode: scan-and-comment` is available for single-workflow private repos without untrusted forks.
 - Everything from the scanned project, such as titles, paths, conditions and reasons, reaches Markdown only through
   `text()` or `code()` in `src/render.ts`, and into a table only through `table()`, which escapes the `|` that would
   end a cell.

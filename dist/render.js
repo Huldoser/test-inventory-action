@@ -107,6 +107,12 @@ export function renderReport(sections, facts, limit, source) {
                 `${agree(deleted, 'was', 'were')} in ${sections.deletedFiles.length === 1 ? 'a deleted file' : `${sections.deletedFiles.length} deleted files`}`,
             sections.assertsNothing.length > 0 &&
                 agree(sections.assertsNothing.length, 'has no assertions left', 'have no assertions left'),
+            sections.focused.length > 0 &&
+                agree(sections.focused.length, 'is focused with `.only`', 'are focused with `.only`'),
+            sections.vacuousAssertions.length > 0 &&
+                agree(sections.vacuousAssertions.length, 'has a vacuous assertion', 'have vacuous assertions'),
+            sections.weakenedAssertions.length > 0 &&
+                agree(sections.weakenedAssertions.length, 'has weakened assertions', 'have weakened assertions'),
             sections.copiedBodies.length > 0 &&
                 agree(sections.copiedBodies.length, 'matches an existing body', 'match existing bodies'),
             sections.addedEmpty.length > 0 &&
@@ -118,6 +124,9 @@ export function renderReport(sections, facts, limit, source) {
             sections.removed.length +
             deleted +
             sections.assertsNothing.length +
+            sections.focused.length +
+            sections.vacuousAssertions.length +
+            sections.weakenedAssertions.length +
             sections.copiedBodies.length +
             sections.addedWithoutAssertions.length +
             sections.addedEmpty.length;
@@ -177,8 +186,25 @@ export function renderReport(sections, facts, limit, source) {
         rowsOf(['File', 'Tests'], sections.deletedFiles.map((file) => [link(facts.base, file.file), String(file.tests)]), ['---', '--:']);
     }
     if (sections.assertsNothing.length > 0) {
-        section('No assertions left', plural(sections.assertsNothing.length, 'test'), 'Tests that had `expect` calls and now have none, so they pass unless the code throws. Add an `expect` back, or remove the test.', 'reference/output#what-the-body-does');
-        rowsOf(['Test', 'Location', 'Had'], sections.assertsNothing.map((item) => [text(item.name), atHead(item), plural(item.from, '`expect` call')]));
+        section('No assertions left', plural(sections.assertsNothing.length, 'test'), 'Tests that had assertions and now have none, so they pass unless the code throws. Add an assertion back, or remove the test.', 'reference/output#what-the-body-does');
+        rowsOf(['Test', 'Location', 'Had'], sections.assertsNothing.map((item) => [text(item.name), atHead(item), plural(item.from, 'assertion')]));
+    }
+    if (sections.focused.length > 0) {
+        section('Focused (`.only`)', plural(sections.focused.length, 'test'), 'Tests newly marked `.only` restrict what the runner executes and can silently skip the rest of the suite in CI.', 'reference/output#tests');
+        rowsOf(['Test', 'Location'], sections.focused.map((item) => [text(item.name), atHead(item)]));
+    }
+    if (sections.vacuousAssertions.length > 0) {
+        section('Vacuous assertions', plural(sections.vacuousAssertions.length, 'test'), 'Tests containing assertions that always pass regardless of runtime behavior, such as `expect(true).toBe(true)` or `expect(x).toBe(x)`.', 'reference/output#tests');
+        rowsOf(['Test', 'Location', 'Vacuous'], sections.vacuousAssertions.map((item) => [text(item.name), atHead(item), String(item.count)]), ['---', '---', '--:']);
+    }
+    if (sections.weakenedAssertions.length > 0) {
+        section('Weakened assertions', plural(sections.weakenedAssertions.length, 'test'), 'Tests that replaced specific assertions with broad checks such as `toBeDefined()`, `toBeTruthy()` or `assert.ok(x)`.', 'guide/diff#matches-and-changes');
+        rowsOf(['Test', 'Location', 'Specific assertions', 'Weak assertions'], sections.weakenedAssertions.map((item) => [
+            text(item.name),
+            atHead(item),
+            `${item.specificFrom} → ${item.specificTo}`,
+            String(item.weak),
+        ]), ['---', '---', '--:', '--:']);
     }
     if (sections.copiedBodies.length > 0) {
         section('Added with matching bodies', plural(sections.copiedBodies.length, 'test'), 'Each new test has the same callback code as a test retained from the base. Check the inputs and setup at each location.', 'guide/diff#matches-and-changes');
@@ -215,7 +241,7 @@ export function renderReport(sections, facts, limit, source) {
     [...sections.helpersChanged]
         .sort((a, b) => b.tests.length - a.tests.length)
         .map((group) => [link(facts.head, group.file), String(group.tests.length)]), ['---', '--:']);
-    details('Fewer assertions', plural(sections.fewerAssertions.length, 'test'), ['Test', 'Location', '`expect` calls'], sections.fewerAssertions.map((item) => [text(item.name), atHead(item), `${item.from} → ${item.to}`]));
+    details('Fewer assertions', plural(sections.fewerAssertions.length, 'test'), ['Test', 'Location', 'Assertions'], sections.fewerAssertions.map((item) => [text(item.name), atHead(item), `${item.from} → ${item.to}`]));
     details('Added', plural(sections.added.length, 'test'), ['Test', 'Location'], sections.added.map((item) => [text(item.name), atHead(item)]));
     const runners = facts.runners.map((runner) => {
         const name = RUNNER_NAMES[runner.framework];

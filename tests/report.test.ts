@@ -18,6 +18,9 @@ const REPORT: Report = {
     addedEmpty: [test],
     addedWithoutAssertions: [test],
     assertsNothing: [{ ...test, from: 1 }],
+    focused: [test],
+    vacuousAssertions: [{ ...test, count: 1 }],
+    weakenedAssertions: [{ ...test, weak: 1, specificFrom: 2, specificTo: 1 }],
     rewritten: [{ file: 'tests/strategies/crossover.test.ts', removed: 1, added: 2 }],
     renamed: [{ from: test, to: { ...test, name: 'orders > fills a market order at the last trade' } }],
     helpersChanged: [{ file: 'src/pnl/fees.ts', tests: [test] }],
@@ -47,16 +50,30 @@ describe("the scan's report, as the comment step reads it", () => {
     expect(parseReport(JSON.parse(JSON.stringify(outsideConfigs)))).toEqual(outsideConfigs);
   });
 
-  it('reads reports written before added-body checks', () => {
-    const { copiedBodies, addedEmpty, addedWithoutAssertions, ...older } = REPORT.sections;
+  it('reads reports written before added-body and assertion-quality checks', () => {
+    const {
+      copiedBodies,
+      addedEmpty,
+      addedWithoutAssertions,
+      focused,
+      vacuousAssertions,
+      weakenedAssertions,
+      ...older
+    } = REPORT.sections;
     expect(copiedBodies).toHaveLength(1);
     expect(addedEmpty).toHaveLength(1);
     expect(addedWithoutAssertions).toHaveLength(1);
+    expect(focused).toHaveLength(1);
+    expect(vacuousAssertions).toHaveLength(1);
+    expect(weakenedAssertions).toHaveLength(1);
     expect(parseReport({ ...REPORT, sections: older }).sections).toEqual({
       ...older,
       copiedBodies: [],
       addedEmpty: [],
       addedWithoutAssertions: [],
+      focused: [],
+      vacuousAssertions: [],
+      weakenedAssertions: [],
     });
   });
 

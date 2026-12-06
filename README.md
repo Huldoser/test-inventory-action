@@ -4,8 +4,8 @@ Comments on each pull request with what it does to the tests, without running th
 
 The action scans the pull request's base and head with [test-inventory](https://github.com/Huldoser/test-inventory),
 which reads Playwright, Vitest, Jest, Mocha, Jasmine, Cypress, WebdriverIO, node:test and Bun tests from source. Typical
-suites scan in under a second, with no build, no browsers and no install of your project, and the action never fails a
-check.
+suites scan in under a second, with no build, no browsers and no install of your project, and by default the action
+never fails a check (opt in to blocking checks with `fail-on`).
 
 Available on [GitHub Marketplace](https://github.com/marketplace/actions/test-changes-by-test-inventory) · [Documentation](https://huldoser.github.io/test-inventory/)
 
@@ -21,10 +21,13 @@ The comment shows what a reviewer should look at:
   condition, such as a missing secret, and now always skip.
 - **Removed**: tests taken out of a file that gained none.
 - **Test files deleted**.
-- **No assertions left**: tests that had `expect` calls and now have none.
+- **No assertions left**: tests that had recognized assertions (`expect`, `node:assert`, Chai `assert.*` or Cypress `.should()`) and now have none.
+- **Focused (`.only`)**: tests newly marked `.only`, which can silently drop the rest of a suite in CI.
+- **Vacuous assertions**: tests with new or added assertions that always pass regardless of runtime behavior (such as `expect(true).toBe(true)` or `expect(x).toBe(x)`).
+- **Weakened assertions**: tests that replaced specific assertions with broad checks such as `toBeDefined()`, `toBeTruthy()` or `assert.ok(x)`.
 - **Added with matching bodies**: a new test has the same callback code as a retained test of the same runner, ignoring whitespace and comments. The comment links to both. Inputs and hooks may differ. Invocations of shared test declarations are excluded.
 - **Added with empty callbacks**: the scanner reports that the added callback has no statements. A wrapper or hook can still perform checks.
-- **Added callbacks without runtime assertions**: the scanner found no runtime assertion call in an active, nonempty callback. TypeScript can check types at compile time, and a hook can assert at runtime. The comment uses a note when this is the only finding. The scan excludes opaque helpers, Playwright, Cypress, node:test, benchmarks and tests the runner identifies as type tests.
+- **Added callbacks without runtime assertions**: the scanner found no runtime assertion call in an active, nonempty callback across all 9 runners. TypeScript can check types at compile time, and a hook or helper can assert at runtime (callbacks calling helpers remain unknown rather than flagged). The comment uses a note when this is the only finding. Excludes benchmarks and tests the runner identifies as type tests.
 
 The added-body checks omit fixture, template, example, mock and benchmark directories.
 
@@ -114,6 +117,31 @@ If your repository runs [zizmor](https://docs.zizmor.sh/), its `dangerous-trigge
 trigger; because this workflow checks out no code, reads the report strictly as data and checks the pull request head
 commit, you can add `# zizmor: ignore[dangerous-triggers]` on the `workflow_run:` line.
 
+### Single workflow for private repositories
+
+If your repository does not accept pull requests from untrusted forks, you can run scanning and commenting in one workflow with `mode: scan-and-comment` (and optionally opt in to failing checks with `fail-on`):
+
+```yaml
+# .github/workflows/test-changes.yml
+name: Test changes
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  test-changes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Huldoser/test-inventory-action@c2ee90c9dade49dd3ebee73a6a9fb5cc7d9dca1c # v0.3.2
+        with:
+          mode: scan-and-comment
+          # Optional: fail the check on specific findings (empty by default)
+          # fail-on: wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions
+```
+
 ### Pull requests from forks
 
 A pull request from a fork runs the fork's own copy of the scan workflow, so its author controls what the report says
@@ -124,18 +152,18 @@ to approve workflow runs from first-time contributors.
 
 ## Inputs
 
-| Input             | Default                 | What it does                                                                                                                                                |
-| ----------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`            | `scan`                  | `scan` in the `pull_request` workflow, `comment` in the `workflow_run` workflow.                                                                            |
-| `github-token`    | `${{ github.token }}`   | Downloads the report and writes the comment, in comment mode. In scan mode, fetches the base commit and finds where a checked-out head met the base branch. |
-| `artifact-name`   | `test-inventory-report` | The artifact comment mode downloads; match the scan's upload.                                                                                               |
-| `timeout-minutes` | `10`                    | The time the scan may take; past it the action stops and writes no report.                                                                                  |
+| Input             | Default                 | What it does                                                                                                                                                                      |
+| ----------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`            | `scan`                  | `scan` in a `pull_request` workflow, `comment` in the `workflow_run` workflow, or `scan-and-comment` for a single workflow in repositories without untrusted forks.               |
+| `fail-on`         | `''`                    | Optional comma-separated finding outputs to fail the check on (for example `wont-run,focused,asserts-nothing,vacuous-assertions,weakened-assertions` or `any`). Empty by default. |
+| `github-token`    | `${{ github.token }}`   | Downloads the report and writes the comment, in comment mode. In scan mode, fetches the base commit and finds where a checked-out head met the base branch.                       |
+| `artifact-name`   | `test-inventory-report` | The artifact comment mode downloads; match the scan's upload.                                                                                                                     |
+| `timeout-minutes` | `10`                    | The time the scan may take; past it the action stops and writes no report.                                                                                                        |
 
 ## Outputs
 
-`wont-run`, `turned-off`, `removed`, `asserts-nothing`, `copied-bodies`, `added-empty` and `added-without-assertions` count the tests in those sections, and `report-dir` is the
-folder with `report.json`. The action never fails because of what it finds. To make a finding block a pull request,
-add a step of your own:
+`wont-run`, `turned-off`, `removed`, `asserts-nothing`, `focused`, `vacuous-assertions`, `weakened-assertions`, `copied-bodies`, `added-empty` and `added-without-assertions` count the tests in those sections, and `report-dir` is the
+folder with `report.json`. By default, the action never fails because of what it finds. Either pass `fail-on` (for example `fail-on: wont-run,focused,vacuous-assertions,weakened-assertions` or `fail-on: any`), or add a step of your own:
 
 ```yaml
 - if: steps.tests.outputs.wont-run != '0'
@@ -150,7 +178,7 @@ The scan reads source and configs; it runs nothing. These are out of its reach:
 
 - Tests registered at run time, configs computed from environment variables, and settings it can't work out, which it
   reports as unknown rather than guess.
-- A config named only in a CI workflow, or chosen by a wrapper script, rather than in a package.json script.
+- A config chosen by a wrapper script or an unsupported CI system (direct GitHub Actions steps and local reusable workflows with literal config inputs are discovered).
 - A runner that no package.json lists and that has no config file of its usual name, other than Node's and Bun's
   built-in runners.
 - Very large repositories may pass the time limit; the job summary then says so.

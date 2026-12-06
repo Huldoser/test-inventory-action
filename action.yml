@@ -8,9 +8,16 @@ branding:
 inputs:
   mode:
     description: >-
-      `scan` in a `pull_request` workflow, which writes the report; `comment` in the `workflow_run` workflow that posts
-      it on the pull request.
+      `scan` in a `pull_request` workflow (writes the report artifact), `comment` in the `workflow_run` workflow
+      (posts the comment safely for forks), or `scan-and-comment` for a single workflow in repositories without
+      untrusted forks.
     default: scan
+  fail-on:
+    description: >-
+      Optional comma-separated list of finding outputs to fail the check on (for example
+      `wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions` or `any`). Empty by
+      default so the action never fails a check unless opted in.
+    default: ''
   github-token:
     description: >-
       The token that downloads the scan's report and writes the comment, in comment mode; in scan mode, it fetches
@@ -36,6 +43,15 @@ outputs:
   asserts-nothing:
     description: Tests that had assertions and have none left.
     value: ${{ steps.run.outputs.asserts-nothing }}
+  focused:
+    description: Tests newly marked `.only`, which can silently skip the rest of a suite in CI.
+    value: ${{ steps.run.outputs.focused }}
+  vacuous-assertions:
+    description: Tests with new or added assertions that always pass regardless of runtime behavior.
+    value: ${{ steps.run.outputs.vacuous-assertions }}
+  weakened-assertions:
+    description: Tests that replaced specific assertions with weak checks such as `toBeDefined()` or `assert.ok(x)`.
+    value: ${{ steps.run.outputs.weakened-assertions }}
   copied-bodies:
     description: Added tests with the same nonempty callback code as a retained test.
     value: ${{ steps.run.outputs.copied-bodies }}
@@ -76,6 +92,7 @@ runs:
       shell: bash
       env:
         MODE: ${{ inputs.mode }}
+        FAIL_ON: ${{ inputs.fail-on }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
         TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
         REPORT_DIR: ${{ runner.temp }}/test-inventory-report

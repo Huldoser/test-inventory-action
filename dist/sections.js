@@ -9,6 +9,9 @@ export const VISIBLE = [
     'removed',
     'deletedFiles',
     'assertsNothing',
+    'focused',
+    'vacuousAssertions',
+    'weakenedAssertions',
     'copiedBodies',
     'addedEmpty',
     'addedWithoutAssertions',
@@ -66,6 +69,9 @@ export function sectionsOf(base, head, changedFiles) {
         removed: [],
         deletedFiles: [],
         assertsNothing: [],
+        focused: [],
+        vacuousAssertions: [],
+        weakenedAssertions: [],
         copiedBodies: [],
         addedEmpty: [],
         addedWithoutAssertions: [],
@@ -100,11 +106,15 @@ export function sectionsOf(base, head, changedFiles) {
     const removed = [];
     const added = [];
     const reviewable = (test) => !wontRun.has(test.relativeFilePath) && !FIXTURE_PATH.test(test.relativeFilePath);
-    const recordAddition = (test, framework) => {
+    const recordAddition = (test) => {
         added.push(test);
-        if (!reviewable(test) || !test.isActive || test.isBenchmark || test.isTypeTest)
+        if (!reviewable(test))
             return;
-        if (framework === 'playwright' || framework === 'cypress' || framework === 'node')
+        if (test.isOnly)
+            sections.focused.push(ref(test));
+        if (test.vacuousAssertionCount > 0)
+            sections.vacuousAssertions.push({ ...ref(test), count: test.vacuousAssertionCount });
+        if (!test.isActive || test.isBenchmark || test.isTypeTest)
             return;
         if (test.hasEmptyBody)
             sections.addedEmpty.push(ref(test));
@@ -119,7 +129,7 @@ export function sectionsOf(base, head, changedFiles) {
         const after = head.inventories[framework];
         if (!before || !after) {
             for (const test of after?.tests ?? [])
-                recordAddition(test, framework);
+                recordAddition(test);
             removed.push(...(before?.tests ?? []));
             continue;
         }
@@ -139,7 +149,7 @@ export function sectionsOf(base, head, changedFiles) {
             if (change.match === null) {
                 if (change.after) {
                     const test = change.after;
-                    recordAddition(test, framework);
+                    recordAddition(test);
                     const original = test.bodyHash && retained.get(test.bodyHash);
                     if (original && test.declaredAt === null && reviewable(test))
                         sections.copiedBodies.push({ added: ref(test), existing: original });
@@ -167,10 +177,24 @@ export function sectionsOf(base, head, changedFiles) {
                 group.tests.push(now);
                 turnedOff.set(key, group);
             }
-            if (was.expectCount > 0 && now.expectCount === 0)
-                sections.assertsNothing.push({ ...ref(now), from: was.expectCount });
-            else if (now.expectCount < was.expectCount)
-                sections.fewerAssertions.push({ ...ref(now), from: was.expectCount, to: now.expectCount });
+            if (!was.isOnly && now.isOnly && reviewable(now))
+                sections.focused.push(ref(now));
+            if (was.assertionCount > 0 && now.assertionCount === 0)
+                sections.assertsNothing.push({ ...ref(now), from: was.assertionCount });
+            else if (now.assertionCount < was.assertionCount)
+                sections.fewerAssertions.push({ ...ref(now), from: was.assertionCount, to: now.assertionCount });
+            if (now.vacuousAssertionCount > was.vacuousAssertionCount && reviewable(now))
+                sections.vacuousAssertions.push({ ...ref(now), count: now.vacuousAssertionCount });
+            const specificBefore = was.assertionCount - was.weakAssertionCount - was.vacuousAssertionCount;
+            const specificAfter = now.assertionCount - now.weakAssertionCount - now.vacuousAssertionCount;
+            if (now.weakAssertionCount > was.weakAssertionCount && specificAfter < specificBefore && reviewable(now)) {
+                sections.weakenedAssertions.push({
+                    ...ref(now),
+                    weak: now.weakAssertionCount,
+                    specificFrom: specificBefore,
+                    specificTo: specificAfter,
+                });
+            }
             if (kinds.includes('renamed') || kinds.includes('moved'))
                 sections.renamed.push({ from: ref(was), to: ref(now) });
             if (kinds.includes('dependenciesChanged') && !change.changedFields.includes('bodyHash')) {
@@ -218,6 +242,9 @@ export function sectionsOf(base, head, changedFiles) {
     sections.addedWithoutAssertions.sort(byLocation);
     sections.removed.sort(byLocation);
     sections.assertsNothing.sort(byLocation);
+    sections.focused.sort(byLocation);
+    sections.vacuousAssertions.sort(byLocation);
+    sections.weakenedAssertions.sort(byLocation);
     sections.fewerAssertions.sort(byLocation);
     return sections;
 }

@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { GitHub } from '../src/github.ts';
-import { commentOnPullRequest, main, scanPullRequest, type Context } from '../src/main.ts';
+import { commentOnPullRequest, main, scanAndComment, scanPullRequest, type Context } from '../src/main.ts';
 import { MARKER } from '../src/render.ts';
 import { scanRevision } from '../src/scan.ts';
 import { folder, git as commit, pullRequest, VITEST_PACKAGE } from './project.ts';
@@ -75,7 +75,7 @@ describe('scan mode, in a pull_request workflow', () => {
       "> **3 findings need a look before this merges:** 1 won't run, 1 is turned off and 1 was in a deleted file.",
     );
     expect(read(files.output)).toBe(
-      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=${files.reportDir}\n`,
+      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=${files.reportDir}\n`,
     );
     const report = JSON.parse(read(path.join(files.reportDir, 'report.json'))) as { number: number; head: string };
     expect(report).toMatchObject({ number: 42, head: pr.head, repository: 'trading-desk/strategy-engine' });
@@ -182,7 +182,7 @@ describe('scan mode, in a pull_request workflow', () => {
       'test-inventory reports on `pull_request` events; this run had none to compare.\n',
     );
     expect(read(files.output)).toBe(
-      'wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=\n',
+      'wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=\n',
     );
   });
 
@@ -213,6 +213,11 @@ async function api(head: string) {
           user: { login: 'github-actions[bot]', type: 'Bot' },
         });
         response.statusCode = 201;
+        response.end('{}');
+      } else if (route.startsWith('PATCH /repos/trading-desk/strategy-engine/issues/comments/')) {
+        const id = Number(route.split('/').at(-1));
+        const target = comments.find((item) => item.id === id);
+        if (target) target.body = (JSON.parse(body) as { body: string }).body;
         response.end('{}');
       } else {
         response.statusCode = 404;
@@ -324,8 +329,83 @@ describe('the API the comment step calls', () => {
   });
 });
 
+describe('scan-and-comment mode and fail-on gating', () => {
+  it('scans and immediately posts the PR comment in one step, and supports fail-on gates', async () => {
+    const pr = strategyPullRequest();
+    const github = await api(pr.head);
+    const { env, files, read } = runner({
+      pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
+    });
+    const outcome = await main({
+      ...env,
+      GITHUB_WORKSPACE: pr.root,
+      GITHUB_TOKEN: 'ghs_EXAMPLE',
+      GITHUB_API_URL: github.url,
+      MODE: 'scan-and-comment',
+    });
+    expect(outcome).toBe('Comment on #42: created.');
+    expect(github.comments).toHaveLength(1);
+    expect(read(files.output)).toContain('wont-run=1\nturned-off=1\n');
+
+    // Non-PR event in scan-and-comment mode exits quietly.
+    const push = runner({ ref: 'refs/heads/main' });
+    expect(await main({ ...push.env, MODE: 'scan-and-comment' })).toBe('Scanned the pull request.');
+
+    // fail-on triggers after writing outputs and posting the comment.
+    const gated = runner({
+      pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
+    });
+    await expect(
+      main({
+        ...gated.env,
+        GITHUB_WORKSPACE: pr.root,
+        GITHUB_TOKEN: 'ghs_EXAMPLE',
+        GITHUB_API_URL: github.url,
+        MODE: 'scan-and-comment',
+        FAIL_ON: 'wont-run, focused',
+      }),
+    ).rejects.toThrow('test-inventory fail-on gate triggered: wont-run=1.');
+
+    // fail-on: any works in scan mode too; unknown token throws clearly.
+    const scanGated = runner({
+      pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
+    });
+    await expect(main({ ...scanGated.env, GITHUB_WORKSPACE: pr.root, MODE: 'scan', FAIL_ON: 'any' })).rejects.toThrow(
+      'test-inventory fail-on gate triggered:',
+    );
+
+    const invalidGate = runner({
+      pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
+    });
+    await expect(
+      main({ ...invalidGate.env, GITHUB_WORKSPACE: pr.root, MODE: 'scan', FAIL_ON: 'unknown-gate' }),
+    ).rejects.toThrow('Unknown fail-on value "unknown-gate"');
+
+    // Default API URL fallback in scanAndComment.
+    const defaultApi = runner({
+      pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
+    });
+    const urls: string[] = [];
+    const customGithub = (token: string, apiUrl: string) => {
+      urls.push(apiUrl);
+      return new GitHub(token, apiUrl, () => Promise.resolve(new Response('[]', { status: 200 })));
+    };
+    await expect(
+      scanAndComment(
+        context(
+          { ...defaultApi.env, GITHUB_WORKSPACE: pr.root, GITHUB_TOKEN: 'ghs_EXAMPLE' },
+          { github: customGithub },
+        ),
+      ),
+    ).resolves.toBe('Comment on #42: created.');
+    expect(urls).toEqual(['https://api.github.com']);
+  });
+});
+
 describe('the mode input', () => {
-  it('is scan or comment', async () => {
-    await expect(main({ MODE: 'review' })).rejects.toThrow('The mode input is scan or comment, not review.');
+  it('is scan, comment or scan-and-comment', async () => {
+    await expect(main({ MODE: 'review' })).rejects.toThrow(
+      'The mode input is scan, comment or scan-and-comment, not review.',
+    );
   });
 });
