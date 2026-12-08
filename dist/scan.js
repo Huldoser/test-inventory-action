@@ -5,12 +5,12 @@ import { fileStatuses } from "./statuses.js";
  * one runner, so a change to it is reported once: the first that runs it, else the first that refuses it, else the
  * first that sees tests in it without a config or as another framework's.
  */
-export async function scanRevision(root, discovery, signal) {
+export async function scanRevision(root, discovery, signal, assertionHelpers) {
     const patterns = discovery.files.map(literalPattern);
     const scans = [];
     if (patterns.length > 0) {
         for (const framework of discovery.runners)
-            scans.push([framework, await scan({ root, framework, patterns, signal })]);
+            scans.push([framework, await scan({ root, framework, patterns, assertionHelpers, signal })]);
     }
     const statuses = fileStatuses(Object.fromEntries(scans));
     const owners = new Map();

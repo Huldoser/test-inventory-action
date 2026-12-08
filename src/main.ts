@@ -7,6 +7,7 @@ import { discover } from './discover.ts';
 import { GitHub } from './github.ts';
 import { COMMENT_LIMIT, renderReport, SUMMARY_LIMIT, type ScanFacts, type Source } from './render.ts';
 import { parseReport, type Report } from './report.ts';
+import { buildSarif } from './sarif.ts';
 import { scanRevision } from './scan.ts';
 import { isQuiet, sectionsOf, turnedOffCount } from './sections.ts';
 
@@ -116,6 +117,15 @@ export function evaluateFailOn(failOn: string | undefined, counts: Record<GateKe
   return [...selected].filter((key) => counts[key] > 0);
 }
 
+/** Parses `assertion-helpers` (comma- or newline-separated helper names) into an array, or `undefined` when empty. */
+export function parseAssertionHelpers(value: string | undefined): string[] | undefined {
+  const helpers = (value ?? '')
+    .split(/[,\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return helpers.length > 0 ? helpers : undefined;
+}
+
 export interface ScanResult {
   report: Report;
   counts: Record<GateKey, number>;
@@ -135,7 +145,7 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
   const pull = event.pull_request;
   if (!pull) {
     appendFileSync(summary, 'test-inventory reports on `pull_request` events; this run had none to compare.\n');
-    setOutputs(env, { ...ZERO_COUNTS, 'report-dir': '' });
+    setOutputs(env, { ...ZERO_COUNTS, 'report-dir': '', 'sarif-file': '' });
     return null;
   }
   const workspace = required(env, 'GITHUB_WORKSPACE');
@@ -153,13 +163,17 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
     const changed = git(['diff', '--name-only', '--no-renames', base, 'HEAD'], workspace).split('\n').filter(Boolean);
     const minutes = Number(env.TIMEOUT_MINUTES ?? '10');
     const signal = AbortSignal.timeout(minutes * 60_000);
+    const assertionHelpers = parseAssertionHelpers(env.ASSERTION_HELPERS);
     let scans;
     try {
-      scans = [await scan(baseRoot, discover(baseRoot), signal), await scan(workspace, discover(workspace), signal)];
+      scans = [
+        await scan(baseRoot, discover(baseRoot), signal, assertionHelpers),
+        await scan(workspace, discover(workspace), signal, assertionHelpers),
+      ];
     } catch (error) {
       if (!signal.aborted) throw error;
       appendFileSync(summary, `test-inventory stopped scanning after ${minutes} minutes, the time limit; no report.\n`);
-      setOutputs(env, { ...ZERO_COUNTS, 'report-dir': '' });
+      setOutputs(env, { ...ZERO_COUNTS, 'report-dir': '', 'sarif-file': '' });
       return null;
     }
     const [baseScan, headScan] = scans;
@@ -196,8 +210,10 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
     };
     mkdirSync(reportDir, { recursive: true });
     writeFileSync(path.join(reportDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
+    const sarifFile = path.join(reportDir, 'test-inventory.sarif');
+    writeFileSync(sarifFile, `${JSON.stringify(buildSarif(baseScan, headScan, sections, core), null, 2)}\n`);
     appendFileSync(summary, renderReport(sections, facts, SUMMARY_LIMIT, sourceOf(env)));
-    setOutputs(env, { ...counts, 'report-dir': reportDir });
+    setOutputs(env, { ...counts, 'report-dir': reportDir, 'sarif-file': sarifFile });
     return { report, counts };
   } finally {
     git(['worktree', 'remove', '--force', baseRoot], workspace);
