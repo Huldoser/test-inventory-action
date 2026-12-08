@@ -14,12 +14,17 @@ export interface RevisionScan {
  * one runner, so a change to it is reported once: the first that runs it, else the first that refuses it, else the
  * first that sees tests in it without a config or as another framework's.
  */
-export async function scanRevision(root: string, discovery: Discovery, signal: AbortSignal): Promise<RevisionScan> {
+export async function scanRevision(
+  root: string,
+  discovery: Discovery,
+  signal: AbortSignal,
+  assertionHelpers?: string[],
+): Promise<RevisionScan> {
   const patterns = discovery.files.map(literalPattern);
   const scans: [Framework, Inventory][] = [];
   if (patterns.length > 0) {
     for (const framework of discovery.runners)
-      scans.push([framework, await scan({ root, framework, patterns, signal })]);
+      scans.push([framework, await scan({ root, framework, patterns, assertionHelpers, signal })]);
   }
   const statuses = fileStatuses(Object.fromEntries(scans));
   const owners = new Map<string, { framework: Framework; rank: number }>();

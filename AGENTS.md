@@ -16,7 +16,8 @@ Notes for coding agents working in this repository.
   folder and runs `dist/bin.js`. It holds no `uses:` of other actions.
 - `src/discover.ts` finds a repository's runners and possible test files; `src/scan.ts` scans one revision with each
   of them; `src/statuses.ts` decides which refused files are reported as won't run.
-- `src/sections.ts` sorts a base and head comparison into the comment's sections; `src/render.ts` writes the Markdown.
+- `src/sections.ts` sorts a base and head comparison into the comment's sections; `src/render.ts` writes the Markdown;
+  `src/sarif.ts` formats diff findings and uncollected files as SARIF 2.1.0.
 - `src/report.ts` checks the report the comment step reads; `src/github.ts` is the REST client; `src/main.ts` holds the
   two modes.
 - `tests/golden/comment.md`: the comment for a realistic pull request, updated only with

@@ -18,6 +18,11 @@ inputs:
       `wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions` or `any`). Empty by
       default so the action never fails a check unless opted in.
     default: ''
+  assertion-helpers:
+    description: >-
+      Optional comma- or newline-separated custom assertion helper names counted as runtime assertions (for example
+      `assertOrderFilled,ordersPage.expectFilled,*.expectFilled`). Empty by default.
+    default: ''
   github-token:
     description: >-
       The token that downloads the scan's report and writes the comment, in comment mode; in scan mode, it fetches
@@ -64,6 +69,9 @@ outputs:
   report-dir:
     description: The folder holding report.json, to upload as the artifact comment mode reads.
     value: ${{ steps.run.outputs.report-dir }}
+  sarif-file:
+    description: Path to the SARIF 2.1.0 findings file written in report-dir, ready for GitHub Code Scanning upload.
+    value: ${{ steps.run.outputs.sarif-file }}
 
 runs:
   using: composite
@@ -93,6 +101,7 @@ runs:
       env:
         MODE: ${{ inputs.mode }}
         FAIL_ON: ${{ inputs.fail-on }}
+        ASSERTION_HELPERS: ${{ inputs.assertion-helpers }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
         TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
         REPORT_DIR: ${{ runner.temp }}/test-inventory-report
