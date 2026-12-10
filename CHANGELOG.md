@@ -1,5 +1,11 @@
 # test-inventory-action
 
+## 0.6.0
+
+### Minor Changes
+
+- [#46](https://github.com/Huldoser/test-inventory-action/pull/46) [`a9c0b8a`](https://github.com/Huldoser/test-inventory-action/commit/a9c0b8a95b58ab2db8d81df354fed7c606f59de6) - Pin `test-inventory` `0.16.0`, add the `unawaited-assertions` PR comment section, output and `fail-on` gate for unawaited async assertions, and surface Core `0.16.0` unawaited-assertion and fixed-wait SARIF findings.
+
 ## 0.5.0
 
 ### Minor Changes
