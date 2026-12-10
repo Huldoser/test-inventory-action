@@ -2,7 +2,7 @@
 ### <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-dark.svg"><img src="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-light.svg" alt="" width="20" height="20" align="top"></picture> Test changes
 
 > [!WARNING]
-> **20 findings need a look before this merges:** 7 won't run, 4 are turned off, 1 was removed, 1 was in a deleted file, 1 has no assertions left, 1 is focused with `.only`, 1 has a vacuous assertion, 1 has weakened assertions, 1 matches an existing body, 1 has an empty callback and 1 added callback has no runtime assertion call.
+> **21 findings need a look before this merges:** 7 won't run, 4 are turned off, 1 was removed, 1 was in a deleted file, 1 has no assertions left, 1 is focused with `.only`, 1 has a vacuous assertion, 1 has weakened assertions, 1 has an unawaited async assertion, 1 matches an existing body, 1 has an empty callback and 1 added callback has no runtime assertion call.
 >
 > This is a heads-up, not a failing check; it updates on every push.
 
@@ -84,6 +84,14 @@
 | Test | Location | Specific assertions | Weak assertions |
 | --- | --- | --: | --: |
 | pricing › computes bid-ask spread | [`tests/pricing/spread.test.ts:18`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/pricing/spread.test.ts#L18) | 2 → 1 | 1 |
+
+#### Unawaited async assertions · 1 test
+
+<sub>Tests calling async assertions (such as Playwright locator matchers, `.resolves`/`.rejects` or `assert.rejects()`) without `await`, `return` or promise handling. [Docs](https://huldoser.github.io/test-inventory/reference/output#tests)</sub>
+
+| Test | Location | Unawaited |
+| --- | --- | --: |
+| quotes › waits for ticker stream | [`tests/quotes/stream.spec.ts:24`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/quotes/stream.spec.ts#L24) | 1 |
 
 #### Added with matching bodies · 1 test
 

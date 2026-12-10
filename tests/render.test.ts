@@ -23,6 +23,7 @@ const EMPTY: Sections = {
   focused: [],
   vacuousAssertions: [],
   weakenedAssertions: [],
+  unawaitedAssertions: [],
   copiedBodies: [],
   addedWithoutAssertions: [],
   addedEmpty: [],
@@ -82,6 +83,7 @@ describe('the comment and job summary', () => {
           specificTo: 1,
         },
       ],
+      unawaitedAssertions: [{ ...t('quotes › waits for ticker stream', 'tests/quotes/stream.spec.ts', 24), count: 1 }],
       copiedBodies: [
         {
           added: t('orders › clears the closing auction', 'tests/auction.test.ts', 13),

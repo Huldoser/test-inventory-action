@@ -127,6 +127,14 @@ export function parseReport(value: unknown): Report {
           specificTo: count(object(entry, at).specificTo, `${at}.specificTo`),
         }),
       ),
+      unawaitedAssertions: array(
+        sections.unawaitedAssertions === undefined ? [] : sections.unawaitedAssertions,
+        'unawaitedAssertions',
+        (entry, at) => ({
+          ...testRef(entry, at),
+          count: count(object(entry, at).count, `${at}.count`),
+        }),
+      ),
       copiedBodies: array(
         sections.copiedBodies === undefined ? [] : sections.copiedBodies,
         'copiedBodies',
