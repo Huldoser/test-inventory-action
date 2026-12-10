@@ -15,8 +15,8 @@ inputs:
   fail-on:
     description: >-
       Optional comma-separated list of finding outputs to fail the check on (for example
-      `wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions` or `any`). Empty by
-      default so the action never fails a check unless opted in.
+      `wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions,unawaited-assertions` or
+      `any`). Empty by default so the action never fails a check unless opted in.
     default: ''
   assertion-helpers:
     description: >-
@@ -57,6 +57,9 @@ outputs:
   weakened-assertions:
     description: Tests that replaced specific assertions with weak checks such as `toBeDefined()` or `assert.ok(x)`.
     value: ${{ steps.run.outputs.weakened-assertions }}
+  unawaited-assertions:
+    description: Tests with new or added unawaited async assertions (such as Playwright locator matchers, `.resolves`/`.rejects` or `assert.rejects()`).
+    value: ${{ steps.run.outputs.unawaited-assertions }}
   copied-bodies:
     description: Added tests with the same nonempty callback code as a retained test.
     value: ${{ steps.run.outputs.copied-bodies }}

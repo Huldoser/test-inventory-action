@@ -75,7 +75,7 @@ describe('scan mode, in a pull_request workflow', () => {
       "> **3 findings need a look before this merges:** 1 won't run, 1 is turned off and 1 was in a deleted file.",
     );
     expect(read(files.output)).toBe(
-      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=${files.reportDir}\nsarif-file=${path.join(files.reportDir, 'test-inventory.sarif')}\n`,
+      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=${files.reportDir}\nsarif-file=${path.join(files.reportDir, 'test-inventory.sarif')}\n`,
     );
     const sarif = JSON.parse(read(path.join(files.reportDir, 'test-inventory.sarif'))) as {
       version: string;
@@ -190,7 +190,7 @@ describe('scan mode, in a pull_request workflow', () => {
       'test-inventory reports on `pull_request` events; this run had none to compare.\n',
     );
     expect(read(files.output)).toBe(
-      'wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=\nsarif-file=\n',
+      'wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=\nsarif-file=\n',
     );
   });
 

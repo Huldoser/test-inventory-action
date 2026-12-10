@@ -25,6 +25,7 @@ The comment shows what a reviewer should look at:
 - **Focused (`.only`)**: tests newly marked `.only`, which can silently drop the rest of a suite in CI.
 - **Vacuous assertions**: tests with new or added assertions that always pass regardless of runtime behavior (such as `expect(true).toBe(true)` or `expect(x).toBe(x)`).
 - **Weakened assertions**: tests that replaced specific assertions with broad checks such as `toBeDefined()`, `toBeTruthy()` or `assert.ok(x)`.
+- **Unawaited async assertions**: tests calling async assertions (such as Playwright locator matchers, `.resolves`/`.rejects` or `assert.rejects()`) without `await`, `return` or promise handling.
 - **Added with matching bodies**: a new test has the same callback code as a retained test of the same runner, ignoring whitespace and comments. The comment links to both. Inputs and hooks may differ. Invocations of shared test declarations are excluded.
 - **Added with empty callbacks**: the scanner reports that the added callback has no statements. A wrapper or hook can still perform checks.
 - **Added callbacks without runtime assertions**: the scanner found no runtime assertion call in an active, nonempty callback across all 9 runners. TypeScript can check types at compile time, and a hook or helper can assert at runtime (callbacks calling helpers remain unknown rather than flagged). The comment uses a note when this is the only finding. Excludes benchmarks and tests the runner identifies as type tests.
@@ -139,7 +140,7 @@ jobs:
         with:
           mode: scan-and-comment
           # Optional: fail the check on specific findings (empty by default)
-          # fail-on: wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions
+          # fail-on: wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions,unawaited-assertions
 ```
 
 ### Pull requests from forks
@@ -152,19 +153,19 @@ to approve workflow runs from first-time contributors.
 
 ## Inputs
 
-| Input               | Default                 | What it does                                                                                                                                                                      |
-| ------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`              | `scan`                  | `scan` in a `pull_request` workflow, `comment` in the `workflow_run` workflow, or `scan-and-comment` for a single workflow in repositories without untrusted forks.               |
-| `fail-on`           | `''`                    | Optional comma-separated finding outputs to fail the check on (for example `wont-run,focused,asserts-nothing,vacuous-assertions,weakened-assertions` or `any`). Empty by default. |
-| `assertion-helpers` | `''`                    | Optional comma- or newline-separated custom assertion helper names counted as runtime assertions (for example `assertOrderFilled,ordersPage.expectFilled,*.expectFilled`).        |
-| `github-token`      | `${{ github.token }}`   | Downloads the report and writes the comment, in comment mode. In scan mode, fetches the base commit and finds where a checked-out head met the base branch.                       |
-| `artifact-name`     | `test-inventory-report` | The artifact comment mode downloads; match the scan's upload.                                                                                                                     |
-| `timeout-minutes`   | `10`                    | The time the scan may take; past it the action stops and writes no report.                                                                                                        |
+| Input               | Default                 | What it does                                                                                                                                                                                           |
+| ------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mode`              | `scan`                  | `scan` in a `pull_request` workflow, `comment` in the `workflow_run` workflow, or `scan-and-comment` for a single workflow in repositories without untrusted forks.                                    |
+| `fail-on`           | `''`                    | Optional comma-separated finding outputs to fail the check on (for example `wont-run,focused,asserts-nothing,vacuous-assertions,weakened-assertions,unawaited-assertions` or `any`). Empty by default. |
+| `assertion-helpers` | `''`                    | Optional comma- or newline-separated custom assertion helper names counted as runtime assertions (for example `assertOrderFilled,ordersPage.expectFilled,*.expectFilled`).                             |
+| `github-token`      | `${{ github.token }}`   | Downloads the report and writes the comment, in comment mode. In scan mode, fetches the base commit and finds where a checked-out head met the base branch.                                            |
+| `artifact-name`     | `test-inventory-report` | The artifact comment mode downloads; match the scan's upload.                                                                                                                                          |
+| `timeout-minutes`   | `10`                    | The time the scan may take; past it the action stops and writes no report.                                                                                                                             |
 
 ## Outputs
 
-`wont-run`, `turned-off`, `removed`, `asserts-nothing`, `focused`, `vacuous-assertions`, `weakened-assertions`, `copied-bodies`, `added-empty` and `added-without-assertions` count the tests in those sections, `report-dir` is the
-folder with `report.json`, and `sarif-file` is the path to `test-inventory.sarif` (SARIF 2.1.0, ready for GitHub Code Scanning via `github/codeql-action/upload-sarif`). By default, the action never fails because of what it finds. Either pass `fail-on` (for example `fail-on: wont-run,focused,vacuous-assertions,weakened-assertions` or `fail-on: any`), or add a step of your own:
+`wont-run`, `turned-off`, `removed`, `asserts-nothing`, `focused`, `vacuous-assertions`, `weakened-assertions`, `unawaited-assertions`, `copied-bodies`, `added-empty` and `added-without-assertions` count the tests in those sections, `report-dir` is the
+folder with `report.json`, and `sarif-file` is the path to `test-inventory.sarif` (SARIF 2.1.0, ready for GitHub Code Scanning via `github/codeql-action/upload-sarif`). By default, the action never fails because of what it finds. Either pass `fail-on` (for example `fail-on: wont-run,focused,vacuous-assertions,weakened-assertions,unawaited-assertions` or `fail-on: any`), or add a step of your own:
 
 ```yaml
 - if: steps.tests.outputs.wont-run != '0'

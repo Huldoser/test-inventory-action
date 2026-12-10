@@ -12,6 +12,7 @@ export const VISIBLE = [
     'focused',
     'vacuousAssertions',
     'weakenedAssertions',
+    'unawaitedAssertions',
     'copiedBodies',
     'addedEmpty',
     'addedWithoutAssertions',
@@ -72,6 +73,7 @@ export function sectionsOf(base, head, changedFiles) {
         focused: [],
         vacuousAssertions: [],
         weakenedAssertions: [],
+        unawaitedAssertions: [],
         copiedBodies: [],
         addedEmpty: [],
         addedWithoutAssertions: [],
@@ -114,6 +116,8 @@ export function sectionsOf(base, head, changedFiles) {
             sections.focused.push(ref(test));
         if (test.vacuousAssertionCount > 0)
             sections.vacuousAssertions.push({ ...ref(test), count: test.vacuousAssertionCount });
+        if (test.unawaitedAssertionCount > 0)
+            sections.unawaitedAssertions.push({ ...ref(test), count: test.unawaitedAssertionCount });
         if (!test.isActive || test.isBenchmark || test.isTypeTest)
             return;
         if (test.hasEmptyBody)
@@ -195,6 +199,8 @@ export function sectionsOf(base, head, changedFiles) {
                     specificTo: specificAfter,
                 });
             }
+            if (now.unawaitedAssertionCount > was.unawaitedAssertionCount && reviewable(now))
+                sections.unawaitedAssertions.push({ ...ref(now), count: now.unawaitedAssertionCount });
             if (kinds.includes('renamed') || kinds.includes('moved'))
                 sections.renamed.push({ from: ref(was), to: ref(now) });
             if (kinds.includes('dependenciesChanged') && !change.changedFields.includes('bodyHash')) {
@@ -245,6 +251,7 @@ export function sectionsOf(base, head, changedFiles) {
     sections.focused.sort(byLocation);
     sections.vacuousAssertions.sort(byLocation);
     sections.weakenedAssertions.sort(byLocation);
+    sections.unawaitedAssertions.sort(byLocation);
     sections.fewerAssertions.sort(byLocation);
     return sections;
 }

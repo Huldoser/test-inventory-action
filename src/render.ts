@@ -159,6 +159,12 @@ export function renderReport(sections: Sections, facts: ScanFacts, limit: Limit,
         agree(sections.vacuousAssertions.length, 'has a vacuous assertion', 'have vacuous assertions'),
       sections.weakenedAssertions.length > 0 &&
         agree(sections.weakenedAssertions.length, 'has weakened assertions', 'have weakened assertions'),
+      sections.unawaitedAssertions.length > 0 &&
+        agree(
+          sections.unawaitedAssertions.length,
+          'has an unawaited async assertion',
+          'have unawaited async assertions',
+        ),
       sections.copiedBodies.length > 0 &&
         agree(sections.copiedBodies.length, 'matches an existing body', 'match existing bodies'),
       sections.addedEmpty.length > 0 &&
@@ -174,6 +180,7 @@ export function renderReport(sections: Sections, facts: ScanFacts, limit: Limit,
       sections.focused.length +
       sections.vacuousAssertions.length +
       sections.weakenedAssertions.length +
+      sections.unawaitedAssertions.length +
       sections.copiedBodies.length +
       sections.addedWithoutAssertions.length +
       sections.addedEmpty.length;
@@ -336,6 +343,19 @@ export function renderReport(sections: Sections, facts: ScanFacts, limit: Limit,
         String(item.weak),
       ]),
       ['---', '---', '--:', '--:'],
+    );
+  }
+  if (sections.unawaitedAssertions.length > 0) {
+    section(
+      'Unawaited async assertions',
+      plural(sections.unawaitedAssertions.length, 'test'),
+      'Tests calling async assertions (such as Playwright locator matchers, `.resolves`/`.rejects` or `assert.rejects()`) without `await`, `return` or promise handling.',
+      'reference/output#tests',
+    );
+    rowsOf(
+      ['Test', 'Location', 'Unawaited'],
+      sections.unawaitedAssertions.map((item) => [text(item.name), atHead(item), String(item.count)]),
+      ['---', '---', '--:'],
     );
   }
   if (sections.copiedBodies.length > 0) {

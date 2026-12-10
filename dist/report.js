@@ -97,6 +97,10 @@ export function parseReport(value) {
                 specificFrom: count(object(entry, at).specificFrom, `${at}.specificFrom`),
                 specificTo: count(object(entry, at).specificTo, `${at}.specificTo`),
             })),
+            unawaitedAssertions: array(sections.unawaitedAssertions === undefined ? [] : sections.unawaitedAssertions, 'unawaitedAssertions', (entry, at) => ({
+                ...testRef(entry, at),
+                count: count(object(entry, at).count, `${at}.count`),
+            })),
             copiedBodies: array(sections.copiedBodies === undefined ? [] : sections.copiedBodies, 'copiedBodies', (entry, at) => {
                 const pair = object(entry, at);
                 return { added: testRef(pair.added, `${at}.added`), existing: testRef(pair.existing, `${at}.existing`) };

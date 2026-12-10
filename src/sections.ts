@@ -40,6 +40,8 @@ export interface Sections {
   vacuousAssertions: (TestRef & { count: number })[];
   /** Tests that replaced specific assertions with weak presence/truthiness checks. */
   weakenedAssertions: (TestRef & { weak: number; specificFrom: number; specificTo: number })[];
+  /** Tests that added or introduced unawaited async assertions. */
+  unawaitedAssertions: (TestRef & { count: number })[];
   copiedBodies: { added: TestRef; existing: TestRef }[];
   addedEmpty: TestRef[];
   addedWithoutAssertions: TestRef[];
@@ -62,6 +64,7 @@ export const VISIBLE = [
   'focused',
   'vacuousAssertions',
   'weakenedAssertions',
+  'unawaitedAssertions',
   'copiedBodies',
   'addedEmpty',
   'addedWithoutAssertions',
@@ -133,6 +136,7 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
     focused: [],
     vacuousAssertions: [],
     weakenedAssertions: [],
+    unawaitedAssertions: [],
     copiedBodies: [],
     addedEmpty: [],
     addedWithoutAssertions: [],
@@ -175,6 +179,8 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
     if (test.isOnly) sections.focused.push(ref(test));
     if (test.vacuousAssertionCount > 0)
       sections.vacuousAssertions.push({ ...ref(test), count: test.vacuousAssertionCount });
+    if (test.unawaitedAssertionCount > 0)
+      sections.unawaitedAssertions.push({ ...ref(test), count: test.unawaitedAssertionCount });
     if (!test.isActive || test.isBenchmark || test.isTypeTest) return;
     if (test.hasEmptyBody) sections.addedEmpty.push(ref(test));
     else if (test.hasAssertionCall === false) sections.addedWithoutAssertions.push(ref(test));
@@ -250,6 +256,8 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
           specificTo: specificAfter,
         });
       }
+      if (now.unawaitedAssertionCount > was.unawaitedAssertionCount && reviewable(now))
+        sections.unawaitedAssertions.push({ ...ref(now), count: now.unawaitedAssertionCount });
       if (kinds.includes('renamed') || kinds.includes('moved')) sections.renamed.push({ from: ref(was), to: ref(now) });
       if (kinds.includes('dependenciesChanged') && !change.changedFields.includes('bodyHash')) {
         for (const file of now.dependencies) {
@@ -295,6 +303,7 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
   sections.focused.sort(byLocation);
   sections.vacuousAssertions.sort(byLocation);
   sections.weakenedAssertions.sort(byLocation);
+  sections.unawaitedAssertions.sort(byLocation);
   sections.fewerAssertions.sort(byLocation);
   return sections;
 }

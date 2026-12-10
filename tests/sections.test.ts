@@ -208,6 +208,7 @@ describe("a pull request's test changes, by section", () => {
             "was": null,
           },
         ],
+        "unawaitedAssertions": [],
         "vacuousAssertions": [
           {
             "count": 1,
@@ -415,6 +416,7 @@ describe("a pull request's test changes, by section", () => {
       "it('checks stop trigger', () => { expect(order.price).toBe(100); expect(order.qty).toBe(10); });",
       "it('checks guard addition', () => { expect(order.price).toBe(100); });",
       "it('checks slippage cap', () => { expect(order.slippage).toBe(0.01); });",
+      "it('checks async quote', async () => { await expect(fetchQuote()).resolves.toBe(100); });",
     ].join('\n');
     const after = [
       "import { expect, it } from 'vitest';",
@@ -422,8 +424,10 @@ describe("a pull request's test changes, by section", () => {
       "it('checks stop trigger', () => { expect(order.price).toBeDefined(); expect(order.qty).toBe(10); });",
       "it('checks guard addition', () => { expect(order).toBeDefined(); expect(order.price).toBe(100); });",
       "it('checks slippage cap', () => { expect(order.slippage).toBe(order.slippage); });",
+      "it('checks async quote', async () => { expect(fetchQuote()).resolves.toBe(100); });",
       "it('adds vacuous check', () => { expect(true).toBe(true); });",
       "it.only('adds focused test', () => { expect(order.qty).toBe(10); });",
+      "it('adds unawaited async check', async () => { expect(fetchQuote()).rejects.toThrow(); });",
     ].join('\n');
     const sections = await compare(
       { 'package.json': VITEST_PACKAGE, 'vitest.config.ts': CONFIG, [file]: before },
@@ -433,10 +437,14 @@ describe("a pull request's test changes, by section", () => {
     expect(sections.focused.map((item) => item.name)).toEqual(['checks market fill', 'adds focused test']);
     expect(sections.vacuousAssertions).toEqual([
       { name: 'checks slippage cap', file, line: 5, count: 1 },
-      { name: 'adds vacuous check', file, line: 6, count: 1 },
+      { name: 'adds vacuous check', file, line: 7, count: 1 },
     ]);
     expect(sections.weakenedAssertions).toEqual([
       { name: 'checks stop trigger', file, line: 3, weak: 1, specificFrom: 2, specificTo: 1 },
+    ]);
+    expect(sections.unawaitedAssertions).toEqual([
+      { name: 'checks async quote', file, line: 6, count: 1 },
+      { name: 'adds unawaited async check', file, line: 9, count: 1 },
     ]);
   });
 
