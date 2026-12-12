@@ -1,5 +1,11 @@
 # test-inventory-action
 
+## 0.6.1
+
+### Patch Changes
+
+- Update pinned `test-inventory` to `0.17.0`.
+
 ## 0.6.0
 
 ### Minor Changes
