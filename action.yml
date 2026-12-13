@@ -87,6 +87,7 @@ runs:
         console.error('test-inventory needs Node.js 22.12 or newer; add actions/setup-node before this step.');
         process.exit(1); }"
     - name: Install test-inventory
+      if: inputs.mode != 'comment'
       shell: bash
       working-directory: ${{ github.action_path }}
       run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund

@@ -2,14 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { discover } from "./discover.js";
 import { GitHub } from "./github.js";
 import { COMMENT_LIMIT, renderReport, SUMMARY_LIMIT } from "./render.js";
 import { parseReport } from "./report.js";
-import { buildSarif } from "./sarif.js";
-import { scanRevision } from "./scan.js";
-import { isQuiet, sectionsOf, turnedOffCount } from "./sections.js";
-const core = createRequire(import.meta.url)('test-inventory/package.json').version;
+import { isQuiet, turnedOffCount } from "./section-utils.js";
 function required(env, name) {
     const value = env[name];
     if (!value)
@@ -116,6 +112,12 @@ export async function scanPullRequest(context) {
     }
     const workspace = required(env, 'GITHUB_WORKSPACE');
     const reportDir = required(env, 'REPORT_DIR');
+    const [{ discover }, { sectionsOf }, { buildSarif }] = await Promise.all([
+        import("./discover.js"),
+        import("./sections.js"),
+        import("./sarif.js"),
+    ]);
+    const core = createRequire(import.meta.url)('test-inventory/package.json').version;
     const base = await baseOf(context, pull, workspace);
     const started = performance.now();
     try {
@@ -239,6 +241,12 @@ export async function commentOnPullRequest(context) {
 }
 /** Runs the step `MODE` names, with git and the GitHub API of the runner. */
 export async function main(env) {
+    const github = (token, apiUrl) => new GitHub(token, apiUrl);
+    if (env.MODE === 'comment')
+        return commentOnPullRequest({ env, github });
+    if (env.MODE !== 'scan-and-comment' && (env.MODE ?? 'scan') !== 'scan')
+        throw new Error(`The mode input is scan, comment or scan-and-comment, not ${env.MODE}.`);
+    const { scanRevision } = await import("./scan.js");
     const context = {
         env,
         git: (args, cwd, extra) => execFileSync('git', args, {
@@ -247,15 +255,11 @@ export async function main(env) {
             maxBuffer: 256 * 1024 * 1024,
             env: { ...process.env, ...extra },
         }),
-        github: (token, apiUrl) => new GitHub(token, apiUrl),
+        github,
         scan: scanRevision,
     };
-    if (env.MODE === 'comment')
-        return commentOnPullRequest(context);
     if (env.MODE === 'scan-and-comment')
         return scanAndComment(context);
-    if ((env.MODE ?? 'scan') !== 'scan')
-        throw new Error(`The mode input is scan, comment or scan-and-comment, not ${env.MODE}.`);
     const result = await scanPullRequest(context);
     if (result)
         enforceFailOn(env.FAIL_ON, result.counts);
