@@ -1,5 +1,11 @@
 # test-inventory-action
 
+## 0.7.0
+
+### Minor Changes
+
+- [#53](https://github.com/Huldoser/test-inventory-action/pull/53) [`078edf4`](https://github.com/Huldoser/test-inventory-action/commit/078edf4108f5ead5388936e95ad00eb7700f873e) - Delegate repository runner discovery in `discover()` to `test-inventory` 0.17.0's `discoverRunners()`, adding support for `package.json` `jest`/`mocha` keys, `optionalDependencies`, `node --test` / `bun test` scripts, `spec/support/jasmine.*`, `node.config.json`, and `bunfig.toml` `[test]`.
+
 ## 0.6.1
 
 ### Patch Changes
