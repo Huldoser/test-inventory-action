@@ -54,9 +54,24 @@ describe('the runners and possible test files of a repository', () => {
     ['cypress.json', 'cypress'],
     ['.mocharc.jsonc', 'mocha'],
     ['jasmine.json', 'jasmine'],
+    ['spec/support/jasmine.mjs', 'jasmine'],
+    ['node.config.json', 'node'],
   ])('takes %s for a %s config', (name, runner) => {
     const root = folder();
     write(root, { [name]: 'export default {};\n' });
     expect(discover(root).runners).toEqual([runner]);
+  });
+
+  it('delegates manifest keys, scripts and bunfig.toml discovery to core discoverRunners()', () => {
+    const root = folder();
+    write(root, {
+      'package.json': JSON.stringify({
+        jest: { testEnvironment: 'node' },
+        scripts: { 'test:node': 'node --test', 'test:bun': 'bun test' },
+      }),
+      'bunfig.toml': '[test]\nroot = "tests"\n',
+      'tests/orders.test.js': "test('fills a market order', () => {});\n",
+    });
+    expect(discover(root).runners).toEqual(['bun', 'jest', 'node']);
   });
 });
