@@ -3,13 +3,11 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { Framework } from 'test-inventory';
-import { discover } from './discover.ts';
 import { GitHub } from './github.ts';
 import { COMMENT_LIMIT, renderReport, SUMMARY_LIMIT, type ScanFacts, type Source } from './render.ts';
 import { parseReport, type Report } from './report.ts';
-import { buildSarif } from './sarif.ts';
-import { scanRevision } from './scan.ts';
-import { isQuiet, sectionsOf, turnedOffCount } from './sections.ts';
+import type { scanRevision } from './scan.ts';
+import { isQuiet, turnedOffCount } from './section-utils.ts';
 
 /** What a step of the action reads from its environment, as GitHub Actions and `action.yml` set it. */
 export interface Context {
@@ -21,8 +19,6 @@ export interface Context {
   /** Scans one revision. */
   scan: typeof scanRevision;
 }
-
-const core = (createRequire(import.meta.url)('test-inventory/package.json') as { version: string }).version;
 
 function required(env: Context['env'], name: string): string {
   const value = env[name];
@@ -151,6 +147,12 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
   }
   const workspace = required(env, 'GITHUB_WORKSPACE');
   const reportDir = required(env, 'REPORT_DIR');
+  const [{ discover }, { sectionsOf }, { buildSarif }] = await Promise.all([
+    import('./discover.ts'),
+    import('./sections.ts'),
+    import('./sarif.ts'),
+  ]);
+  const core = (createRequire(import.meta.url)('test-inventory/package.json') as { version: string }).version;
   const base = await baseOf(context, pull, workspace);
   const started = performance.now();
   try {
@@ -248,7 +250,7 @@ function enforceFailOn(failOn: string | undefined, counts: Record<GateKey, numbe
  * the action's one comment on its pull request. The workflow that wrote the artifact ran the pull request's own copy,
  * so the report is checked field by field, and the pull request it names must be at the commit that workflow scanned.
  */
-export async function commentOnPullRequest(context: Context): Promise<string> {
+export async function commentOnPullRequest(context: Pick<Context, 'env' | 'github'>): Promise<string> {
   const { env } = context;
   const event = JSON.parse(readFileSync(required(env, 'GITHUB_EVENT_PATH'), 'utf8')) as {
     workflow_run?: { head_sha: string };
@@ -273,6 +275,11 @@ export async function commentOnPullRequest(context: Context): Promise<string> {
 
 /** Runs the step `MODE` names, with git and the GitHub API of the runner. */
 export async function main(env: Context['env']): Promise<string> {
+  const github = (token: string, apiUrl: string) => new GitHub(token, apiUrl);
+  if (env.MODE === 'comment') return commentOnPullRequest({ env, github });
+  if (env.MODE !== 'scan-and-comment' && (env.MODE ?? 'scan') !== 'scan')
+    throw new Error(`The mode input is scan, comment or scan-and-comment, not ${env.MODE}.`);
+  const { scanRevision } = await import('./scan.ts');
   const context: Context = {
     env,
     git: (args, cwd, extra) =>
@@ -282,13 +289,10 @@ export async function main(env: Context['env']): Promise<string> {
         maxBuffer: 256 * 1024 * 1024,
         env: { ...process.env, ...extra },
       }),
-    github: (token, apiUrl) => new GitHub(token, apiUrl),
+    github,
     scan: scanRevision,
   };
-  if (env.MODE === 'comment') return commentOnPullRequest(context);
   if (env.MODE === 'scan-and-comment') return scanAndComment(context);
-  if ((env.MODE ?? 'scan') !== 'scan')
-    throw new Error(`The mode input is scan, comment or scan-and-comment, not ${env.MODE}.`);
   const result = await scanPullRequest(context);
   if (result) enforceFailOn(env.FAIL_ON, result.counts);
   return 'Scanned the pull request.';

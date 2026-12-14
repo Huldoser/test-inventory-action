@@ -1,0 +1,77 @@
+import type { TestState } from 'test-inventory';
+
+/** A test, as the comment names it. */
+export interface TestRef {
+  name: string;
+  file: string;
+  line: number;
+}
+
+/** What a pull request does to the tests, sorted into the comment's sections. */
+export interface Sections {
+  /** Test files no runner collects, new ones and ones a change stopped collecting, with the nearest config. */
+  wontRun: { file: string; tests: number; change: 'new' | 'stopped'; config: string | null }[];
+  /**
+   * Existing tests that now skip, grouped by what turns them off. Tests a describe turns off together are one entry,
+   * named by the suites they share and placed where the describe sets the state, with `count` tests; a test on its own
+   * counts 1. `was` is the condition they skipped on before, for tests that skipped only sometimes and now always do;
+   * null for tests that ran before.
+   */
+  turnedOff: {
+    state: TestState;
+    condition: string | null;
+    reason: string | null;
+    was: string | null;
+    tests: (TestRef & { count: number })[];
+  }[];
+  /** Tests removed from a file that gained none. */
+  removed: TestRef[];
+  /** Test files the change deletes. */
+  deletedFiles: { file: string; tests: number }[];
+  /** Tests that had assertions and now have none. */
+  assertsNothing: (TestRef & { from: number })[];
+  /** Tests newly marked `.only`. */
+  focused: TestRef[];
+  /** Tests that added or introduced assertions that always pass regardless of runtime behavior. */
+  vacuousAssertions: (TestRef & { count: number })[];
+  /** Tests that replaced specific assertions with weak presence/truthiness checks. */
+  weakenedAssertions: (TestRef & { weak: number; specificFrom: number; specificTo: number })[];
+  /** Tests that added or introduced unawaited async assertions. */
+  unawaitedAssertions: (TestRef & { count: number })[];
+  copiedBodies: { added: TestRef; existing: TestRef }[];
+  addedEmpty: TestRef[];
+  addedWithoutAssertions: TestRef[];
+  /** Files where tests were removed and others added: rewritten, renamed and edited, or replaced. */
+  rewritten: { file: string; removed: number; added: number }[];
+  renamed: { from: TestRef; to: TestRef }[];
+  /** Tests whose own code is unchanged but that run a changed file, by that file. */
+  helpersChanged: { file: string; tests: TestRef[] }[];
+  fewerAssertions: (TestRef & { from: number; to: number })[];
+  added: TestRef[];
+}
+
+/** The sections the comment shows; the others are collapsed. */
+export const VISIBLE = [
+  'wontRun',
+  'turnedOff',
+  'removed',
+  'deletedFiles',
+  'assertsNothing',
+  'focused',
+  'vacuousAssertions',
+  'weakenedAssertions',
+  'unawaitedAssertions',
+  'copiedBodies',
+  'addedEmpty',
+  'addedWithoutAssertions',
+] as const;
+
+/** How many tests a pull request turns off. */
+export function turnedOffCount(sections: Sections): number {
+  return sections.turnedOff.reduce((sum, group) => sum + group.tests.reduce((tests, row) => tests + row.count, 0), 0);
+}
+
+/** Whether the comment has nothing to show outside its collapsed sections. */
+export function isQuiet(sections: Sections): boolean {
+  return VISIBLE.every((key) => sections[key].length === 0);
+}

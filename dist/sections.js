@@ -2,21 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { diffInventories } from 'test-inventory';
 import { FIXTURE_PATH } from "./statuses.js";
-/** The sections the comment shows; the others are collapsed. */
-export const VISIBLE = [
-    'wontRun',
-    'turnedOff',
-    'removed',
-    'deletedFiles',
-    'assertsNothing',
-    'focused',
-    'vacuousAssertions',
-    'weakenedAssertions',
-    'unawaitedAssertions',
-    'copiedBodies',
-    'addedEmpty',
-    'addedWithoutAssertions',
-];
+export { isQuiet, turnedOffCount, VISIBLE } from "./section-utils.js";
 const ref = (test) => ({
     name: [...test.suitePath, test.title].join(' › '),
     file: test.relativeFilePath,
@@ -24,10 +10,6 @@ const ref = (test) => ({
 });
 /** Orders tests as a reader meets them: by file, then line. */
 const byLocation = (a, b) => a.file.localeCompare(b.file, 'en') || a.line - b.line;
-/** How many tests a pull request turns off. */
-export function turnedOffCount(sections) {
-    return sections.turnedOff.reduce((sum, group) => sum + group.tests.reduce((tests, row) => tests + row.count, 0), 0);
-}
 /** The turned-off tests as rows: one for each describe that turns off two or more of them, one for each other test. */
 function rowsOf(tests) {
     const rows = [];
@@ -254,8 +236,4 @@ export function sectionsOf(base, head, changedFiles) {
     sections.unawaitedAssertions.sort(byLocation);
     sections.fewerAssertions.sort(byLocation);
     return sections;
-}
-/** Whether the comment has nothing to show outside its collapsed sections. */
-export function isQuiet(sections) {
-    return VISIBLE.every((key) => sections[key].length === 0);
 }

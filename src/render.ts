@@ -1,5 +1,5 @@
 import type { Framework, TestState } from 'test-inventory';
-import { isQuiet, turnedOffCount, type Sections, type TestRef } from './sections.ts';
+import { isQuiet, turnedOffCount, type Sections, type TestRef } from './section-utils.ts';
 
 /** The marker that finds the action's comment again on the next push. */
 export const MARKER = '<!-- test-inventory-action -->';

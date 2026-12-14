@@ -1,4 +1,4 @@
-import { isQuiet, turnedOffCount } from "./sections.js";
+import { isQuiet, turnedOffCount } from "./section-utils.js";
 /** The marker that finds the action's comment again on the next push. */
 export const MARKER = '<!-- test-inventory-action -->';
 const LIST_LIMIT = 50;
