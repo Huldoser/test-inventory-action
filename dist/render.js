@@ -115,6 +115,7 @@ export function renderReport(sections, facts, limit, source) {
                 agree(sections.weakenedAssertions.length, 'has weakened assertions', 'have weakened assertions'),
             sections.unawaitedAssertions.length > 0 &&
                 agree(sections.unawaitedAssertions.length, 'has an unawaited async assertion', 'have unawaited async assertions'),
+            sections.fixedWaits.length > 0 && agree(sections.fixedWaits.length, 'adds fixed waits', 'add fixed waits'),
             sections.copiedBodies.length > 0 &&
                 agree(sections.copiedBodies.length, 'matches an existing body', 'match existing bodies'),
             sections.addedEmpty.length > 0 &&
@@ -130,6 +131,7 @@ export function renderReport(sections, facts, limit, source) {
             sections.vacuousAssertions.length +
             sections.weakenedAssertions.length +
             sections.unawaitedAssertions.length +
+            sections.fixedWaits.length +
             sections.copiedBodies.length +
             sections.addedWithoutAssertions.length +
             sections.addedEmpty.length;
@@ -212,6 +214,15 @@ export function renderReport(sections, facts, limit, source) {
     if (sections.unawaitedAssertions.length > 0) {
         section('Unawaited async assertions', plural(sections.unawaitedAssertions.length, 'test'), 'Tests calling async assertions (such as Playwright locator matchers, `.resolves`/`.rejects` or `assert.rejects()`) without `await`, `return` or promise handling.', 'reference/output#tests');
         rowsOf(['Test', 'Location', 'Unawaited'], sections.unawaitedAssertions.map((item) => [text(item.name), atHead(item), String(item.count)]), ['---', '---', '--:']);
+    }
+    if (sections.fixedWaits.length > 0) {
+        const waitLabel = (item) => item.perTestMs > 0 && item.hasNonLiteral
+            ? `${item.perTestMs}ms + dynamic`
+            : item.hasNonLiteral
+                ? 'dynamic'
+                : `${item.perTestMs}ms`;
+        section('Fixed waits', plural(sections.fixedWaits.length, 'test'), 'Tests introducing or increasing hardcoded sleeps/waits (such as `page.waitForTimeout(ms)`, `cy.wait(ms)`, `browser.pause(ms)`, `Bun.sleep(ms)` or `setTimeout` sleeps). Prefer waiting on an assertion or condition.', 'reference/output#tests');
+        rowsOf(['Test', 'Location', 'Wait'], sections.fixedWaits.map((item) => [text(item.name), atHead(item), waitLabel(item)]), ['---', '---', '--:']);
     }
     if (sections.copiedBodies.length > 0) {
         section('Added with matching bodies', plural(sections.copiedBodies.length, 'test'), 'Each new test has the same callback code as a test retained from the base. Check the inputs and setup at each location.', 'guide/diff#matches-and-changes');

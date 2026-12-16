@@ -101,6 +101,11 @@ export function parseReport(value) {
                 ...testRef(entry, at),
                 count: count(object(entry, at).count, `${at}.count`),
             })),
+            fixedWaits: array(sections.fixedWaits === undefined ? [] : sections.fixedWaits, 'fixedWaits', (entry, at) => {
+                const item = object(entry, at);
+                const hasNonLiteral = typeof item.hasNonLiteral === 'boolean' ? item.hasNonLiteral : invalid(`${at}.hasNonLiteral`);
+                return { ...testRef(entry, at), perTestMs: count(item.perTestMs, `${at}.perTestMs`), hasNonLiteral };
+            }),
             copiedBodies: array(sections.copiedBodies === undefined ? [] : sections.copiedBodies, 'copiedBodies', (entry, at) => {
                 const pair = object(entry, at);
                 return { added: testRef(pair.added, `${at}.added`), existing: testRef(pair.existing, `${at}.existing`) };

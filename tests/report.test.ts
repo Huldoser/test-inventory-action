@@ -22,6 +22,7 @@ const REPORT: Report = {
     vacuousAssertions: [{ ...test, count: 1 }],
     weakenedAssertions: [{ ...test, weak: 1, specificFrom: 2, specificTo: 1 }],
     unawaitedAssertions: [{ ...test, count: 1 }],
+    fixedWaits: [{ ...test, perTestMs: 250, hasNonLiteral: false }],
     rewritten: [{ file: 'tests/strategies/crossover.test.ts', removed: 1, added: 2 }],
     renamed: [{ from: test, to: { ...test, name: 'orders > fills a market order at the last trade' } }],
     helpersChanged: [{ file: 'src/pnl/fees.ts', tests: [test] }],
@@ -60,6 +61,7 @@ describe("the scan's report, as the comment step reads it", () => {
       vacuousAssertions,
       weakenedAssertions,
       unawaitedAssertions,
+      fixedWaits,
       ...older
     } = REPORT.sections;
     expect(copiedBodies).toHaveLength(1);
@@ -69,6 +71,7 @@ describe("the scan's report, as the comment step reads it", () => {
     expect(vacuousAssertions).toHaveLength(1);
     expect(weakenedAssertions).toHaveLength(1);
     expect(unawaitedAssertions).toHaveLength(1);
+    expect(fixedWaits).toHaveLength(1);
     expect(parseReport({ ...REPORT, sections: older }).sections).toEqual({
       ...older,
       copiedBodies: [],
@@ -78,6 +81,7 @@ describe("the scan's report, as the comment step reads it", () => {
       vacuousAssertions: [],
       weakenedAssertions: [],
       unawaitedAssertions: [],
+      fixedWaits: [],
     });
   });
 
@@ -102,6 +106,13 @@ describe("the scan's report, as the comment step reads it", () => {
     [
       'wontRun[0].change',
       { ...REPORT, sections: { ...REPORT.sections, wontRun: [{ file: 'a.spec.ts', tests: 1, change: '**now**' }] } },
+    ],
+    [
+      'fixedWaits[0].hasNonLiteral',
+      {
+        ...REPORT,
+        sections: { ...REPORT.sections, fixedWaits: [{ ...test, perTestMs: 100, hasNonLiteral: 'yes' }] },
+      },
     ],
     [
       'turnedOff[0].state',

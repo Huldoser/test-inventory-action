@@ -38,6 +38,8 @@ export interface Sections {
   weakenedAssertions: (TestRef & { weak: number; specificFrom: number; specificTo: number })[];
   /** Tests that added or introduced unawaited async assertions. */
   unawaitedAssertions: (TestRef & { count: number })[];
+  /** Tests that added or increased fixed waits or sleeps. */
+  fixedWaits: (TestRef & { perTestMs: number; hasNonLiteral: boolean })[];
   copiedBodies: { added: TestRef; existing: TestRef }[];
   addedEmpty: TestRef[];
   addedWithoutAssertions: TestRef[];
@@ -61,6 +63,7 @@ export const VISIBLE = [
   'vacuousAssertions',
   'weakenedAssertions',
   'unawaitedAssertions',
+  'fixedWaits',
   'copiedBodies',
   'addedEmpty',
   'addedWithoutAssertions',

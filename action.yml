@@ -15,13 +15,19 @@ inputs:
   fail-on:
     description: >-
       Optional comma-separated list of finding outputs to fail the check on (for example
-      `wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions,unawaited-assertions` or
-      `any`). Empty by default so the action never fails a check unless opted in.
+      `wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions,unawaited-assertions,fixed-waits`
+      or `any`). Empty by default so the action never fails a check unless opted in.
     default: ''
   assertion-helpers:
     description: >-
       Optional comma- or newline-separated custom assertion helper names counted as runtime assertions (for example
       `assertOrderFilled,ordersPage.expectFilled,*.expectFilled`). Empty by default.
+    default: ''
+  test-packages:
+    description: >-
+      Optional comma- or newline-separated custom wrapper package specifiers whose exports are read as the scanned
+      framework's test and assertion functions (for example `@nuxt/test-utils/playwright,@fast-check/jest`). Empty by
+      default.
     default: ''
   github-token:
     description: >-
@@ -60,6 +66,9 @@ outputs:
   unawaited-assertions:
     description: Tests with new or added unawaited async assertions (such as Playwright locator matchers, `.resolves`/`.rejects` or `assert.rejects()`).
     value: ${{ steps.run.outputs.unawaited-assertions }}
+  fixed-waits:
+    description: Tests with new or increased fixed waits/sleeps (such as `page.waitForTimeout(ms)`, `cy.wait(ms)`, `browser.pause(ms)`, `Bun.sleep(ms)` or `setTimeout` sleeps).
+    value: ${{ steps.run.outputs.fixed-waits }}
   copied-bodies:
     description: Added tests with the same nonempty callback code as a retained test.
     value: ${{ steps.run.outputs.copied-bodies }}
@@ -106,6 +115,7 @@ runs:
         MODE: ${{ inputs.mode }}
         FAIL_ON: ${{ inputs.fail-on }}
         ASSERTION_HELPERS: ${{ inputs.assertion-helpers }}
+        TEST_PACKAGES: ${{ inputs.test-packages }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
         TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
         REPORT_DIR: ${{ runner.temp }}/test-inventory-report
