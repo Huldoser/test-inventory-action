@@ -75,7 +75,7 @@ describe('scan mode, in a pull_request workflow', () => {
       "> **3 findings need a look before this merges:** 1 won't run, 1 is turned off and 1 was in a deleted file.",
     );
     expect(read(files.output)).toBe(
-      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=${files.reportDir}\nsarif-file=${path.join(files.reportDir, 'test-inventory.sarif')}\n`,
+      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\nfixed-waits=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=${files.reportDir}\nsarif-file=${path.join(files.reportDir, 'test-inventory.sarif')}\n`,
     );
     const sarif = JSON.parse(read(path.join(files.reportDir, 'test-inventory.sarif'))) as {
       version: string;
@@ -190,7 +190,7 @@ describe('scan mode, in a pull_request workflow', () => {
       'test-inventory reports on `pull_request` events; this run had none to compare.\n',
     );
     expect(read(files.output)).toBe(
-      'wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=\nsarif-file=\n',
+      'wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\nfixed-waits=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=\nsarif-file=\n',
     );
   });
 
@@ -439,6 +439,41 @@ describe('assertion-helpers input', () => {
       ASSERTION_HELPERS: 'assertOrderRejected,\n*.expectFilled',
     });
     expect(withHelpers.read(withHelpers.files.output)).toContain('asserts-nothing=0\n');
+  });
+
+  it('forwards test-packages input and gates on fixed-waits when configured', async () => {
+    const pr = pullRequest(
+      {
+        'package.json': VITEST_PACKAGE,
+        'vitest.config.ts': CONFIG,
+        'tests/orders/wrapped.test.ts': [
+          "import { expect, it } from '@trading/test-kit';",
+          "it('submits wrapped order', async () => { expect(order.status).toBe('filled'); });",
+          '',
+        ].join('\n'),
+      },
+      {
+        'tests/orders/wrapped.test.ts': [
+          "import { expect, it } from '@trading/test-kit';",
+          "import { setTimeout as delay } from 'node:timers/promises';",
+          "it('submits wrapped order', async () => { await delay(300); expect(order.status).toBe('filled'); });",
+          '',
+        ].join('\n'),
+      },
+    );
+    const withPkg = runner({
+      pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
+    });
+    await expect(
+      main({
+        ...withPkg.env,
+        GITHUB_WORKSPACE: pr.root,
+        MODE: 'scan',
+        TEST_PACKAGES: '@trading/test-kit',
+        FAIL_ON: 'fixed-waits',
+      }),
+    ).rejects.toThrow('test-inventory fail-on gate triggered: fixed-waits=1.');
+    expect(withPkg.read(withPkg.files.output)).toContain('fixed-waits=1\n');
   });
 });
 

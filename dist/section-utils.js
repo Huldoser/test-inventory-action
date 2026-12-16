@@ -9,6 +9,7 @@ export const VISIBLE = [
     'vacuousAssertions',
     'weakenedAssertions',
     'unawaitedAssertions',
+    'fixedWaits',
     'copiedBodies',
     'addedEmpty',
     'addedWithoutAssertions',

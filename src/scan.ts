@@ -19,12 +19,13 @@ export async function scanRevision(
   discovery: Discovery,
   signal: AbortSignal,
   assertionHelpers?: string[],
+  testPackages?: string[],
 ): Promise<RevisionScan> {
   const patterns = discovery.files.map(literalPattern);
   const scans: [Framework, Inventory][] = [];
   if (patterns.length > 0) {
     for (const framework of discovery.runners)
-      scans.push([framework, await scan({ root, framework, patterns, assertionHelpers, signal })]);
+      scans.push([framework, await scan({ root, framework, patterns, assertionHelpers, testPackages, signal })]);
   }
   const statuses = fileStatuses(Object.fromEntries(scans));
   const owners = new Map<string, { framework: Framework; rank: number }>();

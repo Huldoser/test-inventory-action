@@ -24,6 +24,7 @@ const EMPTY: Sections = {
   vacuousAssertions: [],
   weakenedAssertions: [],
   unawaitedAssertions: [],
+  fixedWaits: [],
   copiedBodies: [],
   addedWithoutAssertions: [],
   addedEmpty: [],
@@ -84,6 +85,7 @@ describe('the comment and job summary', () => {
         },
       ],
       unawaitedAssertions: [{ ...t('quotes › waits for ticker stream', 'tests/quotes/stream.spec.ts', 24), count: 1 }],
+      fixedWaits: [],
       copiedBodies: [
         {
           added: t('orders › clears the closing auction', 'tests/auction.test.ts', 13),
@@ -295,4 +297,29 @@ it('uses a note when added callbacks without runtime assertions are the only fin
   expect(body).toContain('> [!NOTE]\n> 1 added callback has no runtime assertion call.');
   expect(body).toContain('check types at compile time');
   expect(body).toContain('assertions in a hook');
+});
+
+it('renders the Fixed waits section for literal, dynamic and combined waits', () => {
+  const body = renderReport(
+    {
+      ...EMPTY,
+      fixedWaits: [
+        {
+          ...t('orders › sleeps after submit', 'tests/orders/submit.spec.ts', 10),
+          perTestMs: 250,
+          hasNonLiteral: false,
+        },
+        { ...t('orders › sleeps dynamically', 'tests/orders/submit.spec.ts', 20), perTestMs: 0, hasNonLiteral: true },
+        { ...t('orders › sleeps both ways', 'tests/orders/submit.spec.ts', 30), perTestMs: 500, hasNonLiteral: true },
+      ],
+    },
+    FACTS,
+    COMMENT_LIMIT,
+    SOURCE,
+  );
+  expect(body).toContain('3 add fixed waits');
+  expect(body).toContain('#### Fixed waits · 3 tests');
+  expect(body).toContain('| 250ms |');
+  expect(body).toContain('| dynamic |');
+  expect(body).toContain('| 500ms + dynamic |');
 });

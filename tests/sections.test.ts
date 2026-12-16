@@ -137,6 +137,7 @@ describe("a pull request's test changes, by section", () => {
             "to": 1,
           },
         ],
+        "fixedWaits": [],
         "focused": [],
         "helpersChanged": [
           {
@@ -445,6 +446,35 @@ describe("a pull request's test changes, by section", () => {
     expect(sections.unawaitedAssertions).toEqual([
       { name: 'checks async quote', file, line: 6, count: 1 },
       { name: 'adds unawaited async check', file, line: 9, count: 1 },
+    ]);
+  });
+
+  it('reports added and increased fixed waits (literal and dynamic)', async () => {
+    const file = 'tests/orders/waits.test.ts';
+    const before = [
+      "import { expect, it } from 'vitest';",
+      "import { setTimeout as delay } from 'node:timers/promises';",
+      "it('waits briefly before fill', async () => { await delay(100); expect(order.price).toBe(100); });",
+      "it('waits dynamically on retry', async () => { await delay(100); expect(order.qty).toBe(10); });",
+    ].join('\n');
+    const after = [
+      "import { expect, it } from 'vitest';",
+      "import { setTimeout as delay } from 'node:timers/promises';",
+      "it('waits briefly before fill', async () => { await delay(400); expect(order.price).toBe(100); });",
+      "it('waits dynamically on retry', async () => { await delay(backoffMs); expect(order.qty).toBe(10); });",
+      "it('adds a fixed sleep', async () => { await delay(250); expect(order.status).toBe('open'); });",
+      "it('adds a dynamic sleep', async () => { await delay(backoffMs); expect(order.status).toBe('open'); });",
+    ].join('\n');
+    const sections = await compare(
+      { 'package.json': VITEST_PACKAGE, 'vitest.config.ts': CONFIG, [file]: before },
+      { [file]: after },
+      [file],
+    );
+    expect(sections.fixedWaits).toEqual([
+      { name: 'waits briefly before fill', file, line: 3, perTestMs: 400, hasNonLiteral: false },
+      { name: 'waits dynamically on retry', file, line: 4, perTestMs: 0, hasNonLiteral: true },
+      { name: 'adds a fixed sleep', file, line: 5, perTestMs: 250, hasNonLiteral: false },
+      { name: 'adds a dynamic sleep', file, line: 6, perTestMs: 0, hasNonLiteral: true },
     ]);
   });
 

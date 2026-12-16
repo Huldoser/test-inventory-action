@@ -86,6 +86,7 @@ const ZERO_COUNTS = {
   'vacuous-assertions': 0,
   'weakened-assertions': 0,
   'unawaited-assertions': 0,
+  'fixed-waits': 0,
   'copied-bodies': 0,
   'added-without-assertions': 0,
   'added-empty': 0,
@@ -167,11 +168,12 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
     const minutes = Number(env.TIMEOUT_MINUTES ?? '10');
     const signal = AbortSignal.timeout(minutes * 60_000);
     const assertionHelpers = parseAssertionHelpers(env.ASSERTION_HELPERS);
+    const testPackages = parseAssertionHelpers(env.TEST_PACKAGES);
     let scans;
     try {
       scans = [
-        await scan(baseRoot, discover(baseRoot), signal, assertionHelpers),
-        await scan(workspace, discover(workspace), signal, assertionHelpers),
+        await scan(baseRoot, discover(baseRoot), signal, assertionHelpers, testPackages),
+        await scan(workspace, discover(workspace), signal, assertionHelpers, testPackages),
       ];
     } catch (error) {
       if (!signal.aborted) throw error;
@@ -208,6 +210,7 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
       'vacuous-assertions': sections.vacuousAssertions.length,
       'weakened-assertions': sections.weakenedAssertions.length,
       'unawaited-assertions': sections.unawaitedAssertions.length,
+      'fixed-waits': sections.fixedWaits.length,
       'copied-bodies': sections.copiedBodies.length,
       'added-without-assertions': sections.addedWithoutAssertions.length,
       'added-empty': sections.addedEmpty.length,
