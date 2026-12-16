@@ -1,5 +1,11 @@
 # test-inventory-action
 
+## 0.8.0
+
+### Minor Changes
+
+- [#56](https://github.com/Huldoser/test-inventory-action/pull/56) [`354ffe3`](https://github.com/Huldoser/test-inventory-action/commit/354ffe33810f65e13c5f70dc83bb635341808501) - Pin `test-inventory` 0.18.0 (including Cypress 16.6 `testTimeout` and `oxc-parser` 0.163.0), add the `fixed-waits` PR comment section, output and `fail-on` gate for tests introducing or increasing hardcoded sleeps/waits across all 9 runners, add the `test-packages` input for custom test wrapper packages, and refresh dev dependencies.
+
 ## 0.7.0
 
 ### Minor Changes
