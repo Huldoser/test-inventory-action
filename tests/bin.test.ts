@@ -78,6 +78,9 @@ describe('the step the action runs', () => {
     const report = JSON.parse(readFileSync(path.join(reportDir, 'report.json'), 'utf8')) as {
       facts: { core: string };
     };
-    expect(report.facts.core).toBe('0.18.0');
+    const pkg = JSON.parse(readFileSync(path.resolve(import.meta.dirname, '..', 'package.json'), 'utf8')) as {
+      dependencies: { 'test-inventory': string };
+    };
+    expect(report.facts.core).toBe(pkg.dependencies['test-inventory']);
   });
 });

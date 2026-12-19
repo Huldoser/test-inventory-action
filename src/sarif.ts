@@ -63,7 +63,7 @@ export function buildSarif(
     const changes = diff.changes
       .map((change) => alignChangeForSarif(change, wontRun, rewritten))
       .filter((change): change is TestChange => change !== null);
-    const log = formatDiffSarif({ ...diff, changes });
+    const log = formatDiffSarif({ ...diff, changes, guardrails: [] });
     if (rules.length === 0) rules = [...log.runs[0].tool.driver.rules];
     results.push(...log.runs[0].results);
   }

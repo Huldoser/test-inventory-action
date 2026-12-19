@@ -5370,9 +5370,9 @@ function normalizeError(value) {
     if (nested !== void 0 && nested !== value)
       return normalizeError(nested);
   }
-  const record2 = typeof value === "object" && value !== null ? value : void 0;
-  const message = record2?.message !== void 0 ? String(record2.message) : typeof value === "string" ? value : "Worker sent an unknown error";
-  const name = record2?.name !== void 0 ? String(record2.name) : "Error";
+  const record3 = typeof value === "object" && value !== null ? value : void 0;
+  const message = record3?.message !== void 0 ? String(record3.message) : typeof value === "string" ? value : "Worker sent an unknown error";
+  const name = record3?.name !== void 0 ? String(record3.name) : "Error";
   let error;
   try {
     const ErrorConstructor = name === "RuntimeError" ? _WebAssembly?.RuntimeError ?? Error : Error;
@@ -5381,17 +5381,17 @@ function normalizeError(value) {
     error = new Error(message);
   }
   error.name = name;
-  if (record2?.stack !== void 0) {
+  if (record3?.stack !== void 0) {
     Object.defineProperty(error, "stack", {
-      value: String(record2.stack),
+      value: String(record3.stack),
       writable: true,
       enumerable: false,
       configurable: true
     });
   }
-  if (record2?.cause !== void 0) {
+  if (record3?.cause !== void 0) {
     Object.defineProperty(error, "cause", {
-      value: record2.cause,
+      value: record3.cause,
       writable: true,
       enumerable: false,
       configurable: true
@@ -24960,16 +24960,16 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
       return { parameter: true, choices };
     };
   };
-  const invocationEdits = (frame2, end, definite, active, record2, parent) => {
+  const invocationEdits = (frame2, end, definite, active, record3, parent) => {
     const entry = { owner: frame2.fn, position: frame2.fn.start, end, repeated: active.has(frame2.fn) };
-    record2(entry);
+    record3(entry);
     const operations = bodyOperations.get(frame2.fn);
     if (!operations || entry.repeated || frame2.fn.generator)
       return [entry];
     active.add(frame2.fn);
     const result = /* @__PURE__ */ new Set([entry]);
     const append = (step) => {
-      record2(step);
+      record3(step);
       result.add(step);
     };
     const children = /* @__PURE__ */ new Map();
@@ -25003,7 +25003,7 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
           else {
             const reads = /* @__PURE__ */ new Map();
             observedMembers.push(reads);
-            edits2 = invocationEdits(child2, when, unique2, active, record2, sources);
+            edits2 = invocationEdits(child2, when, unique2, active, record3, sources);
             observedMembers.pop();
             reusable = !edits2.some((step) => "change" in step && [...reads.get(step.container) ?? []].some((key2) => changesMember(step.change, key2)));
           }
@@ -25013,7 +25013,7 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
                 edit.change.unconditional = false;
               else
                 edit.repeated = true;
-              record2(edit, true);
+              record3(edit, true);
             }
             result.add(edit);
           }
@@ -27936,7 +27936,7 @@ function mapped(specifier, alias) {
     return replacements.map((replacement) => specifier.replace(find, replacement));
   return replacements.map((replacement) => replacement.replaceAll(/\$(\d+)/g, (_, index) => match2[Number(index)] || ""));
 }
-function moduleResolver(root) {
+function moduleResolver(root, maxCachedModules = 512) {
   const modules = /* @__PURE__ */ new Map();
   const tsconfigs = /* @__PURE__ */ new Map();
   const pathOptions = /* @__PURE__ */ new Map();
@@ -28020,19 +28020,27 @@ function moduleResolver(root) {
       known = /* @__PURE__ */ new Map();
       modules.set(map2, known);
     }
-    if (!known.has(found)) {
-      const content = readContent(found);
-      known.set(found, content && {
-        ...content,
-        relativeFilePath: path7.relative(root, found).replaceAll("\\", "/"),
-        readModule: reader(found, map2)
-      });
+    if (known.has(found)) {
+      const cached = known.get(found) ?? null;
+      known.delete(found);
+      known.set(found, cached);
+      return cached ?? { reason: "could not be read" };
     }
-    return known.get(found) ?? { reason: "could not be read" };
+    const content = readContent(found);
+    const loaded = content && {
+      ...content,
+      relativeFilePath: path7.relative(root, found).replaceAll("\\", "/"),
+      readModule: reader(found, map2)
+    };
+    known.set(found, loaded);
+    if (known.size > maxCachedModules) {
+      known.delete(known.keys().next().value);
+    }
+    return loaded ?? { reason: "could not be read" };
   };
   return reader;
 }
-var EXTENSIONS2, TYPESCRIPT_SOURCE, JAVASCRIPT, BUILD_FOLDERS, FORMAT_FOLDERS, NOT_LOCAL;
+var EXTENSIONS2, TYPESCRIPT_SOURCE, JAVASCRIPT, BUILD_FOLDERS, FORMAT_FOLDERS, NOT_LOCAL, sharedModuleResolvers;
 var init_resolve = __esm({
   "node_modules/test-inventory/dist/resolve.js"() {
     init_dist2();
@@ -28042,6 +28050,7 @@ var init_resolve = __esm({
     BUILD_FOLDERS = /* @__PURE__ */ new Set(["dist", "build", "lib", "out"]);
     FORMAT_FOLDERS = /* @__PURE__ */ new Set(["esm", "cjs", "es", "mjs", "umd", "types"]);
     NOT_LOCAL = "is not a local file, a path alias or a workspace package";
+    sharedModuleResolvers = /* @__PURE__ */ new WeakMap();
   }
 });
 
@@ -28499,7 +28508,7 @@ import { fileURLToPath as fileURLToPath2, pathToFileURL } from "node:url";
 function changesIn(parsed, values) {
   const changes = /* @__PURE__ */ new Map();
   const scopes = [];
-  const record2 = (target, node) => {
+  const record3 = (target, node) => {
     let expression = unwrap(target);
     let key = null;
     while (expression.type === "MemberExpression") {
@@ -28515,17 +28524,17 @@ function changesIn(parsed, values) {
     if (isScope)
       scopes.push(node);
     if (node.type === "AssignmentExpression" && node.left.type === "MemberExpression")
-      record2(node.left, node);
+      record3(node.left, node);
     if (node.type === "UpdateExpression" || node.type === "UnaryExpression" && node.operator === "delete") {
-      record2(node.argument, node);
+      record3(node.argument, node);
     }
     if (node.type === "CallExpression" && node.callee.type === "MemberExpression") {
       const method = propertyName(node.callee);
       const isAssign = method === "assign" && node.callee.object.type === "Identifier" && node.callee.object.name === "Object";
       if (isAssign && node.arguments[0] && node.arguments[0].type !== "SpreadElement")
-        record2(node.arguments[0], node);
+        record3(node.arguments[0], node);
       else if (CHANGING_METHODS.has(method ?? ""))
-        record2(node.callee.object, node);
+        record3(node.callee.object, node);
     }
     for (const child2 of childNodes(node))
       visit(child2);
@@ -28718,9 +28727,9 @@ function manifestKey(file, framework = "jest") {
   }
 }
 function joinMochaConfigs(rc, key) {
-  const record2 = { ...rc.record, extends: [...rc.record.extends, key.record.relativeFilePath] };
+  const record3 = { ...rc.record, extends: [...rc.record.extends, key.record.relativeFilePath] };
   if (rc.settings.kind !== "object" || key.settings.kind !== "object")
-    return { ...rc, record: record2 };
+    return { ...rc, record: record3 };
   const keys = new Map([...key.settings.keys, ...rc.settings.keys]);
   for (const name of MOCHA_LISTS) {
     const [first, second] = [rc.settings.keys.get(name), key.settings.keys.get(name)];
@@ -28729,7 +28738,7 @@ function joinMochaConfigs(rc, key) {
     const items = (setting) => setting.kind === "list" ? setting.items : [setting];
     keys.set(name, { kind: "list", items: [...items(first), ...items(second)] });
   }
-  return { ...rc, record: record2, settings: { kind: "object", keys, rest: rc.settings.rest } };
+  return { ...rc, record: record3, settings: { kind: "object", keys, rest: rc.settings.rest } };
 }
 function manifestKeyOf(packageJson, framework = "jest") {
   const key = packageJson?.[framework === "mocha" ? "mocha" : "jest"];
@@ -29568,6 +29577,13 @@ var init_config = __esm({
         return key !== void 0 || (anyManifest || folder === this.root) && existsSync2(manifest) ? this.at(manifest) : null;
       }
       /**
+       * Whether `config` is a root `package.json` without a `jest` key, used only when no explicit Jest config exists in a
+       * sub-package above a file.
+       */
+      isUnconfiguredJestRoot(config) {
+        return config.file === path8.join(this.root, "package.json") && manifestKey(config.file) === void 0;
+      }
+      /**
        * The config Jest finds for a folder its `projects` names: from the folder up to the root, the first `jest.config`
        * file or `package.json`, which Jest reads there also without a `jest` key.
        */
@@ -29696,11 +29712,11 @@ function scalar2(block2) {
     return null;
   }
 }
-function defaults2(record2) {
-  return mapping(mapping(record2.get("defaults")).get("run"));
+function defaults2(record3) {
+  return mapping(mapping(record3.get("defaults")).get("run"));
 }
-function disabled(record2) {
-  const value = record2.get("if")?.value;
+function disabled(record3) {
+  const value = record3.get("if")?.value;
   return value !== void 0 && /^(?:false|\$\{\{\s*false\s*\}\})\s*(?:#.*)?$/i.test(value);
 }
 function parseWorkflow(text3) {
@@ -29710,12 +29726,12 @@ function parseWorkflow(text3) {
 function* runSteps(workflow) {
   const global2 = defaults2(workflow);
   for (const job of mapping(workflow.get("jobs")).values()) {
-    const record2 = mapping(job);
-    if (disabled(record2))
+    const record3 = mapping(job);
+    if (disabled(record3))
       continue;
-    const local2 = defaults2(record2);
+    const local2 = defaults2(record3);
     let ownCheckout = true;
-    for (const step of steps(record2.get("steps"))) {
+    for (const step of steps(record3.get("steps"))) {
       if (disabled(step))
         continue;
       const uses = step.get("uses");
@@ -29809,15 +29825,15 @@ function workflowCommands(root, runner, unreadable) {
       }
       workflows.set(name, workflow);
       for (const job of mapping(workflow.get("jobs")).values()) {
-        const record2 = mapping(job);
-        const uses = record2.get("uses");
-        if (!uses || disabled(record2))
+        const record3 = mapping(job);
+        const uses = record3.get("uses");
+        if (!uses || disabled(record3))
           continue;
         const target = /^[.$]\/\.github\/workflows\/([^/@]+\.ya?ml)$/.exec(scalar2(uses) ?? "");
         if (!target)
           continue;
         const calls = callers.get(target[1]) ?? [];
-        const options = record2.get("with");
+        const options = record3.get("with");
         calls.push(options?.value && !options.value.startsWith("#") ? null : mapping(options));
         callers.set(target[1], calls);
       }
@@ -31468,6 +31484,7 @@ var init_config_runs = __esm({
       folderStates = /* @__PURE__ */ new Map();
       /** The project Jest runs with when no config is found up to the root. */
       jestDefaults = null;
+      subpackageJestState = null;
       mochaDefaults = null;
       nodeRuns = null;
       /** What the `node --test` scripts of a folder's package.json run, by the folder; null for none. */
@@ -31540,8 +31557,7 @@ var init_config_runs = __esm({
           return this.placeNode(file);
         if (this.framework === "bun")
           return this.placeBun(file);
-        const rootConfig = this.framework === "jest" ? this.configs.inFolder(this.configs.root) : null;
-        const around = this.framework !== "jest" ? this.configs.around(file) : rootConfig ? [rootConfig] : [];
+        const around = this.jestOrNestedConfigs(file);
         const scripted = /* @__PURE__ */ new Set();
         if (this.findsFiles && around.length) {
           for (const route of this.scriptRoutesAbove(file)) {
@@ -31571,7 +31587,7 @@ var init_config_runs = __esm({
           return this.unknownPlacement(unknown2, file);
         }
         const nearest = around.at(-1) ?? null;
-        if (nearest === null && this.framework === "jest") {
+        if (nearest === null && this.framework === "jest" && !this.hasSubpackageJest()) {
           this.jestDefaults ??= this.jestProject(this.noConfig(), emptySettings(), this.configs.root, emptySettings());
           const runs = this.jestDefaults.runs;
           return { config: null, settings: null, runs: runs(file), projects: null };
@@ -31579,9 +31595,54 @@ var init_config_runs = __esm({
         return {
           config: nearest,
           settings: nearest?.settings ?? null,
-          runs: nearest ? false : null,
-          projects: nearest ? [] : null
+          runs: nearest || this.hasSubpackageJest() ? false : null,
+          projects: nearest || this.hasSubpackageJest() ? [] : null
         };
+      }
+      /** Every unique folder strictly below `root` that holds a candidate file or lies between one and `root`. */
+      candidateSubfolders() {
+        const folders3 = /* @__PURE__ */ new Set();
+        for (const candidate of this.candidates) {
+          for (let folder = path10.dirname(candidate); isInside(this.configs.root, folder); folder = path10.dirname(folder)) {
+            if (folders3.has(folder))
+              break;
+            folders3.add(folder);
+          }
+        }
+        return folders3;
+      }
+      /** Whether sub-packages below `root` define their own Jest configs or scripts while `root` has no explicit Jest setup. */
+      hasSubpackageJest() {
+        if (this.framework !== "jest")
+          return false;
+        if (this.subpackageJestState !== null)
+          return this.subpackageJestState;
+        if (this.routesIn(this.configs.root).length > 0) {
+          this.subpackageJestState = false;
+          return false;
+        }
+        for (const folder of this.candidateSubfolders()) {
+          if (this.configs.inFolder(folder) !== null || this.routesIn(folder).length > 0) {
+            this.subpackageJestState = true;
+            return true;
+          }
+        }
+        this.subpackageJestState = false;
+        return false;
+      }
+      /** Resolves the configs around `file`, preferring sub-package Jest configs over an unconfigured monorepo root manifest. */
+      jestOrNestedConfigs(file) {
+        if (this.framework !== "jest")
+          return this.configs.around(file);
+        const rootConfig = this.configs.inFolder(this.configs.root);
+        if (rootConfig && !this.configs.isUnconfiguredJestRoot(rootConfig))
+          return [rootConfig];
+        const explicitBelow = this.configs.around(file).filter((config) => config !== rootConfig);
+        if (explicitBelow.length > 0)
+          return explicitBelow;
+        if (this.hasSubpackageJest())
+          return [];
+        return rootConfig ? [rootConfig] : [];
       }
       /** Retains candidates without claiming a project runs them when the runner constructs its projects at runtime. */
       unknownPlacement(project, file) {
@@ -32336,7 +32397,9 @@ var init_config_runs = __esm({
        */
       nodeFiles() {
         const { root } = this.configs;
-        const fromRoot = this.nodeFolderFiles(root) ?? this.nodeGlobs(root, [[]]);
+        const rootNode = this.nodeFolderFiles(root);
+        const hasSubpackageNode = rootNode === null && [...this.candidateSubfolders()].some((folder) => this.nodeFolderFiles(folder) !== null);
+        const fromRoot = rootNode ?? (hasSubpackageNode ? () => false : this.nodeGlobs(root, [[]]));
         return (relative3) => {
           const file = path10.join(root, relative3);
           let runs = fromRoot(relative3);
@@ -33486,14 +33549,14 @@ function modulePatterns(call, from) {
       return null;
     const negative = item.value.startsWith("!");
     const literal2 = negative ? item.value.slice(1) : item.value;
-    if (!/^\.\.?\//.test(literal2) || !/^[\w./*-]+$/.test(literal2) || literal2.replace(/^(?:\.\.?\/)+/, "").split("/").includes(".."))
+    if (!/^\.\.?\//.test(literal2) || !ALLOWED_GLOB_CHARS.test(literal2) || literal2.replace(/^(?:\.\.?\/)+/, "").split("/").includes(".."))
       return null;
     const target = path12.posix.join(path12.posix.dirname(from), literal2);
-    if (target.split("/").some((segment) => segment.startsWith(".") || segment === "node_modules") || !/^[\w./*-]+$/.test(target))
+    if (target.split("/").some((segment) => segment === "." || segment === ".." || segment === ".git" || segment === "node_modules") || !ALLOWED_GLOB_CHARS.test(target))
       return null;
     patterns2.push((negative ? "!" : "") + target);
   }
-  if (!patterns2.some((p) => !p.startsWith("!")) || !/^[\w./-]+$/.test(from))
+  if (!patterns2.some((p) => !p.startsWith("!")) || !ALLOWED_FROM_CHARS.test(from))
     return null;
   return [.../* @__PURE__ */ new Set([...patterns2, "!" + from])].sort();
 }
@@ -33525,9 +33588,12 @@ function moduleMatches(root, patterns2) {
   });
   return unreadable.size > 0 || files.some((f) => /[?#\\]/.test(f)) ? null : files.sort();
 }
+var ALLOWED_GLOB_CHARS, ALLOWED_FROM_CHARS;
 var init_module_globs = __esm({
   "node_modules/test-inventory/dist/module-globs.js"() {
     init_dist2();
+    ALLOWED_GLOB_CHARS = /^[\w./*[\]()+@:-]+$/;
+    ALLOWED_FROM_CHARS = /^[\w./[\]()+@:-]+$/;
   }
 });
 
@@ -33913,7 +33979,9 @@ function fileDependencies(graph, main2, extraction, types, report2, runsWith = {
   return (test) => {
     let own = calls.get(test.call);
     if (!own) {
-      own = graph.unit(moduleOf(test.frame), [test.call], [], types);
+      const firstArg = test.call.arguments.at(0);
+      const titleCut = firstArg?.type === "Literal" && typeof firstArg.value === "string" ? [{ start: firstArg.start, end: firstArg.end }] : [];
+      own = graph.unit(moduleOf(test.frame), [test.call], titleCut, types);
       calls.set(test.call, own);
     }
     const roots = [own];
@@ -33926,7 +33994,7 @@ function fileDependencies(graph, main2, extraction, types, report2, runsWith = {
     return graph.dependencies(roots, [base, context.reach], context.merged, needs, snapshots, report2);
   };
 }
-var NOTHING_MERGED, DECLARATIONS, RUNS, IMPORT_BINDINGS, TYPE_KEYS, TYPES2, VI_MODULE_CALLS, PACKAGE_REASONS, FRAMEWORK, FIXTURE_CALLS, CONDITION_CALLS, GLOBAL_TESTS, SNAPSHOT_MATCHERS, CALLS, UNSAFE_NAME, USE_CALLS, TEST_EXPORTS, MAX_VALUE_DEPTH, BUILT_INS, PLAIN_VALUES, CODE_FILE, COMPONENT_FILE, COMPONENT_BLOCK, DECLARATION_FILE, IN_PROGRESS, COMPUTED, PROJECT, PATH_FUNCTIONS2, DependencyGraph;
+var NOTHING_MERGED, DECLARATIONS, RUNS, IMPORT_BINDINGS, TYPE_KEYS, TYPES2, VI_MODULE_CALLS, JEST_MODULE_CALLS, BUN_MOCK_CALLS, PACKAGE_REASONS, FRAMEWORK, FIXTURE_CALLS, CONDITION_CALLS, GLOBAL_TESTS, SNAPSHOT_MATCHERS, CALLS, UNSAFE_NAME, USE_CALLS, TEST_EXPORTS, MAX_VALUE_DEPTH, BUILT_INS, PLAIN_VALUES, CODE_FILE, COMPONENT_FILE, COMPONENT_BLOCK, DECLARATION_FILE, IN_PROGRESS, COMPUTED, PROJECT, PATH_FUNCTIONS2, DependencyGraph;
 var init_dependency_hash = __esm({
   async "node_modules/test-inventory/dist/dependency-hash.js"() {
     init_module_globs();
@@ -33980,6 +34048,17 @@ var init_dependency_hash = __esm({
     ]);
     TYPES2 = /* @__PURE__ */ new Set(["TSInterfaceDeclaration", "TSTypeAliasDeclaration"]);
     VI_MODULE_CALLS = /* @__PURE__ */ new Set(["mock", "doMock", "unmock", "doUnmock", "importActual", "importMock"]);
+    JEST_MODULE_CALLS = /* @__PURE__ */ new Set([
+      "mock",
+      "doMock",
+      "dontMock",
+      "unmock",
+      "deepUnmock",
+      "requireActual",
+      "requireMock",
+      "createMockFromModule"
+    ]);
+    BUN_MOCK_CALLS = /* @__PURE__ */ new Set(["module"]);
     PACKAGE_REASONS = /* @__PURE__ */ new Set([
       "is an installed package, which is not followed",
       "is not a local file, a path alias or a workspace package"
@@ -34991,7 +35070,7 @@ var init_dependency_hash = __esm({
                 } else if (CALLS.has(property2.name) && SNAPSHOT_MATCHERS.has(target)) {
                   unit.snapshots.push({ matcher: target, name: null, isParts: false });
                 }
-                if (object2.type === "Identifier" && object2.name === "vi" && VI_MODULE_CALLS.has(property2.name)) {
+                if (object2.type === "Identifier" && (object2.name === "vi" && VI_MODULE_CALLS.has(property2.name) || object2.name === "jest" && JEST_MODULE_CALLS.has(property2.name) || object2.name === "mock" && BUN_MOCK_CALLS.has(property2.name))) {
                   loadsByPath(node.arguments.at(0), scopes, node);
                 }
                 if (object2.type === "MetaProperty" && property2.name.startsWith("glob")) {
@@ -35275,7 +35354,7 @@ var init_summary = __esm({
 var toolVersion;
 var init_version = __esm({
   "node_modules/test-inventory/dist/version.js"() {
-    toolVersion = "0.18.0";
+    toolVersion = "0.19.0";
   }
 });
 
@@ -35326,8 +35405,9 @@ function assertionTarget(expression, values, scopes, extraPackages) {
     const binding = moduleBinding(node.name, values, scopes);
     if (binding === null) {
       const declaration = values.declarationOf(node.name, scopes);
-      if (!declaration)
+      if (!declaration || isFunctionNode(declaration)) {
         return node.name === "expect" ? "expect" : node.name === "expectAsync" ? "expectAsync" : null;
+      }
       return declaration.type === "VariableDeclarator" && declaration.init !== null && isConfiguredExpect(declaration.init, values, scopes, extraPackages) ? "expect" : null;
     }
     const { source, imported } = binding;
@@ -35415,8 +35495,11 @@ function readPrimitive(expression, values, scopes) {
     }
     return { ok: false };
   }
-  if (node.type === "Identifier" && node.name === "undefined" && !values.declarationOf("undefined", scopes)) {
-    return { ok: true, value: void 0 };
+  if (node.type === "Identifier" && !values.declarationOf(node.name, scopes)) {
+    if (node.name === "undefined")
+      return { ok: true, value: void 0 };
+    if (node.name === "NaN")
+      return { ok: true, value: Number.NaN };
   }
   if (node.type === "UnaryExpression" && (node.operator === "-" || node.operator === "+")) {
     const inner = readPrimitive(node.argument, values, scopes);
@@ -35570,19 +35653,65 @@ function assertMethodName(callee, values, scopes) {
     return propertyName(callee);
   return moduleBinding(callee.name, values, scopes).imported;
 }
-function classifyAssertionCall(call, values, scopes, extraPackages, assertionHelpers) {
+function classifyCypressAssertion(call, values, scopes) {
+  const first = readPrimitive(argExpression(call, 0), values, scopes);
+  const weak = first.ok && typeof first.value === "string" && WEAK_CYPRESS_CHAINERS.has(first.value) ? 1 : 0;
+  return { count: 1, weak, vacuous: 0 };
+}
+function isBareDiscardedParent(parent) {
+  return parent?.type === "ExpressionStatement" || parent?.type === "AwaitExpression" || parent?.type === "UnaryExpression" && parent.operator === "void";
+}
+function classifyChaiPropertyAssertion(member, parent, values, scopes, extraPackages) {
+  if (parent?.type === "MemberExpression" && unwrap(parent.object) === member || parent?.type === "CallExpression" && unwrap(parent.callee) === member) {
+    return NONE;
+  }
+  const prop = propertyName(member);
+  if (prop === null || !CHAI_PROPERTY_ASSERTIONS.has(prop))
+    return NONE;
+  let current = unwrap(member.object);
+  let negated2 = false;
+  let asyncModifier = false;
+  while (current.type === "MemberExpression") {
+    const mod = propertyName(current);
+    if (mod === "not")
+      negated2 = !negated2;
+    else if (mod === "resolves" || mod === "rejects" || mod === "eventually")
+      asyncModifier = true;
+    else if (mod === null || !CHAI_CHAIN.has(mod))
+      return NONE;
+    current = unwrap(current.object);
+  }
+  if (current.type !== "CallExpression" || current.optional)
+    return NONE;
+  const baseTarget = classifyTarget(current.callee, values, scopes, extraPackages);
+  if (baseTarget !== "expect" && baseTarget !== "expectCall")
+    return NONE;
+  const subject = readPrimitive(argExpression(current, 0), values, scopes);
+  if (!asyncModifier && subject.ok) {
+    const val = subject.value;
+    const holds = prop === "true" ? val === true : prop === "false" ? val === false : prop === "null" ? val === null : prop === "undefined" ? val === void 0 : prop === "NaN" ? Number.isNaN(val) : prop === "ok" ? Boolean(val) : prop === "exist" ? val !== null && val !== void 0 : val !== void 0;
+    if (negated2 ? !holds : holds)
+      return { count: 0, weak: 0, vacuous: 1 };
+  }
+  const weak = negated2 ? prop === "null" || prop === "undefined" || prop === "NaN" : prop === "exist" || prop === "ok" || prop === "defined";
+  return { count: 0, weak: weak ? 1 : 0, vacuous: 0 };
+}
+function classifyAssertionCall(call, values, scopes, extraPackages, assertionHelpers, parent) {
   if (call.optional)
     return NONE;
   const api = classifyTarget(call.callee, values, scopes, extraPackages);
   if (api === "expect" || api === "expectAsync" || api === "expectCall" || api === "expectPoll" || api === "expectElement") {
-    return { count: 1, weak: 0, vacuous: 0 };
+    return { count: 1, weak: 0, vacuous: isBareDiscardedParent(parent) ? 1 : 0 };
   }
   if (api === "nodeAssert")
     return classifyAssertCall(null, call, values, scopes);
   if (api === "nodeMethod" || api === "chaiMethod") {
     return classifyAssertCall(assertMethodName(unwrap(call.callee), values, scopes), call, values, scopes);
   }
-  if (isCypressAssertion(call, values, scopes) || isCustomAssertionHelper(call, assertionHelpers)) {
+  if (isCypressAssertion(call, values, scopes)) {
+    return classifyCypressAssertion(call, values, scopes);
+  }
+  if (isCustomAssertionHelper(call, assertionHelpers)) {
     return { count: 1, weak: 0, vacuous: 0 };
   }
   return classifyExpectMatcher(call, values, scopes, extraPackages);
@@ -35668,7 +35797,7 @@ function bodyAssertion(fn, values, outer, extraPackages, assertionHelpers) {
   const body = inspect(fn.body);
   return body === false && fn.params.some((param) => param.type !== "Identifier") ? null : body;
 }
-var ASSERTION_MODULES, EXPECT_META, NODE_ASYNC_METHODS, PLAYWRIGHT_ASYNC_MATCHERS, WDIO_ASYNC_MATCHERS, VITEST_ASYNC_MATCHERS, CHAI_METHODS, NODE_ASSERT, NODE_METHODS, EQUALITY_MATCHERS, ASSERT_EQUAL, ASSERT_NOT_EQUAL, WEAK_POSITIVE_MATCHERS, WEAK_NEGATED_MATCHERS, WEAK_CHAI_METHODS, CHAI_CHAIN, COMPARISON_OPS, NONE;
+var ASSERTION_MODULES, EXPECT_META, NODE_ASYNC_METHODS, PLAYWRIGHT_ASYNC_MATCHERS, WDIO_ASYNC_MATCHERS, VITEST_ASYNC_MATCHERS, CHAI_METHODS, NODE_ASSERT, NODE_METHODS, EQUALITY_MATCHERS, ASSERT_EQUAL, ASSERT_NOT_EQUAL, WEAK_POSITIVE_MATCHERS, WEAK_NEGATED_MATCHERS, WEAK_CHAI_METHODS, CHAI_CHAIN, COMPARISON_OPS, NONE, WEAK_CYPRESS_CHAINERS, CHAI_PROPERTY_ASSERTIONS;
 var init_assertion_call = __esm({
   async "node_modules/test-inventory/dist/assertion-call.js"() {
     await init_ast();
@@ -35838,6 +35967,8 @@ sameDeepOrderedMembers sameMembers sameOrderedMembers sealed strictEqual throw t
     ]);
     COMPARISON_OPS = /* @__PURE__ */ new Set(["===", "!==", "==", "!=", "<", "<=", ">", ">=", "in", "instanceof"]);
     NONE = { count: 0, weak: 0, vacuous: 0 };
+    WEAK_CYPRESS_CHAINERS = /* @__PURE__ */ new Set(["exist", "be.ok", "be.defined", "not.be.null", "not.be.undefined"]);
+    CHAI_PROPERTY_ASSERTIONS = /* @__PURE__ */ new Set(["true", "false", "null", "undefined", "NaN", "ok", "exist", "defined"]);
   }
 });
 
@@ -36754,12 +36885,16 @@ var init_extract = __esm({
           this.collectImport(node, context);
         switch (node.type) {
           case "ExpressionStatement": {
-            if (context.test && !context.quiet) {
-              for (const call of discardedCalls(node.expression)) {
-                if (isAsyncAssertionCall(call, this.options.framework, this.frame.values, this.scopes, this.options.testPackages)) {
-                  context.test.unawaitedAssertionCount += 1;
-                }
-              }
+            if (context.test && !context.quiet && !context.inUncalledFunction) {
+              this.countDiscardedAsyncAssertions(node.expression, context.test);
+            }
+            break;
+          }
+          case "MemberExpression": {
+            if (context.test && !context.quiet && !context.inUncalledFunction) {
+              const classified = classifyChaiPropertyAssertion(node, this.parents.at(-2), this.frame.values, this.scopes, this.options.testPackages);
+              context.test.weakAssertionCount += classified.weak;
+              context.test.vacuousAssertionCount += classified.vacuous;
             }
             break;
           }
@@ -36804,8 +36939,10 @@ var init_extract = __esm({
             return;
           }
           case "CallExpression": {
-            if (context.test && !context.quiet)
+            if (context.test && !context.quiet && !context.inUncalledFunction) {
               this.expectCall(node, context.test);
+              this.inspectForEachCallback(node, context.test);
+            }
             const callee = unwrap(node.callee);
             const method = callee.type === "MemberExpression" ? this.assignedMethod(callee) : void 0;
             const helper = this.helperCall(node, context, method);
@@ -36992,6 +37129,7 @@ var init_extract = __esm({
             this.visitChildren(node, {
               ...context,
               isInFunction: true,
+              inUncalledFunction: Boolean(context.inUncalledFunction) || context.test !== null && node.type === "FunctionDeclaration",
               helper: helper ?? context.helper,
               registration: void 0,
               guards: helper ? [] : context.guards
@@ -38068,12 +38206,19 @@ var init_extract = __esm({
           mergeRun(call.target.hookRun, settings);
         }
       }
+      countDiscardedAsyncAssertions(expression, test, frame2 = this.frame, scopes = this.scopes) {
+        for (const call of discardedCalls(expression)) {
+          if (isAsyncAssertionCall(call, this.options.framework, frame2.values, scopes, this.options.testPackages)) {
+            test.unawaitedAssertionCount += 1;
+          }
+        }
+      }
       /**
        * Counts `expect()`, `expect.soft()`, `expect.poll()` and `expect.element()`, and reads `expect.assertions(n)` and
        * `expect.hasAssertions()`.
        */
       expectCall(call, test) {
-        const classified = classifyAssertionCall(call, this.frame.values, this.scopes, this.options.testPackages, this.options.assertionHelpers);
+        const classified = classifyAssertionCall(call, this.frame.values, this.scopes, this.options.testPackages, this.options.assertionHelpers, this.parents[this.parents.length - 2]);
         test.assertionCount += classified.count;
         test.weakAssertionCount += classified.weak;
         test.vacuousAssertionCount += classified.vacuous;
@@ -38356,6 +38501,7 @@ var init_extract = __esm({
             this.visitCallback(body, {
               ...context,
               test,
+              inUncalledFunction: false,
               registration: void 0,
               hookScope: null,
               hookName: null,
@@ -38365,7 +38511,75 @@ var init_extract = __esm({
               helper: null
             });
           });
+          if (test.assertionCount === 0) {
+            this.countHelperAssertions(body, test);
+          }
         });
+      }
+      /**
+       * When a test delegates assertions to resolved project helper functions (same file or local imports) rather than
+       * writing direct `expect()` calls in its own body, follows those helpers with cycle and call-budget bounds so helper
+       * refactorings retain their assertion counts and `hasAssertionCall`.
+       */
+      countHelperAssertions(body, test) {
+        const visited = /* @__PURE__ */ new Set();
+        let calls = 0;
+        const inspectFunction = ({ fn, frame: frame2 }, countAssertions) => {
+          if (visited.has(fn) || visited.size > MAX_DEPTH4 || calls >= MAX_CALLS)
+            return;
+          visited.add(fn);
+          if (countAssertions)
+            calls++;
+          const scopes = [...countAssertions ? this.scopeChain(fn, frame2) : this.scopes, fn];
+          const walk = (node, parent) => {
+            if (node.type === "FunctionDeclaration")
+              return;
+            const pushed = isScopeNode(node);
+            if (pushed)
+              scopes.push(node);
+            if (countAssertions) {
+              if (node.type === "ExpressionStatement") {
+                this.countDiscardedAsyncAssertions(node.expression, test, frame2, scopes);
+              } else if (node.type === "MemberExpression") {
+                const chai = classifyChaiPropertyAssertion(node, parent, frame2.values, scopes, this.options.testPackages);
+                test.weakAssertionCount += chai.weak;
+                test.vacuousAssertionCount += chai.vacuous;
+              } else if (node.type === "CallExpression") {
+                const classified = classifyAssertionCall(node, frame2.values, scopes, this.options.testPackages, this.options.assertionHelpers, parent);
+                test.assertionCount += classified.count;
+                test.weakAssertionCount += classified.weak;
+                test.vacuousAssertionCount += classified.vacuous;
+                this.inspectForEachCallback(node, test, frame2, scopes);
+              }
+            }
+            if (node.type === "CallExpression") {
+              const target = this.waitHelper(unwrap(node.callee), frame2, scopes);
+              if (target)
+                inspectFunction(target, true);
+            }
+            for (const child2 of childNodes(node))
+              walk(child2, node);
+            if (pushed)
+              scopes.pop();
+          };
+          walk(fn.body, fn);
+        };
+        inspectFunction({ fn: body, frame: this.frame }, false);
+        if (test.assertionCount > 0)
+          test.hasAssertionCall = true;
+      }
+      /** Counts unawaited async assertions inside concise-body `.forEach((item) => expect(...))` callbacks. */
+      inspectForEachCallback(call, test, frame2 = this.frame, scopes = this.scopes) {
+        const callee = unwrap(call.callee);
+        if (callee.type !== "MemberExpression" || propertyName(callee) !== "forEach")
+          return;
+        const first = call.arguments.at(0);
+        if (!first || first.type === "SpreadElement")
+          return;
+        const callback2 = unwrap(first);
+        if (callback2.type === "ArrowFunctionExpression" && callback2.body.type !== "BlockStatement") {
+          this.countDiscardedAsyncAssertions(callback2.body, test, frame2, scopes);
+        }
       }
       /** A project function called from a Playwright test, hook or helper, including namespace imports. */
       waitHelper(callee, frame2, scopes) {
@@ -41421,8 +41635,8 @@ var init_cypress = __esm({
     CypressAdapter = class extends MochaAdapter {
       readsContextSettings = false;
       refusedEffect = "Cypress fails the spec and runs none of its tests";
-      constructor(parsed, file, readModule) {
-        super(parsed, file, readModule, "bdd", { ...dialect("bdd"), name: "Cypress", source: "cypress" });
+      constructor(parsed, file, readModule, testPackages) {
+        super(parsed, file, readModule, "bdd", { ...dialect("bdd"), name: "Cypress", source: "cypress" }, testPackages);
       }
       splitArguments(args) {
         if (args.length >= 3)
@@ -42390,8 +42604,8 @@ var init_jasmine = __esm({
       refusedEffect = "Jasmine stops before it runs any spec";
       /** Whether a number after a spec's timeout is a retry count, as WebdriverIO reads it. */
       trailingRetries = false;
-      constructor(parsed, file, readModule) {
-        super(parsed, file, readModule, JASMINE, []);
+      constructor(parsed, file, readModule, testPackages) {
+        super(parsed, file, readModule, JASMINE, [], testPackages);
       }
       classify(call, context) {
         return this.pendingCall(call, context) ?? this.hookCall(call, context) ?? this.chainCall(call, context);
@@ -42584,8 +42798,8 @@ var init_webdriverio = __esm({
     WebdriverIOJasmineAdapter = class extends JasmineAdapter {
       trailingRetries = true;
       refusedEffect = "WebdriverIO fails the worker that runs the spec file, which runs none of its specs, nor those of the files grouped with it";
-      constructor(parsed, file, readModule) {
-        super(parsed, bundled(file, [6, 3], [5, 0]), readModule);
+      constructor(parsed, file, readModule, testPackages) {
+        super(parsed, bundled(file, [6, 3], [5, 0]), readModule, testPackages);
       }
     };
   }
@@ -43106,7 +43320,7 @@ var init_records = __esm({
         if (declaredOnly && chosen && chosen.source !== "test" && chosen.setting.state === "skip") {
           this.diagnostics.push(this.diagnostic(problem("only-in-skipped-describe", located, "The test uses .only, but a describe around it is skipped, so it is skipped too."), id));
         }
-        const record2 = {
+        const record3 = {
           id,
           bodyHash: declaration.hashed ? hashNodes([declaration.hashed]) : null,
           dependencyHash: dependencies.hash,
@@ -43185,7 +43399,7 @@ var init_records = __esm({
           isInFunction: pending.isInFunction,
           projects: null
         };
-        const { projects, defaults: defaults3, forbidOnly } = this.options.config?.forTest(record2, suites) ?? {
+        const { projects, defaults: defaults3, forbidOnly } = this.options.config?.forTest(record3, suites) ?? {
           projects: null,
           defaults: null
         };
@@ -43194,8 +43408,8 @@ var init_records = __esm({
           this.forbidOnly(located, pending.site ? null : pending.call, forbidOnly);
         }
         return {
-          ...withConfig(record2, defaults3),
-          isParallel: this.options.vitestConcurrency ? legacyVitestParallel(this.options.vitestConcurrency, describes.map((scope) => suiteOf(scope).declaration.vitestConcurrency), declaration.vitestConcurrency, fromTags?.concurrent, defaults3?.parallel) : record2.isParallel || mode === null && defaults3?.parallel === true,
+          ...withConfig(record3, defaults3),
+          isParallel: this.options.vitestConcurrency ? legacyVitestParallel(this.options.vitestConcurrency, describes.map((scope) => suiteOf(scope).declaration.vitestConcurrency), declaration.vitestConcurrency, fromTags?.concurrent, defaults3?.parallel) : record3.isParallel || mode === null && defaults3?.parallel === true,
           projects
         };
       }
@@ -43401,9 +43615,9 @@ var init_scan_file = __esm({
       vitest: (parsed, file, readModule, settings) => new VitestAdapter(parsed, file, readModule, settings.titleThresholds, settings.testPackages),
       jest: (parsed, file, readModule, settings) => new JestAdapter(parsed, file, readModule, settings.testPackages),
       mocha: (parsed, file, readModule, settings) => new MochaAdapter(parsed, file, readModule, settings.mochaInterface, void 0, settings.testPackages),
-      jasmine: (parsed, file, readModule) => new JasmineAdapter(parsed, file, readModule),
-      cypress: (parsed, file, readModule) => new CypressAdapter(parsed, file, readModule),
-      webdriverio: (parsed, file, readModule, settings) => settings.webdriverioFramework === "jasmine" ? new WebdriverIOJasmineAdapter(parsed, file, readModule) : new WebdriverIOMochaAdapter(parsed, file, readModule, settings.mochaInterface, settings.testPackages),
+      jasmine: (parsed, file, readModule, settings) => new JasmineAdapter(parsed, file, readModule, settings.testPackages),
+      cypress: (parsed, file, readModule, settings) => new CypressAdapter(parsed, file, readModule, settings.testPackages),
+      webdriverio: (parsed, file, readModule, settings) => settings.webdriverioFramework === "jasmine" ? new WebdriverIOJasmineAdapter(parsed, file, readModule, settings.testPackages) : new WebdriverIOMochaAdapter(parsed, file, readModule, settings.mochaInterface, settings.testPackages),
       node: (parsed, file, readModule, settings) => new NodeAdapter(parsed, file, readModule, settings.testPackages),
       bun: (parsed, file, readModule, settings) => new BunAdapter(parsed, file, readModule, settings.testPackages)
     };
@@ -43411,7 +43625,7 @@ var init_scan_file = __esm({
 });
 
 // node_modules/test-inventory/dist/vitest-config.js
-import { readdirSync as readdirSync4, readFileSync as readFileSync6 } from "node:fs";
+import { existsSync as existsSync4, readdirSync as readdirSync4, readFileSync as readFileSync6 } from "node:fs";
 import path14 from "node:path";
 function readText3(file) {
   try {
@@ -43420,6 +43634,34 @@ function readText3(file) {
     return null;
   }
 }
+function record2(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? value : null;
+}
+function resolveExtendedTsconfig(entry, directory) {
+  if (!entry.startsWith(".") && !path14.isAbsolute(entry))
+    return null;
+  const candidate = path14.resolve(directory, entry);
+  if (existsSync4(candidate))
+    return candidate;
+  return !candidate.endsWith(".json") && existsSync4(`${candidate}.json`) ? `${candidate}.json` : null;
+}
+function tsconfigHasVitestGlobals(file, seen = /* @__PURE__ */ new Set()) {
+  if (seen.has(file))
+    return false;
+  seen.add(file);
+  const parsed = record2(parseJsonc(readText3(file) ?? ""));
+  if (!parsed)
+    return false;
+  const types = record2(parsed.compilerOptions)?.types;
+  if (Array.isArray(types) && types.includes("vitest/globals"))
+    return true;
+  const directory = path14.dirname(file);
+  const entries = Array.isArray(parsed.extends) ? parsed.extends : [parsed.extends];
+  return entries.some((entry) => {
+    const base = typeof entry === "string" ? resolveExtendedTsconfig(entry, directory) : null;
+    return base !== null && tsconfigHasVitestGlobals(base, seen);
+  });
+}
 function typesGlobals(directory) {
   let names;
   try {
@@ -43427,7 +43669,7 @@ function typesGlobals(directory) {
   } catch {
     return false;
   }
-  return names.some((name) => /^tsconfig.*\.json$/.test(name) && (readText3(path14.join(directory, name)) ?? "").includes('"vitest/globals"'));
+  return names.some((name) => /^tsconfig.*\.json$/.test(name) && tsconfigHasVitestGlobals(path14.join(directory, name)));
 }
 function turnsOnGlobals(settings, configs) {
   if (settings.kind === "unknown")
@@ -43463,12 +43705,13 @@ var ASSUMED2;
 var init_vitest_config = __esm({
   async "node_modules/test-inventory/dist/vitest-config.js"() {
     await init_config();
+    init_resolve();
     ASSUMED2 = "files that use Vitest's global test functions are taken to have them";
   }
 });
 
 // node_modules/test-inventory/dist/scan.js
-import { existsSync as existsSync4, readdirSync as readdirSync5, readFileSync as readFileSync7, statSync as statSync5 } from "node:fs";
+import { existsSync as existsSync5, readdirSync as readdirSync5, readFileSync as readFileSync7, statSync as statSync5 } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path15 from "node:path";
 function versionDiagnostics(framework, version3, source, range2) {
@@ -43518,7 +43761,7 @@ function jestGlobals(placement) {
 function folderHint(root, patterns2, framework) {
   const folder = patterns2.find((pattern) => {
     const target = path15.resolve(root, normalizePattern2(pattern));
-    return existsSync4(target) && statSync5(target).isDirectory();
+    return existsSync5(target) && statSync5(target).isDirectory();
   });
   if (folder === void 0)
     return "";
@@ -43589,7 +43832,7 @@ async function scan(options) {
     throw invalid2("options.root", "a non-empty string");
   }
   const root = path15.resolve(checked.root ?? process.cwd());
-  if (!existsSync4(root) || !statSync5(root).isDirectory())
+  if (!existsSync5(root) || !statSync5(root).isDirectory())
     throw invalid2("options.root", `a directory, and ${root} is not one`);
   const framework = checked.framework === void 0 ? detectFramework(root, ignore) : checkFramework(checked.framework, "options.framework");
   const found = await findFiles(root, patterns2 ?? [SCRIPT_FILES], ignore, framework);
@@ -43603,7 +43846,7 @@ async function scan(options) {
   const patch = patchVersion(frameworkVersion);
   const projectDiagnostics = versionDiagnostics(framework, frameworkVersion, source, range2);
   projectDiagnostics.push(...found.diagnostics);
-  const readerFor = moduleResolver(root);
+  const readerFor = sharedModuleResolvers.get(checked) ?? moduleResolver(root);
   const graph = new DependencyGraph(root, framework);
   const exports = new ExportedValues();
   const configs = new Configs(root, framework, readerFor, rules);
@@ -43746,14 +43989,14 @@ var init_scan = __esm({
 });
 
 // node_modules/test-inventory/dist/workspace.js
-import { existsSync as existsSync5, statSync as statSync6 } from "node:fs";
+import { existsSync as existsSync6, statSync as statSync6 } from "node:fs";
 import path16 from "node:path";
 function resolveRoot(value) {
   if (value !== void 0 && (typeof value !== "string" || value === "")) {
     throw invalid2("options.root", "a non-empty string");
   }
   const root = path16.resolve(value ?? process.cwd());
-  if (!existsSync5(root) || !statSync6(root).isDirectory()) {
+  if (!existsSync6(root) || !statSync6(root).isDirectory()) {
     throw invalid2("options.root", `a directory, and ${root} is not one`);
   }
   return root;
@@ -43769,8 +44012,85 @@ var init_workspace = __esm({
     init_framework_version();
     init_options();
     await init_scan();
+    init_resolve();
     init_summary();
     init_version();
+  }
+});
+
+// node_modules/test-inventory/dist/guardrails.js
+function diffInventoryGuardrails(before, after) {
+  const beforeList = "inventories" in before ? before.inventories : [before];
+  const afterList = "inventories" in after ? after.inventories : [after];
+  const beforeNotRun = new Set(beforeList.flatMap((inv) => inv.diagnostics.filter((d) => d.code === "file-not-run").map((d) => d.relativeFilePath)));
+  const seen = /* @__PURE__ */ new Set();
+  const changes = [];
+  for (const inv of afterList) {
+    for (const diag of inv.diagnostics) {
+      if (diag.code === "file-not-run" && !beforeNotRun.has(diag.relativeFilePath) && !seen.has(diag.relativeFilePath)) {
+        seen.add(diag.relativeFilePath);
+        changes.push({
+          kind: "file-excluded",
+          relativeFilePath: diag.relativeFilePath,
+          lineStart: diag.lineStart ?? 1,
+          message: diag.message
+        });
+      }
+    }
+  }
+  return changes.sort(compareGuardrails);
+}
+function compareGuardrails(a, b) {
+  return a.relativeFilePath.localeCompare(b.relativeFilePath) || a.kind.localeCompare(b.kind) || (a.lineStart ?? 0) - (b.lineStart ?? 0);
+}
+var RUNNER_CONFIG_FILES, RUNNER_CONFIG_SET;
+var init_guardrails = __esm({
+  async "node_modules/test-inventory/dist/guardrails.js"() {
+    await init_parse();
+    await init_ast();
+    init_resolve();
+    init_options();
+    RUNNER_CONFIG_FILES = [
+      "vitest.config.ts",
+      "vitest.config.mts",
+      "vitest.config.cts",
+      "vitest.config.js",
+      "vitest.config.mjs",
+      "vitest.config.cjs",
+      "vite.config.ts",
+      "vite.config.mts",
+      "vite.config.js",
+      "vite.config.mjs",
+      "jest.config.ts",
+      "jest.config.mts",
+      "jest.config.cts",
+      "jest.config.js",
+      "jest.config.mjs",
+      "jest.config.cjs",
+      "jest.config.json",
+      "playwright.config.ts",
+      "playwright.config.mts",
+      "playwright.config.js",
+      "playwright.config.mjs"
+    ];
+    RUNNER_CONFIG_SET = /* @__PURE__ */ new Set(["package.json", ...RUNNER_CONFIG_FILES]);
+  }
+});
+
+// node_modules/test-inventory/dist/audit.js
+var init_audit = __esm({
+  async "node_modules/test-inventory/dist/audit.js"() {
+    await init_guardrails();
+    init_options();
+    init_version();
+    await init_workspace();
+  }
+});
+
+// node_modules/test-inventory/dist/hooks.js
+var init_hooks = __esm({
+  "node_modules/test-inventory/dist/hooks.js"() {
+    init_options();
   }
 });
 
@@ -45601,6 +45921,19 @@ function changed(before, after, hashesComparable) {
     return stable(before[key]) !== stable(after[key]);
   }).sort();
 }
+function hashGeneration(version3) {
+  const match2 = /^(\d+)\.(\d+)\.(\d+)$/.exec(version3);
+  if (!match2)
+    return `exact:${version3}`;
+  const [, majorText, minorText] = match2;
+  const parsed = majorMinor(`${majorText}.${minorText}`);
+  if (parsed && (parsed[0] > 0 || parsed[1] >= 18))
+    return "epoch:0.18";
+  return `exact:${version3}`;
+}
+function areHashesComparable(beforeVersion, afterVersion) {
+  return beforeVersion === afterVersion || hashGeneration(beforeVersion) === hashGeneration(afterVersion);
+}
 function specificAssertions(test) {
   return test.assertionCount - test.weakAssertionCount - test.vacuousAssertionCount;
 }
@@ -45609,7 +45942,12 @@ function assertionsWeakened(before, after) {
     return true;
   if (after.vacuousAssertionCount > before.vacuousAssertionCount)
     return true;
-  return after.weakAssertionCount > before.weakAssertionCount && specificAssertions(after) < specificAssertions(before);
+  if (after.unawaitedAssertionCount > before.unawaitedAssertionCount)
+    return true;
+  if (after.weakAssertionCount > before.weakAssertionCount && specificAssertions(after) < specificAssertions(before)) {
+    return true;
+  }
+  return specificAssertions(before) >= 2 && specificAssertions(after) > 0 && specificAssertions(after) * 2 <= specificAssertions(before);
 }
 function kindsOf(before, after, fields2, hashesComparable) {
   const kinds = [];
@@ -45645,7 +45983,7 @@ function diffInventories(before, after) {
   after = checkInventory(after, "after");
   if (before.framework !== after.framework)
     throw new OptionsError("before and after must use the same framework. Scan both revisions with the same --framework.");
-  const hashesComparable = before.tool.version === after.tool.version;
+  const hashesComparable = areHashesComparable(before.tool.version, after.tool.version);
   const left = new Set(before.tests);
   const right = new Set(after.tests);
   const pairs = [];
@@ -45705,6 +46043,7 @@ function diffInventories(before, after) {
     summary,
     changes,
     clones: { before: clones(before), after: clones(after) },
+    guardrails: diffInventoryGuardrails(before, after),
     warnings: [
       ...!hashesComparable ? [
         "Tool versions differ: hash comparisons and rename matching are disabled. Scan both revisions with one test-inventory version."
@@ -45715,7 +46054,8 @@ function diffInventories(before, after) {
 }
 var KINDS, LOCATION, CLASSIFIED;
 var init_diff = __esm({
-  "node_modules/test-inventory/dist/diff.js"() {
+  async "node_modules/test-inventory/dist/diff.js"() {
+    await init_guardrails();
     init_inventory_input();
     init_options();
     init_summary();
@@ -45775,7 +46115,8 @@ import { promisify } from "node:util";
 var execFileAsync;
 var init_git_diff = __esm({
   async "node_modules/test-inventory/dist/git-diff.js"() {
-    init_diff();
+    await init_diff();
+    await init_guardrails();
     init_options();
     await init_scan();
     await init_workspace();
@@ -45891,8 +46232,21 @@ function diffResultsFor(change, hashesComparable) {
   return out;
 }
 function formatDiffSarif(diff) {
-  const results = "diffs" in diff ? diff.diffs.flatMap((entry) => entry.changes.flatMap((change) => diffResultsFor(change, entry.hashesComparable))) : diff.changes.flatMap((change) => diffResultsFor(change, diff.hashesComparable));
-  return sarifLog(diff.tool.version, DIFF_RULES, results);
+  const testResults = "diffs" in diff ? diff.diffs.flatMap((entry) => entry.changes.flatMap((change) => diffResultsFor(change, entry.hashesComparable))) : diff.changes.flatMap((change) => diffResultsFor(change, diff.hashesComparable));
+  const guardrailResults = diff.guardrails.map((item) => ({
+    ruleId: "test-inventory/diff-guardrail-weakened",
+    level: "warning",
+    message: { text: `[${item.kind}] ${item.message}` },
+    locations: [
+      {
+        physicalLocation: {
+          artifactLocation: { uri: item.relativeFilePath },
+          ...item.lineStart !== null ? { region: { startLine: item.lineStart } } : {}
+        }
+      }
+    ]
+  }));
+  return sarifLog(diff.tool.version, DIFF_RULES, [...testResults, ...guardrailResults]);
 }
 var DIFF_RULES;
 var init_sarif = __esm({
@@ -45944,6 +46298,13 @@ var init_sarif = __esm({
         id: "test-inventory/diff-added-no-assertions",
         shortDescription: { text: "Added active test callback has no recognized runtime assertions." },
         defaultConfiguration: { level: "note" }
+      },
+      {
+        id: "test-inventory/diff-guardrail-weakened",
+        shortDescription: {
+          text: "Test file was excluded from collection, or a runner config, test script or CI workflow guardrail was weakened."
+        },
+        defaultConfiguration: { level: "warning" }
       }
     ];
   }
@@ -46051,6 +46412,7 @@ var init_filter = __esm({
 // node_modules/test-inventory/dist/run-commands.js
 var init_run_commands = __esm({
   "node_modules/test-inventory/dist/run-commands.js"() {
+    init_options();
   }
 });
 
@@ -46059,7 +46421,9 @@ var init_dist3 = __esm({
   async "node_modules/test-inventory/dist/index.js"() {
     await init_scan();
     await init_workspace();
-    init_diff();
+    await init_audit();
+    init_hooks();
+    await init_diff();
     await init_git_diff();
     init_diff_markdown();
     init_sarif();
@@ -46193,7 +46557,7 @@ __export(sections_exports, {
   sectionsOf: () => sectionsOf,
   turnedOffCount: () => turnedOffCount
 });
-import { existsSync as existsSync6 } from "node:fs";
+import { existsSync as existsSync7 } from "node:fs";
 import path18 from "node:path";
 function emptyInventory(template) {
   return {
@@ -46398,7 +46762,7 @@ function compareRevisions(base, head, changedFiles) {
   for (const test of removed) {
     const file = test.relativeFilePath;
     if (addedIn.has(file)) rewritten.set(file, (rewritten.get(file) ?? 0) + 1);
-    else if (!existsSync6(path18.join(head.root, file))) deleted.set(file, (deleted.get(file) ?? 0) + 1);
+    else if (!existsSync7(path18.join(head.root, file))) deleted.set(file, (deleted.get(file) ?? 0) + 1);
     else sections.removed.push(ref(test));
   }
   sections.rewritten = [...rewritten].map(([file, count2]) => ({
@@ -46469,7 +46833,7 @@ function buildSarif(base, head, sections, coreVersion, diffs = diffRevisions(bas
   const results = [];
   for (const diff of diffs) {
     const changes = diff.changes.map((change) => alignChangeForSarif(change, wontRun, rewritten)).filter((change) => change !== null);
-    const log2 = formatDiffSarif({ ...diff, changes });
+    const log2 = formatDiffSarif({ ...diff, changes, guardrails: [] });
     if (rules.length === 0) rules = [...log2.runs[0].tool.driver.rules];
     results.push(...log2.runs[0].results);
   }
@@ -46609,11 +46973,11 @@ var init_scan2 = __esm({
 
 // src/main.ts
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync as existsSync7, mkdirSync, readFileSync as readFileSync9, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync as existsSync8, mkdirSync, readFileSync as readFileSync9, writeFileSync } from "node:fs";
 import path19 from "node:path";
 
 // node_modules/test-inventory/package.json
-var package_default = { version: "0.18.0" };
+var package_default = { version: "0.19.0" };
 
 // src/annotations.ts
 var ANNOTATION_LIMIT = 25;
@@ -47719,7 +48083,7 @@ async function commentOnPullRequest(context) {
     return github;
   };
   let rawReport;
-  if (existsSync7(file)) {
+  if (existsSync8(file)) {
     rawReport = readFileSync9(file, "utf8");
   } else {
     const runId = Number(optional(env, "RUN_ID") ?? run.id);
