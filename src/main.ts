@@ -1,13 +1,16 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { Framework } from 'test-inventory';
+import corePackage from 'test-inventory/package.json' with { type: 'json' };
+import { buildAnnotations } from './annotations.ts';
 import { GitHub } from './github.ts';
 import { COMMENT_LIMIT, renderReport, SUMMARY_LIMIT, type ScanFacts, type Source } from './render.ts';
 import { parseReport, type Report } from './report.ts';
 import type { scanRevision } from './scan.ts';
-import { isQuiet, turnedOffCount } from './section-utils.ts';
+import { GATE_KEYS, isGateKey, isQuiet, turnedOffCount, ZERO_COUNTS, type GateKey } from './section-utils.ts';
+
+export type { GateKey } from './section-utils.ts';
 
 /** What a step of the action reads from its environment, as GitHub Actions and `action.yml` set it. */
 export interface Context {
@@ -18,12 +21,19 @@ export interface Context {
   github: (token: string, apiUrl: string) => GitHub;
   /** Scans one revision. */
   scan: typeof scanRevision;
+  /** Writes a workflow command line to standard output. */
+  log?: (line: string) => void;
 }
 
 function required(env: Context['env'], name: string): string {
   const value = env[name];
   if (!value) throw new Error(`${name} is not set; the action runs in a GitHub Actions workflow.`);
   return value;
+}
+
+function optional(env: Context['env'], name: string): string | undefined {
+  const trimmed = env[name]?.trim();
+  return trimmed === '' ? undefined : trimmed;
 }
 
 /** Appends `name=value` lines to the step's outputs. */
@@ -77,24 +87,6 @@ async function baseOf(context: Context, pull: PullRequestEvent, workspace: strin
   return github.mergeBase(required(env, 'GITHUB_REPOSITORY'), pull.base.ref, pull.head.sha);
 }
 
-const ZERO_COUNTS = {
-  'wont-run': 0,
-  'turned-off': 0,
-  removed: 0,
-  'asserts-nothing': 0,
-  focused: 0,
-  'vacuous-assertions': 0,
-  'weakened-assertions': 0,
-  'unawaited-assertions': 0,
-  'fixed-waits': 0,
-  'copied-bodies': 0,
-  'added-without-assertions': 0,
-  'added-empty': 0,
-} as const;
-
-export type GateKey = keyof typeof ZERO_COUNTS;
-const GATE_KEYS = new Set<string>(Object.keys(ZERO_COUNTS));
-
 /** Parses `fail-on` and returns any configured finding gates with nonzero counts. */
 export function evaluateFailOn(failOn: string | undefined, counts: Record<GateKey, number>): GateKey[] {
   const tokens = (failOn ?? '')
@@ -106,8 +98,8 @@ export function evaluateFailOn(failOn: string | undefined, counts: Record<GateKe
   for (const token of tokens) {
     if (token === 'any') {
       for (const key of GATE_KEYS) selected.add(key as GateKey);
-    } else if (GATE_KEYS.has(token)) {
-      selected.add(token as GateKey);
+    } else if (isGateKey(token)) {
+      selected.add(token);
     } else {
       throw new Error(`Unknown fail-on value "${token}". Allowed values: any, ${[...GATE_KEYS].join(', ')}.`);
     }
@@ -131,8 +123,8 @@ export interface ScanResult {
 
 /**
  * Scan mode, in a `pull_request` workflow: scans the pull request's base and head, writes the report to the job summary
- * and to `report.json` in the report folder for the comment step, and sets the outputs. Never fails unless `fail-on`
- * is explicitly configured.
+ * and to `report.json` in the report folder for the comment step, emits inline workflow annotations, and sets the
+ * outputs. Never fails unless `fail-on` is explicitly configured.
  */
 export async function scanPullRequest(context: Context): Promise<ScanResult | null> {
   const { env, git, scan } = context;
@@ -146,16 +138,17 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
     setOutputs(env, { ...ZERO_COUNTS, 'report-dir': '', 'sarif-file': '' });
     return null;
   }
+  const started = performance.now();
+  evaluateFailOn(env.FAIL_ON, ZERO_COUNTS);
   const workspace = required(env, 'GITHUB_WORKSPACE');
   const reportDir = required(env, 'REPORT_DIR');
-  const [{ discover }, { sectionsOf }, { buildSarif }] = await Promise.all([
+  const [{ discover }, { compareRevisions }, { buildSarif }] = await Promise.all([
     import('./discover.ts'),
     import('./sections.ts'),
     import('./sarif.ts'),
   ]);
-  const core = (createRequire(import.meta.url)('test-inventory/package.json') as { version: string }).version;
+  const core = corePackage.version;
   const base = await baseOf(context, pull, workspace);
-  const started = performance.now();
   try {
     git(['cat-file', '-e', `${base}^{commit}`], workspace);
   } catch {
@@ -172,8 +165,8 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
     let scans;
     try {
       scans = [
-        await scan(baseRoot, discover(baseRoot), signal, assertionHelpers, testPackages),
-        await scan(workspace, discover(workspace), signal, assertionHelpers, testPackages),
+        await scan(baseRoot, discover(baseRoot, testPackages), signal, assertionHelpers, testPackages),
+        await scan(workspace, discover(workspace, testPackages), signal, assertionHelpers, testPackages),
       ];
     } catch (error) {
       if (!signal.aborted) throw error;
@@ -182,7 +175,22 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
       return null;
     }
     const [baseScan, headScan] = scans;
-    const sections = sectionsOf(baseScan, headScan, changed);
+    const { sections, diffs } = compareRevisions(baseScan, headScan, changed);
+    const counts: Record<GateKey, number> = {
+      'wont-run': sections.wontRun.reduce((sum, file) => sum + file.tests, 0),
+      'turned-off': turnedOffCount(sections),
+      removed: sections.removed.length,
+      'asserts-nothing': sections.assertsNothing.length,
+      focused: sections.focused.length,
+      'vacuous-assertions': sections.vacuousAssertions.length,
+      'weakened-assertions': sections.weakenedAssertions.length,
+      'unawaited-assertions': sections.unawaitedAssertions.length,
+      'fixed-waits': sections.fixedWaits.length,
+      'copied-bodies': sections.copiedBodies.length,
+      'added-without-assertions': sections.addedWithoutAssertions.length,
+      'added-empty': sections.addedEmpty.length,
+    };
+    const failedOn = evaluateFailOn(env.FAIL_ON, counts);
     const facts: ScanFacts = {
       runners: Object.entries(headScan.inventories).map(([framework, inventory]) => ({
         framework: framework as Framework,
@@ -198,29 +206,22 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
       repository: required(env, 'GITHUB_REPOSITORY'),
       number: pull.number,
       head: pull.head.sha,
+      failedOn,
       sections,
       facts,
-    };
-    const counts: Record<GateKey, number> = {
-      'wont-run': sections.wontRun.reduce((sum, file) => sum + file.tests, 0),
-      'turned-off': turnedOffCount(sections),
-      removed: sections.removed.length,
-      'asserts-nothing': sections.assertsNothing.length,
-      focused: sections.focused.length,
-      'vacuous-assertions': sections.vacuousAssertions.length,
-      'weakened-assertions': sections.weakenedAssertions.length,
-      'unawaited-assertions': sections.unawaitedAssertions.length,
-      'fixed-waits': sections.fixedWaits.length,
-      'copied-bodies': sections.copiedBodies.length,
-      'added-without-assertions': sections.addedWithoutAssertions.length,
-      'added-empty': sections.addedEmpty.length,
     };
     mkdirSync(reportDir, { recursive: true });
     writeFileSync(path.join(reportDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
     const sarifFile = path.join(reportDir, 'test-inventory.sarif');
-    writeFileSync(sarifFile, `${JSON.stringify(buildSarif(baseScan, headScan, sections, core), null, 2)}\n`);
-    appendFileSync(summary, renderReport(sections, facts, SUMMARY_LIMIT, sourceOf(env)));
+    writeFileSync(sarifFile, `${JSON.stringify(buildSarif(baseScan, headScan, sections, core, diffs), null, 2)}\n`);
+    appendFileSync(summary, renderReport(sections, facts, SUMMARY_LIMIT, sourceOf(env), failedOn));
     setOutputs(env, { ...counts, 'report-dir': reportDir, 'sarif-file': sarifFile });
+    const log =
+      context.log ??
+      ((line: string) => {
+        process.stdout.write(`${line}\n`);
+      });
+    for (const annotation of buildAnnotations(sections, headScan, failedOn)) log(annotation);
     return { report, counts };
   } finally {
     git(['worktree', 'remove', '--force', baseRoot], workspace);
@@ -234,14 +235,19 @@ export async function scanAndComment(context: Context): Promise<string> {
   const { env } = context;
   const repository = required(env, 'GITHUB_REPOSITORY');
   const github = context.github(required(env, 'GITHUB_TOKEN'), env.GITHUB_API_URL ?? 'https://api.github.com');
-  const body = renderReport(result.report.sections, result.report.facts, COMMENT_LIMIT, sourceOf(env));
+  const body = renderReport(
+    result.report.sections,
+    result.report.facts,
+    COMMENT_LIMIT,
+    sourceOf(env),
+    result.report.failedOn,
+  );
   const outcome = await github.upsertComment(repository, result.report.number, body, isQuiet(result.report.sections));
-  enforceFailOn(env.FAIL_ON, result.counts);
+  enforceFailOn(result.report.failedOn, result.counts);
   return `Comment on #${result.report.number}: ${outcome}.`;
 }
 
-function enforceFailOn(failOn: string | undefined, counts: Record<GateKey, number>): void {
-  const triggered = evaluateFailOn(failOn, counts);
+function enforceFailOn(triggered: readonly GateKey[], counts: Record<GateKey, number>): void {
   if (triggered.length > 0) {
     const details = triggered.map((key) => `${key}=${counts[key]}`).join(', ');
     throw new Error(`test-inventory fail-on gate triggered: ${details}.`);
@@ -256,28 +262,44 @@ function enforceFailOn(failOn: string | undefined, counts: Record<GateKey, numbe
 export async function commentOnPullRequest(context: Pick<Context, 'env' | 'github'>): Promise<string> {
   const { env } = context;
   const event = JSON.parse(readFileSync(required(env, 'GITHUB_EVENT_PATH'), 'utf8')) as {
-    workflow_run?: { head_sha: string };
+    workflow_run?: { id?: number; head_sha: string };
   };
   const run = event.workflow_run;
   if (!run) throw new Error('Comment mode runs in a workflow_run workflow, after the workflow that scans.');
-  const file = path.join(required(env, 'REPORT_DIR'), 'report.json');
-  if (!existsSync(file))
-    return 'The scan wrote no report, as on a run that was not for a pull request; nothing to post.';
-  const report = parseReport(JSON.parse(readFileSync(file, 'utf8')));
   const repository = required(env, 'GITHUB_REPOSITORY');
+  const file = path.join(required(env, 'REPORT_DIR'), 'report.json');
+  let github: GitHub | undefined;
+  const client = () => {
+    github ??= context.github(required(env, 'GITHUB_TOKEN'), env.GITHUB_API_URL ?? 'https://api.github.com');
+    return github;
+  };
+  let rawReport: string | null;
+  if (existsSync(file)) {
+    rawReport = readFileSync(file, 'utf8');
+  } else {
+    const runId = Number(optional(env, 'RUN_ID') ?? run.id);
+    if (!Number.isSafeInteger(runId) || runId <= 0) {
+      throw new Error('RUN_ID is not set; comment mode needs workflow_run.id to download the scan report.');
+    }
+    const artifactName = optional(env, 'ARTIFACT_NAME') ?? 'test-inventory-report';
+    rawReport = await client().downloadArtifactFile(repository, runId, artifactName, 'report.json');
+  }
+  if (rawReport === null) {
+    return 'The scan wrote no report, as on a run that was not for a pull request; nothing to post.';
+  }
+  const report = parseReport(JSON.parse(rawReport));
   if (report.repository !== repository) throw new Error(`The report is for ${report.repository}, not ${repository}.`);
-  const github = context.github(required(env, 'GITHUB_TOKEN'), env.GITHUB_API_URL ?? 'https://api.github.com');
-  const head = await github.headOf(repository, report.number);
+  const head = await client().headOf(repository, report.number);
   if (report.head !== run.head_sha || head !== run.head_sha) {
     return `Pull request #${report.number} is no longer at the commit the scan ran on; a newer scan will post.`;
   }
-  const body = renderReport(report.sections, report.facts, COMMENT_LIMIT, sourceOf(env));
-  const result = await github.upsertComment(repository, report.number, body, isQuiet(report.sections));
+  const body = renderReport(report.sections, report.facts, COMMENT_LIMIT, sourceOf(env), report.failedOn);
+  const result = await client().upsertComment(repository, report.number, body, isQuiet(report.sections));
   return `Comment on #${report.number}: ${result}.`;
 }
 
 /** Runs the step `MODE` names, with git and the GitHub API of the runner. */
-export async function main(env: Context['env']): Promise<string> {
+export async function main(env: Context['env'], log?: (line: string) => void): Promise<string> {
   const github = (token: string, apiUrl: string) => new GitHub(token, apiUrl);
   if (env.MODE === 'comment') return commentOnPullRequest({ env, github });
   if (env.MODE !== 'scan-and-comment' && (env.MODE ?? 'scan') !== 'scan')
@@ -294,9 +316,10 @@ export async function main(env: Context['env']): Promise<string> {
       }),
     github,
     scan: scanRevision,
+    log,
   };
   if (env.MODE === 'scan-and-comment') return scanAndComment(context);
   const result = await scanPullRequest(context);
-  if (result) enforceFailOn(env.FAIL_ON, result.counts);
+  if (result) enforceFailOn(result.report.failedOn, result.counts);
   return 'Scanned the pull request.';
 }

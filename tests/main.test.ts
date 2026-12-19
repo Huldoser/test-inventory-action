@@ -2,12 +2,26 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { GitHub } from '../src/github.ts';
 import { commentOnPullRequest, main, scanAndComment, scanPullRequest, type Context } from '../src/main.ts';
 import { MARKER } from '../src/render.ts';
 import { scanRevision } from '../src/scan.ts';
 import { folder, git as commit, pullRequest, VITEST_PACKAGE } from './project.ts';
+import { buildTestZip } from './zip.test.ts';
+
+let stdoutLines: string[] = [];
+beforeEach(() => {
+  stdoutLines = [];
+  vi.spyOn(process.stdout, 'write').mockImplementation((chunk: string | Uint8Array) => {
+    const text = typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8');
+    stdoutLines.push(...text.split('\n').filter(Boolean));
+    return true;
+  });
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const CONFIG = "export default { test: { include: ['tests/**/*.test.ts'] } };\n";
 const LIMIT_ORDER =
@@ -85,8 +99,27 @@ describe('scan mode, in a pull_request workflow', () => {
     expect(sarif.runs[0].results.map((result) => result.ruleId)).toEqual(
       expect.arrayContaining(['test-inventory/diff-newly-skipped', 'test-inventory/file-not-run']),
     );
-    const report = JSON.parse(read(path.join(files.reportDir, 'report.json'))) as { number: number; head: string };
-    expect(report).toMatchObject({ number: 42, head: pr.head, repository: 'trading-desk/strategy-engine' });
+    const report = JSON.parse(read(path.join(files.reportDir, 'report.json'))) as {
+      number: number;
+      head: string;
+      failedOn: string[];
+    };
+    expect(report).toMatchObject({
+      number: 42,
+      head: pr.head,
+      failedOn: [],
+      repository: 'trading-desk/strategy-engine',
+    });
+    expect(stdoutLines).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining(
+          "::warning file=tests/strategies/mean-reversion.spec.ts,line=1,endLine=1,title=Tests won't run::",
+        ),
+        expect.stringContaining(
+          '::warning file=tests/orders/stop-order.test.ts,line=2,endLine=4,title=Test turned off::',
+        ),
+      ]),
+    );
     expect(git(['worktree', 'list'], pr.root).trim().split('\n')).toHaveLength(1);
   });
 
@@ -201,17 +234,30 @@ describe('scan mode, in a pull_request workflow', () => {
   });
 });
 
-/** A local stand-in for the GitHub API: a pull request at a commit, and its comments. */
-async function api(head: string) {
+/** A local stand-in for the GitHub API: a pull request at a commit, its comments, and optional run artifacts. */
+async function api(head: string, artifactZip?: Buffer, artifactName = 'test-inventory-report') {
   const comments: { id: number; body: string; user: { login: string; type: string } }[] = [];
   const server = createServer((request, response) => {
     let body = '';
     request.on('data', (chunk: Buffer) => (body += chunk.toString()));
     request.on('end', () => {
       const route = `${request.method as string} ${(request.url as string).split('?')[0]}`;
+      if (route === 'GET /repos/trading-desk/strategy-engine/actions/artifacts/501/zip' && artifactZip) {
+        response.setHeader('content-type', 'application/zip');
+        response.end(artifactZip);
+        return;
+      }
       response.setHeader('content-type', 'application/json');
       if (route === 'GET /repos/trading-desk/strategy-engine/pulls/42')
         response.end(JSON.stringify({ head: { sha: head } }));
+      else if (route === 'GET /repos/trading-desk/strategy-engine/actions/runs/77/artifacts')
+        response.end(
+          JSON.stringify({
+            artifacts: artifactZip
+              ? [{ id: 501, name: artifactName, expired: false, size_in_bytes: artifactZip.byteLength }]
+              : [],
+          }),
+        );
       else if (route === 'GET /repos/trading-desk/strategy-engine/issues/42/comments')
         response.end(JSON.stringify(comments));
       else if (route === 'POST /repos/trading-desk/strategy-engine/issues/42/comments') {
@@ -305,11 +351,45 @@ describe('comment mode, in a workflow_run workflow', () => {
     );
   });
 
-  it('posts nothing when the scan wrote no report', async () => {
+  it('downloads the report ZIP artifact over the GitHub API when not on disk, and posts nothing when absent', async () => {
+    const pr = strategyPullRequest();
+    const scan = runner({ pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } } });
+    const logged: string[] = [];
+    await scanPullRequest(
+      context({ ...scan.env, GITHUB_WORKSPACE: pr.root, FAIL_ON: 'wont-run' }, { log: (l) => logged.push(l) }),
+    );
+    expect(logged[0]).toContain(
+      "::error file=tests/strategies/mean-reversion.spec.ts,line=1,endLine=1,title=Tests won't run::",
+    );
+
+    const reportJson = readFileSync(path.join(scan.files.reportDir, 'report.json'));
+    const zip = buildTestZip([{ name: 'report.json', data: reportJson }], '');
+    const github = await api(pr.head, zip, 'custom-report');
+    const commentStep = runner({ workflow_run: { head_sha: pr.head } });
+    expect(
+      await main({
+        ...commentStep.env,
+        RUN_ID: '77',
+        ARTIFACT_NAME: 'custom-report',
+        GITHUB_TOKEN: 'ghs_EXAMPLE',
+        GITHUB_API_URL: github.url,
+        MODE: 'comment',
+      }),
+    ).toBe('Comment on #42: created.');
+    expect(github.comments[0].body).toContain('> Check failed on `fail-on` (`wont-run`); updates on every push.');
+
+    const noArtifactApi = await api('36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00');
     const { env } = runner({ workflow_run: { id: 77, head_sha: '36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00' } });
     mkdirSync(env.REPORT_DIR, { recursive: true });
-    expect(await commentOnPullRequest(context(env))).toBe(
-      'The scan wrote no report, as on a run that was not for a pull request; nothing to post.',
+    expect(
+      await commentOnPullRequest(
+        context({ ...env, ARTIFACT_NAME: '  ', GITHUB_TOKEN: 'ghs_EXAMPLE', GITHUB_API_URL: noArtifactApi.url }),
+      ),
+    ).toBe('The scan wrote no report, as on a run that was not for a pull request; nothing to post.');
+
+    const missingRunId = runner({ workflow_run: { head_sha: pr.head } });
+    await expect(commentOnPullRequest(context({ ...missingRunId.env, GITHUB_TOKEN: 'ghs_EXAMPLE' }))).rejects.toThrow(
+      'RUN_ID is not set',
     );
   });
 });
@@ -411,8 +491,8 @@ describe('scan-and-comment mode and fail-on gating', () => {
 });
 
 describe('assertion-helpers input', () => {
-  it('counts configured custom assertion helpers across base and head scans', async () => {
-    const pr = pullRequest(
+  it('avoids false positives on unlisted helpers and counts configured custom assertion helpers across base and head', async () => {
+    const refactoredToHelper = pullRequest(
       {
         'package.json': VITEST_PACKAGE,
         'vitest.config.ts': CONFIG,
@@ -423,37 +503,55 @@ describe('assertion-helpers input', () => {
           "import { it } from 'vitest';\nit('rejects a zero quantity', () => {\n  assertOrderRejected(order);\n});\n",
       },
     );
-    const withoutHelpers = runner({
-      pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
+    const refactoredRun = runner({
+      pull_request: { number: 42, base: { sha: refactoredToHelper.base }, head: { sha: refactoredToHelper.head } },
     });
-    await main({ ...withoutHelpers.env, GITHUB_WORKSPACE: pr.root, MODE: 'scan' });
-    expect(withoutHelpers.read(withoutHelpers.files.output)).toContain('asserts-nothing=1\n');
+    await main({ ...refactoredRun.env, GITHUB_WORKSPACE: refactoredToHelper.root, MODE: 'scan' });
+    expect(refactoredRun.read(refactoredRun.files.output)).toContain('asserts-nothing=0\n');
 
-    const withHelpers = runner({
-      pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
-    });
-    await main({
-      ...withHelpers.env,
-      GITHUB_WORKSPACE: pr.root,
-      MODE: 'scan',
-      ASSERTION_HELPERS: 'assertOrderRejected,\n*.expectFilled',
-    });
-    expect(withHelpers.read(withHelpers.files.output)).toContain('asserts-nothing=0\n');
-  });
-
-  it('forwards test-packages input and gates on fixed-waits when configured', async () => {
-    const pr = pullRequest(
+    const droppedHelper = pullRequest(
       {
         'package.json': VITEST_PACKAGE,
         'vitest.config.ts': CONFIG,
-        'tests/orders/wrapped.test.ts': [
+        'tests/orders/limit-order.test.ts':
+          "import { it } from 'vitest';\nit('rejects a zero quantity', () => {\n  assertOrderRejected(order);\n});\n",
+      },
+      {
+        'tests/orders/limit-order.test.ts':
+          "import { it } from 'vitest';\nit('rejects a zero quantity', () => {\n  const skippedCheck = order;\n});\n",
+      },
+    );
+    const withoutHelpers = runner({
+      pull_request: { number: 42, base: { sha: droppedHelper.base }, head: { sha: droppedHelper.head } },
+    });
+    await main({ ...withoutHelpers.env, GITHUB_WORKSPACE: droppedHelper.root, MODE: 'scan' });
+    expect(withoutHelpers.read(withoutHelpers.files.output)).toContain('asserts-nothing=0\n');
+
+    const withHelpers = runner({
+      pull_request: { number: 42, base: { sha: droppedHelper.base }, head: { sha: droppedHelper.head } },
+    });
+    await main({
+      ...withHelpers.env,
+      GITHUB_WORKSPACE: droppedHelper.root,
+      MODE: 'scan',
+      ASSERTION_HELPERS: 'assertOrderRejected,\n*.expectFilled',
+    });
+    expect(withHelpers.read(withHelpers.files.output)).toContain('asserts-nothing=1\n');
+  });
+
+  it('forwards test-packages input to discovery and scan, and gates on fixed-waits when configured', async () => {
+    const pr = pullRequest(
+      {
+        'package.json': VITEST_PACKAGE,
+        'vitest.config.ts': "export default { test: { include: ['packages/**/*.ts'] } };\n",
+        'packages/orders/wrapped-check.ts': [
           "import { expect, it } from '@trading/test-kit';",
           "it('submits wrapped order', async () => { expect(order.status).toBe('filled'); });",
           '',
         ].join('\n'),
       },
       {
-        'tests/orders/wrapped.test.ts': [
+        'packages/orders/wrapped-check.ts': [
           "import { expect, it } from '@trading/test-kit';",
           "import { setTimeout as delay } from 'node:timers/promises';",
           "it('submits wrapped order', async () => { await delay(300); expect(order.status).toBe('filled'); });",

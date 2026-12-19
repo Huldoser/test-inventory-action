@@ -44,6 +44,42 @@ describe('a revision with a file two runners read', () => {
     const scan = await scanRevision(root, discover(root), AbortSignal.timeout(60_000));
     expect(scan.inventories.playwright?.tests.map((test) => test.fullName)).toEqual(['pays for a watchlist upgrade']);
     expect(scan.inventories.vitest?.tests).toEqual([]);
+    expect(scan.inventories.vitest?.files).toEqual([]);
+    expect(scan.inventories.vitest?.diagnostics).toEqual([]);
+  });
+
+  it('gives a file to a configless runner that runs it over a configured runner that refuses it, and reconciles summaries', async () => {
+    const root = folder();
+    write(root, {
+      'package.json': JSON.stringify({
+        devDependencies: { vitest: '5.0.5', '@playwright/test': '1.63.0' },
+        scripts: { 'test:node': 'node --test scripts/*.mjs' },
+      }),
+      'vitest.config.ts': "export default { test: { include: ['tests/unit/**/*.test.ts'] } };\n",
+      'playwright.config.ts': "export default { testDir: 'e2e' };\n",
+      'scripts/reconcile-ledger.mjs': [
+        "import { describe, it } from 'node:test';",
+        "describe('ledger reconciliation', () => {",
+        "  it('balances settlement entries', () => {});",
+        '});',
+        '',
+      ].join('\n'),
+      'e2e/order-ticket.spec.ts': [
+        "import { test } from '@playwright/test';",
+        "test('submits a bracket order', { tag: ['@orders', '@margin'], annotation: [{ type: 'desk', description: 'equities' }, { type: 'tier', description: 'critical' }] }, async () => {});",
+        "test('amends a bracket order', { tag: ['@orders'], annotation: { type: 'desk', description: 'options' } }, async () => {});",
+        '',
+      ].join('\n'),
+    });
+    const scan = await scanRevision(root, discover(root), AbortSignal.timeout(60_000));
+    expect(scan.inventories.node?.tests.map((test) => test.fullName)).toEqual([
+      'ledger reconciliation > balances settlement entries',
+    ]);
+    expect(scan.inventories.playwright?.summary.tagCounts).toEqual({ '@margin': 1, '@orders': 2 });
+    expect(scan.inventories.playwright?.summary.annotationCounts).toEqual({ desk: 2, tier: 1 });
+    expect(scan.inventories.vitest?.tests).toEqual([]);
+    expect(scan.inventories.vitest?.configs).toEqual([]);
+    expect(scan.inventories.vitest?.summary.testCount).toBe(0);
   });
 
   it('scans nothing in a revision without possible test files', async () => {

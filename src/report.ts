@@ -1,12 +1,14 @@
 import type { Framework, TestState } from 'test-inventory';
 import { RUNNER_NAMES, type ScanFacts } from './render.ts';
+import { isGateKey, type GateKey } from './section-utils.ts';
 import type { Sections, TestRef } from './sections.ts';
 
-/** What the scan hands the comment step: the pull request it is about, and its sections and facts. */
+/** What the scan hands the comment step: the pull request it is about, any triggered gates, and its sections and facts. */
 export interface Report {
   repository: string;
   number: number;
   head: string;
+  failedOn: GateKey[];
   sections: Sections;
   facts: ScanFacts;
 }
@@ -74,6 +76,9 @@ export function parseReport(value: unknown): Report {
     repository: slug(report.repository, 'repository'),
     number: count(report.number, 'number'),
     head: sha(report.head, 'head'),
+    failedOn: array(report.failedOn === undefined ? [] : report.failedOn, 'failedOn', (entry, at) =>
+      typeof entry === 'string' && isGateKey(entry) ? entry : invalid(at),
+    ),
     sections: {
       wontRun: array(sections.wontRun, 'wontRun', (entry, at) => {
         const file = object(entry, at);

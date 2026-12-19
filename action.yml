@@ -95,20 +95,6 @@ runs:
         if (major < 22 || (major === 22 && minor < 12)) {
         console.error('test-inventory needs Node.js 22.12 or newer; add actions/setup-node before this step.');
         process.exit(1); }"
-    - name: Install test-inventory
-      if: inputs.mode != 'comment'
-      shell: bash
-      working-directory: ${{ github.action_path }}
-      run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-    - name: Download the scan's report
-      if: inputs.mode == 'comment'
-      shell: bash
-      env:
-        GH_TOKEN: ${{ inputs.github-token }}
-        RUN_ID: ${{ github.event.workflow_run.id }}
-        ARTIFACT: ${{ inputs.artifact-name }}
-        REPORT_DIR: ${{ runner.temp }}/test-inventory-report
-      run: gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir "$REPORT_DIR"
     - id: run
       shell: bash
       env:
@@ -117,6 +103,8 @@ runs:
         ASSERTION_HELPERS: ${{ inputs.assertion-helpers }}
         TEST_PACKAGES: ${{ inputs.test-packages }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
+        RUN_ID: ${{ github.event.workflow_run.id }}
+        ARTIFACT_NAME: ${{ inputs.artifact-name }}
         TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
         REPORT_DIR: ${{ runner.temp }}/test-inventory-report
       run: node "$GITHUB_ACTION_PATH/dist/bin.js"

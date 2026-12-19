@@ -1,4 +1,12 @@
-import { scan, type Framework, type Inventory } from 'test-inventory';
+import {
+  scan,
+  type Diagnostic,
+  type Framework,
+  type Inventory,
+  type SuiteRecord,
+  type Summary,
+  type TestRecord,
+} from 'test-inventory';
 import type { Discovery } from './discover.ts';
 import { fileStatuses, type FileStatus } from './statuses.ts';
 
@@ -9,10 +17,52 @@ export interface RevisionScan {
   statuses: Map<string, FileStatus>;
 }
 
+function countBy(items: readonly string[]): Record<string, number> {
+  const counts = new Map<string, number>();
+  for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return Object.fromEntries([...counts].sort(([a], [b]) => a.localeCompare(b, 'en')));
+}
+
+function summarizeInventory(
+  fileCount: number,
+  suites: readonly SuiteRecord[],
+  tests: readonly TestRecord[],
+  diagnostics: readonly Diagnostic[],
+): Summary {
+  const count = (key: keyof TestRecord) => tests.filter((test) => test[key] === true).length;
+  return {
+    fileCount,
+    suiteCount: suites.length,
+    testCount: tests.length,
+    activeCount: count('isActive'),
+    skipCount: count('isSkipped'),
+    fixmeCount: count('isFixme'),
+    todoCount: count('isTodo'),
+    expectedToFailCount: count('isExpectedToFail'),
+    notLoadedCount: count('isNotLoaded'),
+    onlyCount: count('isOnly'),
+    conditionalCount: count('isConditional'),
+    parallelCount: count('isParallel'),
+    serialCount: count('isSerial'),
+    parameterizedCount: count('isParameterized'),
+    inLoopCount: count('isInLoop'),
+    inConditionCount: count('isInCondition'),
+    inFunctionCount: count('isInFunction'),
+    typeTestCount: count('isTypeTest'),
+    benchmarkCount: count('isBenchmark'),
+    diagnosticCount: diagnostics.length,
+    tagCounts: countBy(tests.flatMap((test) => [...new Set(test.tags)])),
+    annotationCounts: countBy(tests.flatMap((test) => [...new Set(test.annotations.map((a) => a.type))])),
+  };
+}
+
 /**
- * Scans a revision's possible test files with every runner it uses. A file several runners read keeps its tests under
- * one runner, so a change to it is reported once: the first that runs it, else the first that refuses it, else the
- * first that sees tests in it without a config or as another framework's.
+ * Scans a revision's possible test files with every runner it uses. A file several runners read keeps its records under
+ * one runner, so a change to it is reported once:
+ * - rank 3: collected by an explicit runner config without `file-not-run` or `framework-mismatch`
+ * - rank 2: collected by a configless runner (such as `node:test`, `bun:test` or default Mocha) without mismatch
+ * - rank 1: refused with `file-not-run` without `framework-mismatch`
+ * - rank 0: reported as `framework-mismatch`
  */
 export async function scanRevision(
   root: string,
@@ -42,20 +92,28 @@ export async function scanRevision(
         : refused.has(relativeFilePath)
           ? 1
           : file.config === null
-            ? 0
-            : 2;
-      const current = owners.get(file.relativeFilePath);
-      if (!current || rank > current.rank) owners.set(file.relativeFilePath, { framework, rank });
+            ? 2
+            : 3;
+      const current = owners.get(relativeFilePath);
+      if (!current || rank > current.rank) owners.set(relativeFilePath, { framework, rank });
     }
   }
   const inventories = Object.fromEntries(
-    scans.map(([framework, inventory]) => [
-      framework,
-      {
-        ...inventory,
-        tests: inventory.tests.filter((test) => owners.get(test.relativeFilePath)?.framework === framework),
-      },
-    ]),
+    scans.map(([framework, inventory]) => {
+      const dropped = new Set<string>();
+      for (const [file, owner] of owners) {
+        if (owner.framework !== framework) dropped.add(file);
+      }
+      if (dropped.size === 0) return [framework, inventory];
+      const files = inventory.files.filter((file) => !dropped.has(file.relativeFilePath));
+      const usedConfigs = new Set(files.map((file) => file.config));
+      const configs = inventory.configs.filter((config) => usedConfigs.has(config.relativeFilePath));
+      const suites = inventory.suites.filter((suite) => !dropped.has(suite.relativeFilePath));
+      const tests = inventory.tests.filter((test) => !dropped.has(test.relativeFilePath));
+      const diagnostics = inventory.diagnostics.filter((diagnostic) => !dropped.has(diagnostic.relativeFilePath));
+      const summary = summarizeInventory(files.length, suites, tests, diagnostics);
+      return [framework, { ...inventory, summary, configs, files, suites, tests, diagnostics }];
+    }),
   );
   return { root, inventories, statuses };
 }

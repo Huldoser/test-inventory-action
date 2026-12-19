@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { discover } from '../src/discover.ts';
 import { buildSarif } from '../src/sarif.ts';
 import { scanRevision, type RevisionScan } from '../src/scan.ts';
-import { sectionsOf } from '../src/sections.ts';
+import { compareRevisions, sectionsOf } from '../src/sections.ts';
 import { folder, VITEST_PACKAGE, write } from './project.ts';
 
 describe('buildSarif', () => {
@@ -57,6 +57,40 @@ describe('buildSarif', () => {
       'New test file (1 test) is not collected by any runner configuration: tests/vitest/uncollected.spec.ts',
       'Previously collected test file (2 tests) is not collected by any runner configuration: tests/vitest/stopped.test.ts',
     ]);
+  });
+
+  it('reuses single-pass diffs and omits fixture files, rewritten removals, wont-run test rules and helper extractions', async () => {
+    const config = "export default { test: { include: ['tests/**/*.test.ts'] } };\n";
+    const baseRoot = folder();
+    write(baseRoot, {
+      'package.json': VITEST_PACKAGE,
+      'vitest.config.ts': config,
+      'tests/strategies/crossover.test.ts':
+        "import { expect, it } from 'vitest';\nit('buys on golden cross', () => { expect(signal).toBe('buy'); });\n",
+      'tests/orders/helper-refactor.test.ts':
+        "import { expect, it } from 'vitest';\nit('rejects zero quantity', () => { expect(rejected).toBe(true); });\n",
+      'tests/fixtures/sample-order.test.ts':
+        "import { expect, it } from 'vitest';\nit('replays fixture order', () => { expect(fill).toBe(100); });\n",
+    });
+    const headRoot = folder();
+    write(headRoot, {
+      'package.json': VITEST_PACKAGE,
+      'vitest.config.ts': config,
+      'tests/strategies/crossover.test.ts':
+        "import { expect, it } from 'vitest';\nit('enters long position on EMA crossover', () => { expect(enterLong()).toBe(true); });\n",
+      'tests/orders/helper-refactor.test.ts':
+        "import { it } from 'vitest';\nit('rejects zero quantity', () => { assertOrderRejected(order); });\n",
+      'tests/fixtures/sample-order.test.ts':
+        "import { it } from 'vitest';\nit.skip('replays fixture order', () => {});\nit('adds empty fixture stub', () => {});\n",
+      'tests/uncollected/orphan.spec.ts':
+        "import { it } from 'vitest';\nit.only('orphan empty focused test', () => {});\n",
+    });
+    const signal = AbortSignal.timeout(60_000);
+    const base = await scanRevision(baseRoot, discover(baseRoot), signal);
+    const head = await scanRevision(headRoot, discover(headRoot), signal);
+    const { sections, diffs } = compareRevisions(base, head, []);
+    const log = buildSarif(base, head, sections, '0.18.0', diffs);
+    expect(log.runs[0].results.map((result) => result.ruleId)).toEqual(['test-inventory/file-not-run']);
   });
 
   it('produces an empty valid SARIF 2.1.0 log when no runners are discovered', () => {

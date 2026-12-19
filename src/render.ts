@@ -1,5 +1,5 @@
 import type { Framework, TestState } from 'test-inventory';
-import { isQuiet, turnedOffCount, type Sections, type TestRef } from './section-utils.ts';
+import { isQuiet, turnedOffCount, type GateKey, type Sections, type TestRef } from './section-utils.ts';
 
 /** The marker that finds the action's comment again on the next push. */
 export const MARKER = '<!-- test-inventory-action -->';
@@ -122,7 +122,13 @@ export const SUMMARY_LIMIT: Limit = {
 };
 
 /** The comment or job summary for a pull request's test changes, with each file and test linked to its lines. */
-export function renderReport(sections: Sections, facts: ScanFacts, limit: Limit, source: Source): string {
+export function renderReport(
+  sections: Sections,
+  facts: ScanFacts,
+  limit: Limit,
+  source: Source,
+  failedOn: readonly GateKey[] = [],
+): string {
   const repository = `${source.server}/${source.repository}`;
   const link = (sha: string, file: string, line?: number) =>
     `[${code(line === undefined ? file : `${file}:${line}`)}](${repository}/blob/${sha}/${urlPath(file)}${line === undefined ? '' : `#L${line}`})`;
@@ -186,14 +192,18 @@ export function renderReport(sections: Sections, facts: ScanFacts, limit: Limit,
       sections.copiedBodies.length +
       sections.addedWithoutAssertions.length +
       sections.addedEmpty.length;
-    if (total === sections.addedWithoutAssertions.length) {
+    if (total === sections.addedWithoutAssertions.length && failedOn.length === 0) {
       lines.push('> [!NOTE]', `> ${runtimeAssertions}. TypeScript may check the types at compile time.`, '');
     } else {
+      const notice =
+        failedOn.length > 0
+          ? `> Check failed on \`fail-on\` (${failedOn.map(code).join(', ')}); updates on every push.`
+          : '> This is a heads-up, not a failing check; it updates on every push.';
       lines.push(
         '> [!WARNING]',
         `> **${agree(total, 'finding needs', 'findings need')} a look before this merges:** ${series(parts)}.`,
         '>',
-        '> This is a heads-up, not a failing check; it updates on every push.',
+        notice,
         '',
       );
     }

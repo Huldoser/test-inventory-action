@@ -74,4 +74,21 @@ describe('the runners and possible test files of a repository', () => {
     });
     expect(discover(root).runners).toEqual(['bun', 'jest', 'node']);
   });
+
+  it('discovers files importing configured test-packages outside test folders and skips framework build directories', () => {
+    const root = folder();
+    write(root, {
+      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5' } }),
+      'packages/orders/verify-fill.ts':
+        "import { it } from '@trading/test-kit';\nit('verifies partial fill settlement', () => {});\n",
+      'packages/orders/quote-math.ts': "import { Decimal } from 'decimal.js';\nexport const tick = new Decimal(1);\n",
+      '.next/server/orders.test.js': "it('ignores Next build output', () => {});\n",
+      '.nuxt/orders.test.js': "it('ignores Nuxt build output', () => {});\n",
+      '.svelte-kit/output/orders.test.js': "it('ignores SvelteKit build output', () => {});\n",
+      '.turbo/cache/orders.test.js': "it('ignores Turborepo cache', () => {});\n",
+      'out/orders.test.js': "it('ignores static export output', () => {});\n",
+    });
+    expect(discover(root).files).toEqual([]);
+    expect(discover(root, ['@trading/test-kit']).files).toEqual(['packages/orders/verify-fill.ts']);
+  });
 });
