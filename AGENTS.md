@@ -12,14 +12,18 @@ Notes for coding agents working in this repository.
 
 ## Layout
 
-- `action.yml`: the composite action. It installs the pinned test-inventory with `npm ci --omit=dev` in the action's
-  folder and runs `dist/bin.js`. It holds no `uses:` of other actions.
-- `src/discover.ts` finds a repository's runners and possible test files; `src/scan.ts` scans one revision with each
-  of them; `src/statuses.ts` decides which refused files are reported as won't run.
-- `src/sections.ts` sorts a base and head comparison into the comment's sections; `src/render.ts` writes the Markdown;
-  `src/sarif.ts` formats diff findings and uncollected files as SARIF 2.1.0.
-- `src/report.ts` checks the report the comment step reads; `src/github.ts` is the REST client; `src/main.ts` holds the
-  two modes.
+- `action.yml`: the composite action. It checks the Node.js version and runs the self-contained `dist/bin.js` (bundled
+  by `scripts/build.ts` alongside `dist/parser.wasm32-wasip1.wasm`), with no runtime `npm ci`, no `gh` CLI and no
+  `uses:` of other actions.
+- `src/discover.ts` finds a repository's runners and possible test files (including configured `test-packages`);
+  `src/scan.ts` scans one revision with each runner and reconciles ownership; `src/statuses.ts` decides which refused
+  files are reported as won't run.
+- `src/sections.ts` compares base and head in a single diff pass per runner and sorts findings into sections;
+  `src/render.ts` writes the Markdown; `src/annotations.ts` formats escaped inline GitHub Actions workflow annotations;
+  `src/sarif.ts` formats aligned diff findings and uncollected files as SARIF 2.1.0.
+- `src/report.ts` checks the report (including `failedOn`) the comment step reads; `src/github.ts` is the REST client
+  (including artifact ZIP download) backed by `src/zip.ts`; `src/main.ts` holds `scan`, `comment` and
+  `scan-and-comment`.
 - `tests/golden/comment.md`: the comment for a realistic pull request, updated only with
   `npx vitest run tests/render.test.ts -u` and reviewed.
 

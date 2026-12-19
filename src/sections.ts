@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { diffInventories, type Framework, type TestRecord } from 'test-inventory';
+import { diffInventories, type Framework, type Inventory, type InventoryDiff, type TestRecord } from 'test-inventory';
 import { FIXTURE_PATH } from './statuses.ts';
 import type { RevisionScan } from './scan.ts';
 import type { Sections, TestRef } from './section-utils.ts';
@@ -14,6 +14,29 @@ const ref = (test: TestRecord): TestRef => ({
 });
 /** Orders tests as a reader meets them: by file, then line. */
 const byLocation = (a: TestRef, b: TestRef) => a.file.localeCompare(b.file, 'en') || a.line - b.line;
+
+function emptyInventory(template: Inventory): Inventory {
+  return {
+    ...template,
+    configs: [],
+    files: [],
+    suites: [],
+    tests: [],
+    diagnostics: [],
+  };
+}
+
+/** Computes one `InventoryDiff` per runner present in either `base` or `head`, in canonical framework order. */
+export function diffRevisions(base: RevisionScan, head: RevisionScan): InventoryDiff[] {
+  const frameworks = [
+    ...new Set([...Object.keys(base.inventories), ...Object.keys(head.inventories)]),
+  ].sort() as Framework[];
+  return frameworks.map((framework) => {
+    const before = base.inventories[framework];
+    const after = head.inventories[framework];
+    return diffInventories(before ?? emptyInventory(after as Inventory), after ?? emptyInventory(before as Inventory));
+  });
+}
 
 /** The turned-off tests as rows: one for each describe that turns off two or more of them, one for each other test. */
 function rowsOf(tests: TestRecord[]): Sections['turnedOff'][number]['tests'] {
@@ -42,11 +65,16 @@ function rowsOf(tests: TestRecord[]): Sections['turnedOff'][number]['tests'] {
   return rows.sort(byLocation);
 }
 
+export interface RevisionComparison {
+  sections: Sections;
+  diffs: InventoryDiff[];
+}
+
 /**
- * Compares the scans of a pull request's base and head, runner by runner, and sorts what changed into sections. Tests
- * in files that won't run are reported there only, and `changedFiles` says which files a dependency change came from.
+ * Compares the scans of a pull request's base and head in a single diff pass per runner, returning both the comment's
+ * sections and the underlying runner diffs for SARIF generation.
  */
-export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles: string[]): Sections {
+export function compareRevisions(base: RevisionScan, head: RevisionScan, changedFiles: string[]): RevisionComparison {
   const changed = new Set(changedFiles);
   const testFiles = (scan: RevisionScan) =>
     new Set(
@@ -127,19 +155,13 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
   };
   const turnedOff = new Map<string, Omit<Sections['turnedOff'][number], 'tests'> & { tests: TestRecord[] }>();
   const helpers = new Map<string, TestRef[]>();
-  const frameworks = new Set([...Object.keys(base.inventories), ...Object.keys(head.inventories)]) as Set<Framework>;
-  for (const framework of frameworks) {
-    const before = base.inventories[framework];
-    const after = head.inventories[framework];
-    if (!before || !after) {
-      for (const test of after?.tests ?? []) recordAddition(test);
-      removed.push(...(before?.tests ?? []));
-      continue;
-    }
-    const diff = diffInventories(before, after);
-    const previousBodies = new Map(before.tests.map((test) => [test.id, test.bodyHash]));
+  const diffs = diffRevisions(base, head);
+  for (const diff of diffs) {
+    const beforeTests = base.inventories[diff.framework]?.tests ?? [];
+    const afterTests = head.inventories[diff.framework]?.tests ?? [];
+    const previousBodies = new Map(beforeTests.map((test) => [test.id, test.bodyHash]));
     const retained = new Map<string, TestRef>();
-    for (const test of after.tests) {
+    for (const test of afterTests) {
       if (
         test.bodyHash &&
         !test.hasEmptyBody &&
@@ -180,9 +202,9 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
         turnedOff.set(key, group);
       }
       if (!was.isOnly && now.isOnly && reviewable(now)) sections.focused.push(ref(now));
-      if (was.assertionCount > 0 && now.assertionCount === 0)
+      if (was.assertionCount > 0 && now.assertionCount === 0 && now.hasAssertionCall === false)
         sections.assertsNothing.push({ ...ref(now), from: was.assertionCount });
-      else if (now.assertionCount < was.assertionCount)
+      else if (now.assertionCount > 0 && now.assertionCount < was.assertionCount)
         sections.fewerAssertions.push({ ...ref(now), from: was.assertionCount, to: now.assertionCount });
       if (now.vacuousAssertionCount > was.vacuousAssertionCount && reviewable(now))
         sections.vacuousAssertions.push({ ...ref(now), count: now.vacuousAssertionCount });
@@ -259,5 +281,13 @@ export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles:
   sections.unawaitedAssertions.sort(byLocation);
   sections.fixedWaits.sort(byLocation);
   sections.fewerAssertions.sort(byLocation);
-  return sections;
+  return { sections, diffs };
+}
+
+/**
+ * Compares the scans of a pull request's base and head, runner by runner, and sorts what changed into sections. Tests
+ * in files that won't run are reported there only, and `changedFiles` says which files a dependency change came from.
+ */
+export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles: string[]): Sections {
+  return compareRevisions(base, head, changedFiles).sections;
 }

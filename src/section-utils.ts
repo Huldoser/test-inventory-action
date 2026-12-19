@@ -69,6 +69,28 @@ export const VISIBLE = [
   'addedWithoutAssertions',
 ] as const;
 
+export const ZERO_COUNTS = {
+  'wont-run': 0,
+  'turned-off': 0,
+  removed: 0,
+  'asserts-nothing': 0,
+  focused: 0,
+  'vacuous-assertions': 0,
+  'weakened-assertions': 0,
+  'unawaited-assertions': 0,
+  'fixed-waits': 0,
+  'copied-bodies': 0,
+  'added-without-assertions': 0,
+  'added-empty': 0,
+} as const;
+
+export type GateKey = keyof typeof ZERO_COUNTS;
+export const GATE_KEYS: ReadonlySet<string> = new Set(Object.keys(ZERO_COUNTS));
+
+export function isGateKey(value: string): value is GateKey {
+  return GATE_KEYS.has(value);
+}
+
 /** How many tests a pull request turns off. */
 export function turnedOffCount(sections: Sections): number {
   return sections.turnedOff.reduce((sum, group) => sum + group.tests.reduce((tests, row) => tests + row.count, 0), 0);

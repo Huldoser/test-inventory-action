@@ -21,7 +21,19 @@ const RUNNER_IMPORTS = new Map<string, Framework>([
   ['node:test', 'node'],
   ['bun:test', 'bun'],
 ]);
-const SKIPPED_FOLDERS = new Set(['node_modules', '.git', 'vendor', 'dist', 'build', 'coverage']);
+const SKIPPED_FOLDERS = new Set([
+  'node_modules',
+  '.git',
+  'vendor',
+  'dist',
+  'build',
+  'coverage',
+  '.next',
+  '.nuxt',
+  '.svelte-kit',
+  '.turbo',
+  'out',
+]);
 const IGNORED_GLOBS = [...SKIPPED_FOLDERS].map((folder) => `**/${folder}/**`);
 const TEST_PATH =
   /(?:^|\/)(?:__tests__|tests?|specs?|e2e|cypress)\/|[._-](?:test|spec|e2e|cy)\.[cm]?[jt]sx?$|Spec\.js$/;
@@ -38,11 +50,12 @@ export interface Discovery {
 /**
  * Finds the runners a repository uses via `test-inventory`'s `discoverRunners()` plus direct `node:test`/`bun:test`
  * imports, and collects the files that may declare tests: under a test folder or named like a test, or importing a
- * runner, and calling a test function. An example importing another runner the repository doesn't install doesn't make
- * it one it uses. Each runner's scan then decides which files it runs.
+ * runner or configured `testPackages` wrapper, and calling a test function. An example importing another runner the
+ * repository doesn't install doesn't make it one it uses. Each runner's scan then decides which files it runs.
  */
-export function discover(root: string): Discovery {
+export function discover(root: string, testPackages: readonly string[] = []): Discovery {
   const runners = new Set<Framework>(discoverRunners({ root, ignore: IGNORED_GLOBS }));
+  const customPackages = new Set(testPackages);
   const files: string[] = [];
   const walk = (folder: string) => {
     for (const item of readdirSync(folder, { withFileTypes: true })) {
@@ -55,9 +68,13 @@ export function discover(root: string): Discovery {
       if (!item.isFile() || !SOURCE.test(item.name)) continue;
       const relative = path.relative(root, file).replaceAll('\\', '/');
       const code = readFileSync(file, 'utf8');
-      const imported = [...code.matchAll(IMPORTS)].flatMap((match) => RUNNER_IMPORTS.get(match[1]) ?? []);
+      const specifiers = [...code.matchAll(IMPORTS)].map((match) => match[1]);
+      const imported = specifiers.flatMap((specifier) => RUNNER_IMPORTS.get(specifier) ?? []);
       for (const runner of imported) if (runner === 'node' || runner === 'bun') runners.add(runner);
-      if ((TEST_PATH.test(relative) || imported.length > 0) && DECLARES.test(code)) files.push(relative);
+      const importsCustom = customPackages.size > 0 && specifiers.some((specifier) => customPackages.has(specifier));
+      if ((TEST_PATH.test(relative) || imported.length > 0 || importsCustom) && DECLARES.test(code)) {
+        files.push(relative);
+      }
     }
   };
   walk(root);

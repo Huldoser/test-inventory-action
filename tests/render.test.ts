@@ -323,3 +323,33 @@ it('renders the Fixed waits section for literal, dynamic and combined waits', ()
   expect(body).toContain('| dynamic |');
   expect(body).toContain('| 500ms + dynamic |');
 });
+
+it('renders a blocking check notice when fail-on gates triggered', () => {
+  const body = renderReport(
+    {
+      ...EMPTY,
+      wontRun: [
+        { file: 'tests/strategies/mean-reversion.spec.ts', tests: 1, change: 'new', config: 'vitest.config.ts' },
+      ],
+      focused: [t('orders › submits a market order', 'tests/orders/market-order.test.ts', 9)],
+    },
+    FACTS,
+    COMMENT_LIMIT,
+    SOURCE,
+    ['wont-run', 'focused'],
+  );
+  expect(body).toContain('> Check failed on `fail-on` (`wont-run`, `focused`); updates on every push.');
+  expect(body).not.toContain('not a failing check');
+
+  const gatedWithoutAssertions = renderReport(
+    { ...EMPTY, addedWithoutAssertions: [t('orders › infers settlement type', 'tests/settlement.spec.ts', 14)] },
+    FACTS,
+    COMMENT_LIMIT,
+    SOURCE,
+    ['added-without-assertions'],
+  );
+  expect(gatedWithoutAssertions).toContain('> [!WARNING]');
+  expect(gatedWithoutAssertions).toContain(
+    '> Check failed on `fail-on` (`added-without-assertions`); updates on every push.',
+  );
+});

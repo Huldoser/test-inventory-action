@@ -94,7 +94,7 @@ describe("a pull request's test changes, by section", () => {
           '',
         ].join('\n'),
         'tests/portfolio/pnl.test.ts':
-          "import { it } from 'vitest';\nit('reports unrealised P&L', () => {\n  void (1250 - 1000);\n});\n",
+          "import { it } from 'vitest';\nit('reports unrealised P&L', () => {\n  const unrealised = 250;\n});\n",
         'tests/strategies/mean-reversion.spec.ts':
           "import { expect, it } from 'vitest';\nit('buys below the lower band', () => {\n  expect(94 < 95).toBe(true);\n});\n",
         'tests/orders/market-order.test.ts':
@@ -476,6 +476,26 @@ describe("a pull request's test changes, by section", () => {
       { name: 'adds a fixed sleep', file, line: 5, perTestMs: 250, hasNonLiteral: false },
       { name: 'adds a dynamic sleep', file, line: 6, perTestMs: 0, hasNonLiteral: true },
     ]);
+  });
+
+  it('does not falsely report no assertions left when inline assertions are extracted into an unlisted helper', async () => {
+    const file = 'tests/orders/limit-order.test.ts';
+    const sections = await compare(
+      {
+        'package.json': VITEST_PACKAGE,
+        'vitest.config.ts': CONFIG,
+        [file]:
+          "import { expect, it } from 'vitest';\nit('rejects a zero quantity', () => {\n  expect(order.rejected).toBe(true);\n});\n",
+      },
+      {
+        [file]:
+          "import { it } from 'vitest';\nit('rejects a zero quantity', () => {\n  assertOrderRejected(order);\n});\n",
+      },
+      [file],
+    );
+    expect(sections.assertsNothing).toEqual([]);
+    expect(sections.fewerAssertions).toEqual([]);
+    expect(isQuiet(sections)).toBe(true);
   });
 
   it('is quiet when no test changed', async () => {

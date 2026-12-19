@@ -7,6 +7,7 @@ const REPORT: Report = {
   repository: 'trading-desk/strategy-engine',
   number: 42,
   head: HEAD,
+  failedOn: ['wont-run', 'focused'],
   sections: {
     wontRun: [{ file: 'tests/strategies/mean-reversion.spec.ts', tests: 3, change: 'new', config: 'vitest.config.ts' }],
     turnedOff: [
@@ -72,16 +73,21 @@ describe("the scan's report, as the comment step reads it", () => {
     expect(weakenedAssertions).toHaveLength(1);
     expect(unawaitedAssertions).toHaveLength(1);
     expect(fixedWaits).toHaveLength(1);
-    expect(parseReport({ ...REPORT, sections: older }).sections).toEqual({
-      ...older,
-      copiedBodies: [],
-      addedEmpty: [],
-      addedWithoutAssertions: [],
-      focused: [],
-      vacuousAssertions: [],
-      weakenedAssertions: [],
-      unawaitedAssertions: [],
-      fixedWaits: [],
+    const { failedOn, ...withoutFailedOn } = REPORT;
+    expect(failedOn).toEqual(['wont-run', 'focused']);
+    expect(parseReport({ ...withoutFailedOn, sections: older })).toMatchObject({
+      failedOn: [],
+      sections: {
+        ...older,
+        copiedBodies: [],
+        addedEmpty: [],
+        addedWithoutAssertions: [],
+        focused: [],
+        vacuousAssertions: [],
+        weakenedAssertions: [],
+        unawaitedAssertions: [],
+        fixedWaits: [],
+      },
     });
   });
 
@@ -90,6 +96,9 @@ describe("the scan's report, as the comment step reads it", () => {
     ['the report', null],
     ['repository', { ...REPORT, repository: 'trading-desk/strategy-engine/../other' }],
     ['head', { ...REPORT, head: 'main' }],
+    ['failedOn', { ...REPORT, failedOn: 'wont-run' }],
+    ['failedOn[0]', { ...REPORT, failedOn: ['unknown-gate'] }],
+    ['failedOn[0]', { ...REPORT, failedOn: [42] }],
     ['number', { ...REPORT, number: -1 }],
     ['sections', { ...REPORT, sections: 'none' }],
     ['wontRun', { ...REPORT, sections: { ...REPORT.sections, wontRun: {} } }],

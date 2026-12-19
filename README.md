@@ -41,7 +41,7 @@ The rest is collapsed:
 - fewer assertions;
 - added tests.
 
-When nothing needs a look, the action posts no comment, or updates its earlier one to say so.
+When nothing needs a look, the action posts no comment, or updates its earlier one to say so. During `scan` and `scan-and-comment`, it also emits up to 25 inline GitHub Actions annotations (`::error` for `.only` and triggered `fail-on` findings, `::warning` for other actionable findings) so authors see them directly in **Files changed**.
 
 ## Alongside your test results reporter
 
@@ -78,7 +78,8 @@ jobs:
           persist-credentials: false
       - id: tests
         uses: Huldoser/test-inventory-action@28d33fed59348274f9565bd2288ee42f94f21467 # v0.8.0
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-inventory-report
           path: ${{ steps.tests.outputs.report-dir }}
@@ -97,7 +98,9 @@ permissions:
   pull-requests: write
 jobs:
   comment:
-    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
     runs-on: ubuntu-latest
     steps:
       - uses: Huldoser/test-inventory-action@28d33fed59348274f9565bd2288ee42f94f21467 # v0.8.0
@@ -105,7 +108,7 @@ jobs:
           mode: comment
 ```
 
-Pin the action to a full commit SHA, as in the examples, and let Dependabot or your workflow lockfile move the pin.
+Pin the action to a full commit SHA, as in the examples, and let Dependabot or your workflow lockfile move the pin. GitHub triggers `workflow_run` workflows once `test-changes-comment.yml` is present on the repository's default branch.
 
 The scan measures the pull request against its base branch as it is now: `actions/checkout` checks out the pull
 request merged into that branch, and the action compares the merge with the branch. A workflow that checks out the
@@ -192,7 +195,8 @@ The scan reads source and configs; it runs nothing. These are out of its reach:
 ## Requirements
 
 Node.js 22.12 or newer on the runner, which every GitHub-hosted image has. Self-hosted runners may need
-`actions/setup-node` first. The action needs network access to npm to install test-inventory.
+`actions/setup-node` first. The scanner and its WebAssembly parser are bundled in `dist/`, so the action runs with no
+runtime `npm ci`, no `gh` CLI and no network access to npm.
 
 ## Part of test-inventory
 
