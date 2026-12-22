@@ -1,4 +1,4 @@
-import type { TestState } from 'test-inventory';
+import type { TestChange, TestState } from 'test-inventory';
 
 /** A test, as the comment names it. */
 export interface TestRef {
@@ -34,7 +34,7 @@ export interface Sections {
   focused: TestRef[];
   /** Tests that added or introduced assertions that always pass regardless of runtime behavior. */
   vacuousAssertions: (TestRef & { count: number })[];
-  /** Tests that replaced specific assertions with weak presence/truthiness checks. */
+  /** Tests that check less than they did: assertions deleted, made broad, or no longer able to fail the test. */
   weakenedAssertions: (TestRef & { weak: number; specificFrom: number; specificTo: number })[];
   /** Tests that added or introduced unawaited async assertions. */
   unawaitedAssertions: (TestRef & { count: number })[];
@@ -50,6 +50,21 @@ export interface Sections {
   helpersChanged: { file: string; tests: TestRef[] }[];
   fewerAssertions: (TestRef & { from: number; to: number })[];
   added: TestRef[];
+}
+
+/**
+ * Whether a changed test checks less than it did. The core says so for a test left without assertions too, but when it
+ * calls a helper the scan can't follow, such as one from a package, its assertions may be there.
+ */
+export function checksLess({ kinds, before: was, after: now }: TestChange): boolean {
+  if (was === null || now === null || !kinds.includes('assertionsWeakened')) return false;
+  const mayAssertInHelper = now.assertionCount === 0 && now.hasAssertionCall === null;
+  return (
+    !mayAssertInHelper ||
+    now.vacuousAssertionCount > was.vacuousAssertionCount ||
+    now.unawaitedAssertionCount > was.unawaitedAssertionCount ||
+    now.ineffectiveAssertionCount > was.ineffectiveAssertionCount
+  );
 }
 
 /** The sections the comment shows; the others are collapsed. */

@@ -102,7 +102,7 @@ export function buildAnnotations(sections: Sections, head: RevisionScan, failedO
       line: item.line,
       endLine: endOf(item.file, item.line),
       title: 'Weakened assertions',
-      message: `${item.name} replaced specific assertions (${item.specificFrom} -> ${item.specificTo}) with weak checks (${item.weak} weak).`,
+      message: `${item.name} checks less than before: specific assertions ${item.specificFrom} -> ${item.specificTo}, weak assertions ${item.weak}.`,
     });
   }
   for (const item of sections.unawaitedAssertions) {

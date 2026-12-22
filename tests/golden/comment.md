@@ -79,7 +79,7 @@
 
 #### Weakened assertions · 1 test
 
-<sub>Tests that replaced specific assertions with broad checks such as `toBeDefined()`, `toBeTruthy()` or `assert.ok(x)`. [Docs](https://huldoser.github.io/test-inventory/guide/diff#matches-and-changes)</sub>
+<sub>Tests that check less than before: specific assertions were deleted, replaced with broad checks such as `toBeDefined()`, or can no longer fail the test. [Docs](https://huldoser.github.io/test-inventory/guide/diff#matches-and-changes)</sub>
 
 | Test | Location | Specific assertions | Weak assertions |
 | --- | --- | --: | --: |

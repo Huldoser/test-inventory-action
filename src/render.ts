@@ -343,7 +343,7 @@ export function renderReport(
     section(
       'Weakened assertions',
       plural(sections.weakenedAssertions.length, 'test'),
-      'Tests that replaced specific assertions with broad checks such as `toBeDefined()`, `toBeTruthy()` or `assert.ok(x)`.',
+      'Tests that check less than before: specific assertions were deleted, replaced with broad checks such as `toBeDefined()`, or can no longer fail the test.',
       'guide/diff#matches-and-changes',
     );
     rowsOf(
