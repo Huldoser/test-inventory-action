@@ -49,6 +49,11 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // src/section-utils.ts
+function checksLess({ kinds, before: was, after: now }) {
+  if (was === null || now === null || !kinds.includes("assertionsWeakened")) return false;
+  const mayAssertInHelper = now.assertionCount === 0 && now.hasAssertionCall === null;
+  return !mayAssertInHelper || now.vacuousAssertionCount > was.vacuousAssertionCount || now.unawaitedAssertionCount > was.unawaitedAssertionCount || now.ineffectiveAssertionCount > was.ineffectiveAssertionCount;
+}
 function isGateKey(value) {
   return GATE_KEYS.has(value);
 }
@@ -24450,12 +24455,12 @@ function markReturnedLocals(expression, scopes, owner2, values, out, seen = /* @
   if (isFunctionNode(value))
     out.add(value);
   else if (value.type === "Identifier") {
-    const constant = values.constantOf(value.name, scopes);
-    if (constant) {
-      if (!seen.has(constant.init)) {
-        seen.add(constant.init);
-        if (constant.scopes.includes(owner2))
-          markReturnedLocals(constant.init, constant.scopes, owner2, values, out, seen);
+    const constant2 = values.constantOf(value.name, scopes);
+    if (constant2) {
+      if (!seen.has(constant2.init)) {
+        seen.add(constant2.init);
+        if (constant2.scopes.includes(owner2))
+          markReturnedLocals(constant2.init, constant2.scopes, owner2, values, out, seen);
       }
     } else {
       const local2 = values.functionWithScopes(value.name, scopes);
@@ -25169,8 +25174,8 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
         return callable(input.value, input.scopes, root, seen, frame2, path20);
     }
     while (value.type === "Identifier") {
-      const constant = values.constantOf(value.name, scopes);
-      if (!constant) {
+      const constant2 = values.constantOf(value.name, scopes);
+      if (!constant2) {
         const declared2 = values.declarationOf(value.name, scopes);
         const pattern = declared2 && patterns2.get(declared2);
         const options = pattern?.entries.get(value.name);
@@ -25198,8 +25203,8 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
       if (seen.has(value))
         return UNKNOWN;
       seen.add(value);
-      scopes = constant.scopes;
-      value = unwrapChain(constant.init);
+      scopes = constant2.scopes;
+      value = unwrapChain(constant2.init);
     }
     if (value.type === "MemberExpression" && !seen.has(value)) {
       seen.add(value);
@@ -26046,14 +26051,14 @@ var init_values = __esm({
           if (seen.has(expression))
             return;
           seen.add(expression);
-          const constant = this.constantOf(expression.name, scopes, true);
-          if (!constant) {
+          const constant2 = this.constantOf(expression.name, scopes, true);
+          if (!constant2) {
             const declaration = this.declarationOf(expression.name, scopes);
             const bound2 = declaration && this.resolveParameter(expression.name, declaration);
             return bound2 && !bound2.ok && bound2.iterator ? bound2 : void 0;
           }
-          expression = unwrap(constant.init);
-          scopes = constant.scopes;
+          expression = unwrap(constant2.init);
+          scopes = constant2.scopes;
         }
         if (expression.type !== "CallExpression")
           return;
@@ -27936,7 +27941,7 @@ function mapped(specifier, alias) {
     return replacements.map((replacement) => specifier.replace(find, replacement));
   return replacements.map((replacement) => replacement.replaceAll(/\$(\d+)/g, (_, index) => match2[Number(index)] || ""));
 }
-function moduleResolver(root, maxCachedModules = 512) {
+function moduleResolver(root) {
   const modules = /* @__PURE__ */ new Map();
   const tsconfigs = /* @__PURE__ */ new Map();
   const pathOptions = /* @__PURE__ */ new Map();
@@ -27999,8 +28004,7 @@ function moduleResolver(root, maxCachedModules = 512) {
     return candidates.map(findFile).find((file) => file !== null) ?? { reason: "could not be read" };
   };
   const shown = (name) => path7.isAbsolute(name) ? path7.relative(root, name).replaceAll("\\", "/") : name;
-  const reader = (fromFile, map2 = null) => (specifier) => {
-    const directory = path7.dirname(fromFile);
+  const resolveFrom = (specifier, directory, map2) => {
     const alias = map2?.aliases.find((item) => mapped(specifier, item) !== null);
     const aliased = alias && mapped(specifier, alias);
     if (aliased?.length === 0)
@@ -28008,35 +28012,44 @@ function moduleResolver(root, maxCachedModules = 512) {
     const fromRoot = (name) => map2?.root && name.startsWith("/") && !name.startsWith(map2.root + path7.sep) ? [path7.join(map2.root, name), name] : [name];
     const located = (aliased?.flatMap(fromRoot) ?? [specifier]).map((name) => locate(name, directory, map2));
     const found = located.find((item) => typeof item === "string");
-    if (found === void 0) {
-      const reasons = located;
-      const isPackage = alias?.replacesName && reasons.some((item) => item.reason === NOT_LOCAL);
-      if (isPackage)
-        return { reason: NOT_LOCAL };
-      return aliased ? { reason: `is mapped by the config to ${aliased.map(shown).join(" or ")}, which could not be read` } : reasons[0];
+    if (found !== void 0)
+      return found;
+    const reasons = located;
+    const isPackage = alias?.replacesName && reasons.some((item) => item.reason === NOT_LOCAL);
+    if (isPackage)
+      return { reason: NOT_LOCAL };
+    return aliased ? { reason: `is mapped by the config to ${aliased.map(shown).join(" or ")}, which could not be read` } : reasons[0];
+  };
+  const locations = /* @__PURE__ */ new Map();
+  const reader = (fromFile, map2 = null) => (specifier) => {
+    const directory = path7.dirname(fromFile);
+    let places = locations.get(map2);
+    if (!places) {
+      places = /* @__PURE__ */ new Map();
+      locations.set(map2, places);
     }
+    const place = `${directory}\0${specifier}`;
+    let found = places.get(place);
+    if (found === void 0) {
+      found = resolveFrom(specifier, directory, map2);
+      places.set(place, found);
+    }
+    if (typeof found !== "string")
+      return found;
     let known = modules.get(map2);
     if (!known) {
       known = /* @__PURE__ */ new Map();
       modules.set(map2, known);
     }
-    if (known.has(found)) {
-      const cached = known.get(found) ?? null;
-      known.delete(found);
-      known.set(found, cached);
-      return cached ?? { reason: "could not be read" };
+    if (!known.has(found)) {
+      const content = readContent(found);
+      known.set(found, content && {
+        ...content,
+        relativeFilePath: path7.relative(root, found).replaceAll("\\", "/"),
+        readModule: reader(found, map2)
+      });
     }
-    const content = readContent(found);
-    const loaded = content && {
-      ...content,
-      relativeFilePath: path7.relative(root, found).replaceAll("\\", "/"),
-      readModule: reader(found, map2)
-    };
-    known.set(found, loaded);
-    if (known.size > maxCachedModules) {
-      known.delete(known.keys().next().value);
-    }
-    return loaded ?? { reason: "could not be read" };
+    return known.get(found) ?? { reason: "could not be read" };
   };
   return reader;
 }
@@ -28869,9 +28882,9 @@ var init_config = __esm({
         let fn = unwrap(node);
         let around = scopes;
         if (fn.type === "Identifier") {
-          const constant = frame2.values.constantOf(fn.name, scopes);
-          if (constant)
-            [fn, around] = [unwrap(constant.init), constant.scopes];
+          const constant2 = frame2.values.constantOf(fn.name, scopes);
+          if (constant2)
+            [fn, around] = [unwrap(constant2.init), constant2.scopes];
         }
         return fn.type === "FunctionDeclaration" || isFunctionNode(fn) ? this.returned(fn, frame2, around) : this.evaluate(node, frame2, scopes);
       }
@@ -28968,15 +28981,15 @@ var init_config = __esm({
        * null for any other name, whose value the file's own evaluation works out if it can.
        */
       named(name, frame2, scopes, site) {
-        const constant = frame2.values.constantOf(name, scopes);
+        const constant2 = frame2.values.constantOf(name, scopes);
         const declaration = frame2.values.declarationOf(name, scopes);
         const parameter = this.calls.find((call) => call.fn === declaration)?.parameters.get(name);
         if (parameter)
           return parameter;
-        if (constant) {
-          const call = this.calls.findLast((item) => constant.scopes.includes(item.fn));
-          const read2 = () => this.evaluate(constant.init, frame2, constant.scopes);
-          const setting = this.once(constant.init, site, read2, call?.done);
+        if (constant2) {
+          const call = this.calls.findLast((item) => constant2.scopes.includes(item.fn));
+          const read2 = () => this.evaluate(constant2.init, frame2, constant2.scopes);
+          const setting = this.once(constant2.init, site, read2, call?.done);
           return this.changed(setting, frame2, declaration);
         }
         const source = frame2.values.importSource(name, scopes);
@@ -29265,10 +29278,10 @@ var init_config = __esm({
         let callee = unwrap(call.callee);
         let around = scopes;
         if (callee.type === "Identifier") {
-          const constant = frame2.values.constantOf(callee.name, scopes);
-          if (!constant)
+          const constant2 = frame2.values.constantOf(callee.name, scopes);
+          if (!constant2)
             return null;
-          [callee, around] = [unwrap(constant.init), constant.scopes];
+          [callee, around] = [unwrap(constant2.init), constant2.scopes];
         }
         if (callee.type !== "CallExpression" || !NEXT_JEST.has(this.wholeModule(unwrap(callee.callee), frame2, around) ?? "")) {
           return null;
@@ -29285,9 +29298,9 @@ var init_config = __esm({
       wholeModule(node, frame2, scopes) {
         if (node.type !== "Identifier")
           return requiredModule(node);
-        const constant = frame2.values.constantOf(node.name, scopes);
-        if (constant)
-          return requiredModule(constant.init);
+        const constant2 = frame2.values.constantOf(node.name, scopes);
+        if (constant2)
+          return requiredModule(constant2.init);
         return frame2.values.importedName(node.name, scopes) === "default" ? frame2.values.importSource(node.name, scopes) : null;
       }
       /**
@@ -29658,6 +29671,67 @@ var init_config = __esm({
       "watch-files",
       "watch-ignore"
     ]);
+  }
+});
+
+// node_modules/test-inventory/dist/guardrails.js
+function diffInventoryGuardrails(before, after) {
+  const beforeList = "inventories" in before ? before.inventories : [before];
+  const afterList = "inventories" in after ? after.inventories : [after];
+  const beforeNotRun = new Set(beforeList.flatMap((inv) => inv.diagnostics.filter((d) => d.code === "file-not-run").map((d) => d.relativeFilePath)));
+  const seen = /* @__PURE__ */ new Set();
+  const changes = [];
+  for (const inv of afterList) {
+    for (const diag of inv.diagnostics) {
+      if (diag.code === "file-not-run" && !beforeNotRun.has(diag.relativeFilePath) && !seen.has(diag.relativeFilePath)) {
+        seen.add(diag.relativeFilePath);
+        changes.push({
+          kind: "file-excluded",
+          relativeFilePath: diag.relativeFilePath,
+          lineStart: diag.lineStart ?? 1,
+          message: diag.message
+        });
+      }
+    }
+  }
+  return changes.sort(compareGuardrails);
+}
+function compareGuardrails(a, b) {
+  return a.relativeFilePath.localeCompare(b.relativeFilePath) || a.kind.localeCompare(b.kind) || (a.lineStart ?? 0) - (b.lineStart ?? 0);
+}
+var RUNNER_CONFIG_FILES, UNKNOWN_FILES, MISSING_TESTS, RUNNER_CONFIG_SET;
+var init_guardrails = __esm({
+  async "node_modules/test-inventory/dist/guardrails.js"() {
+    await init_parse();
+    await init_ast();
+    init_resolve();
+    init_options();
+    RUNNER_CONFIG_FILES = [
+      "vitest.config.ts",
+      "vitest.config.mts",
+      "vitest.config.cts",
+      "vitest.config.js",
+      "vitest.config.mjs",
+      "vitest.config.cjs",
+      "vite.config.ts",
+      "vite.config.mts",
+      "vite.config.js",
+      "vite.config.mjs",
+      "jest.config.ts",
+      "jest.config.mts",
+      "jest.config.cts",
+      "jest.config.js",
+      "jest.config.mjs",
+      "jest.config.cjs",
+      "jest.config.json",
+      "playwright.config.ts",
+      "playwright.config.mts",
+      "playwright.config.js",
+      "playwright.config.mjs"
+    ];
+    UNKNOWN_FILES = "can't tell which files it runs";
+    MISSING_TESTS = "tests may be missing";
+    RUNNER_CONFIG_SET = /* @__PURE__ */ new Set(["package.json", ...RUNNER_CONFIG_FILES]);
   }
 });
 
@@ -31441,6 +31515,7 @@ var init_config_runs = __esm({
     import_picomatch4 = __toESM(require_picomatch2(), 1);
     init_dist2();
     await init_config();
+    await init_guardrails();
     init_workflow_configs();
     await init_common();
     init_node_scripts();
@@ -31466,9 +31541,9 @@ var init_config_runs = __esm({
     };
     ASSUMED = "the scan takes its files to be run";
     SCRIPT_RUNNERS = /* @__PURE__ */ new Set(["vitest", "jest", "playwright", "cypress", "webdriverio", "mocha"]);
-    NOT_FOUND = "the scan can't tell which files it runs; give patterns to scan them";
+    NOT_FOUND = `the scan ${UNKNOWN_FILES}; give patterns to scan them`;
     UNNAMED = "the scan lists the files the config runs, but not which of its browser projects run them";
-    CANDIDATES = "the scan lists candidate files from the readable top-level file settings; project membership is unknown and tests may be missing; give patterns to select other files";
+    CANDIDATES = `the scan lists candidate files from the readable top-level file settings; project membership is unknown and ${MISSING_TESTS}; give patterns to select other files`;
     CANDIDATE_RUNNERS = /* @__PURE__ */ new Set(["playwright", "vitest"]);
     ConfigRuns = class {
       configs;
@@ -34922,9 +34997,9 @@ var init_dependency_hash = __esm({
         const node = unwrap(value);
         if (node.type !== "Identifier" || depth > MAX_VALUE_DEPTH)
           return { module, node, scopes };
-        const constant = module.values.constantOf(node.name, scopes);
-        if (constant)
-          return this.valueOf(module, constant.init, constant.scopes, types, depth + 1);
+        const constant2 = module.values.constantOf(node.name, scopes);
+        if (constant2)
+          return this.valueOf(module, constant2.init, constant2.scopes, types, depth + 1);
         const declaration = module.values.declarationOf(node.name, scopes);
         if (declaration === null || declaration.type === "VariableDeclarator")
           return { module, node, scopes };
@@ -35354,7 +35429,7 @@ var init_summary = __esm({
 var toolVersion;
 var init_version = __esm({
   "node_modules/test-inventory/dist/version.js"() {
-    toolVersion = "0.19.0";
+    toolVersion = "0.20.0";
   }
 });
 
@@ -35588,6 +35663,10 @@ function readExpectMatcherChain(call, values, scopes, extraPackages) {
   }
   return { baseTarget, baseCall: current, matcher, negated: negated2, asyncModifier };
 }
+function isEmptyObject(expression) {
+  const node = expression && unwrap(expression);
+  return node?.type === "ObjectExpression" && node.properties.length === 0;
+}
 function classifyExpectMatcher(call, values, scopes, extraPackages) {
   const chain = readExpectMatcherChain(call, values, scopes, extraPackages);
   if (!chain)
@@ -35597,7 +35676,8 @@ function classifyExpectMatcher(call, values, scopes, extraPackages) {
   if (!chain.asyncModifier && chain.baseTarget !== "expectAsync" && chain.baseTarget !== "expectPoll" && chain.baseTarget !== "expectElement" && isVacuousExpect(chain.matcher, chain.negated, subject, expected, values, scopes)) {
     return { count: 0, weak: 0, vacuous: 1 };
   }
-  const weak = chain.negated ? WEAK_NEGATED_MATCHERS.has(chain.matcher) : WEAK_POSITIVE_MATCHERS.has(chain.matcher);
+  const weak = chain.negated ? WEAK_NEGATED_MATCHERS.has(chain.matcher) : WEAK_POSITIVE_MATCHERS.has(chain.matcher) || // Any error at all passes `toThrow()`, and any object passes `toMatchObject({})`.
+  THROW_MATCHERS.has(chain.matcher) && call.arguments.length === 0 || chain.matcher === "toMatchObject" && isEmptyObject(expected);
   return { count: 0, weak: weak ? 1 : 0, vacuous: 0 };
 }
 function classifyAssertCall(method, call, values, scopes) {
@@ -35632,7 +35712,8 @@ function classifyAssertCall(method, call, values, scopes) {
   if (lit2.ok && (method === "isTrue" && lit2.value === true || method === "isFalse" && lit2.value === false || method === "isNull" && lit2.value === null || method === "isUndefined" && lit2.value === void 0 || method === "isDefined" && lit2.value !== void 0 || method === "exists" && lit2.value !== null && lit2.value !== void 0 || method === "isNotOk" && !lit2.value)) {
     return { count: 1, weak: 0, vacuous: 1 };
   }
-  return { count: 1, weak: WEAK_CHAI_METHODS.has(method) ? 1 : 0, vacuous: 0 };
+  const weak = WEAK_CHAI_METHODS.has(method) || THROW_METHODS.has(method) && call.arguments.length < 2;
+  return { count: 1, weak: weak ? 1 : 0, vacuous: 0 };
 }
 function isCustomAssertionHelper(call, helpers) {
   if (!helpers)
@@ -35700,7 +35781,7 @@ function classifyAssertionCall(call, values, scopes, extraPackages, assertionHel
   if (call.optional)
     return NONE;
   const api = classifyTarget(call.callee, values, scopes, extraPackages);
-  if (api === "expect" || api === "expectAsync" || api === "expectCall" || api === "expectPoll" || api === "expectElement") {
+  if (EXPECT_CALLS.has(api)) {
     return { count: 1, weak: 0, vacuous: isBareDiscardedParent(parent) ? 1 : 0 };
   }
   if (api === "nodeAssert")
@@ -35715,6 +35796,9 @@ function classifyAssertionCall(call, values, scopes, extraPackages, assertionHel
     return { count: 1, weak: 0, vacuous: 0 };
   }
   return classifyExpectMatcher(call, values, scopes, extraPackages);
+}
+function isExpectCall(call, values, scopes, extraPackages) {
+  return EXPECT_CALLS.has(classifyTarget(call.callee, values, scopes, extraPackages));
 }
 function isAsyncAssertionCall(call, framework, values, scopes, extraPackages) {
   const api = classifyTarget(call.callee, values, scopes, extraPackages);
@@ -35797,7 +35881,7 @@ function bodyAssertion(fn, values, outer, extraPackages, assertionHelpers) {
   const body = inspect(fn.body);
   return body === false && fn.params.some((param) => param.type !== "Identifier") ? null : body;
 }
-var ASSERTION_MODULES, EXPECT_META, NODE_ASYNC_METHODS, PLAYWRIGHT_ASYNC_MATCHERS, WDIO_ASYNC_MATCHERS, VITEST_ASYNC_MATCHERS, CHAI_METHODS, NODE_ASSERT, NODE_METHODS, EQUALITY_MATCHERS, ASSERT_EQUAL, ASSERT_NOT_EQUAL, WEAK_POSITIVE_MATCHERS, WEAK_NEGATED_MATCHERS, WEAK_CHAI_METHODS, CHAI_CHAIN, COMPARISON_OPS, NONE, WEAK_CYPRESS_CHAINERS, CHAI_PROPERTY_ASSERTIONS;
+var ASSERTION_MODULES, EXPECT_META, NODE_ASYNC_METHODS, PLAYWRIGHT_ASYNC_MATCHERS, WDIO_ASYNC_MATCHERS, VITEST_ASYNC_MATCHERS, CHAI_METHODS, NODE_ASSERT, NODE_METHODS, EQUALITY_MATCHERS, ASSERT_EQUAL, ASSERT_NOT_EQUAL, WEAK_POSITIVE_MATCHERS, WEAK_NEGATED_MATCHERS, WEAK_CHAI_METHODS, THROW_MATCHERS, THROW_METHODS, EXPECT_CALLS, CHAI_CHAIN, COMPARISON_OPS, NONE, WEAK_CYPRESS_CHAINERS, CHAI_PROPERTY_ASSERTIONS;
 var init_assertion_call = __esm({
   async "node_modules/test-inventory/dist/assertion-call.js"() {
     await init_ast();
@@ -35946,6 +36030,9 @@ sameDeepOrderedMembers sameMembers sameOrderedMembers sealed strictEqual throw t
       "instanceOf",
       "typeOf"
     ]);
+    THROW_MATCHERS = /* @__PURE__ */ new Set(["toThrow", "toThrowError", "throw", "throws", "Throw"]);
+    THROW_METHODS = /* @__PURE__ */ new Set(["throws", "throw", "Throw", "rejects"]);
+    EXPECT_CALLS = /* @__PURE__ */ new Set(["expect", "expectAsync", "expectCall", "expectPoll", "expectElement"]);
     CHAI_CHAIN = /* @__PURE__ */ new Set([
       "to",
       "be",
@@ -35969,6 +36056,135 @@ sameDeepOrderedMembers sameMembers sameOrderedMembers sealed strictEqual throw t
     NONE = { count: 0, weak: 0, vacuous: 0 };
     WEAK_CYPRESS_CHAINERS = /* @__PURE__ */ new Set(["exist", "be.ok", "be.defined", "not.be.null", "not.be.undefined"]);
     CHAI_PROPERTY_ASSERTIONS = /* @__PURE__ */ new Set(["true", "false", "null", "undefined", "NaN", "ok", "exist", "defined"]);
+  }
+});
+
+// node_modules/test-inventory/dist/assertion-evidence.js
+function chainAfter(call, around) {
+  const chain = [];
+  let current = call;
+  for (let index = around.length - 1; index >= 0; index--) {
+    const parent = around[index];
+    if (parent.type === "MemberExpression" && parent.object === current)
+      chain.push(parent);
+    else if (parent.type === "CallExpression" && parent.callee === current)
+      chain.push(parent);
+    else if (!TRANSPARENT.has(parent.type))
+      break;
+    current = parent;
+  }
+  return chain;
+}
+function lastName(callee) {
+  const node = unwrap(callee);
+  if (node.type === "Identifier")
+    return node.name;
+  return (node.type === "MemberExpression" ? propertyName(node) : null) ?? "assertion";
+}
+function fingerprint(name, code2) {
+  return `${name}:${hashNodes([code2]).slice(0, 8)}`;
+}
+function specificAssertion(call, around, { values, scopes, testPackages, assertionHelpers }) {
+  const own = classifyAssertionCall(call, values, scopes, testPackages, assertionHelpers, around.at(-1));
+  if (own.count === 0 || own.weak > 0 || own.vacuous > 0)
+    return null;
+  const name = lastName(call.callee);
+  if (!isExpectCall(call, values, scopes, testPackages))
+    return fingerprint(name, call);
+  const chain = chainAfter(call, around);
+  for (const [index, node] of chain.entries()) {
+    const found = node.type === "CallExpression" ? classifyAssertionCall(node, values, scopes, testPackages) : classifyChaiPropertyAssertion(node, chain[index + 1], values, scopes, testPackages);
+    if (found.weak > 0 || found.vacuous > 0)
+      return null;
+  }
+  const names = chain.flatMap((node) => node.type === "MemberExpression" ? [propertyName(node) ?? "[]"] : []);
+  return fingerprint(names.length > 0 ? names.join(".") : name, chain.at(-1) ?? call);
+}
+function assertionNamedCall(call) {
+  const name = lastName(call.callee);
+  return ASSERTION_NAME.test(name) ? fingerprint(`${name}()`, call) : null;
+}
+function isRepeated(around) {
+  return around.some((node) => {
+    if (node.type !== "CallExpression")
+      return LOOPS.has(node.type);
+    const callee = unwrap(node.callee);
+    return callee.type === "MemberExpression" && ITERATORS.has(propertyName(callee));
+  });
+}
+function constant(test) {
+  const node = unwrap(test);
+  if (node.type === "Literal")
+    return "regex" in node || Boolean(node.value);
+  if (node.type === "UnaryExpression" && node.operator === "!") {
+    const inner = constant(node.argument);
+    return inner === null ? null : !inner;
+  }
+  return null;
+}
+function ignoresError(statements) {
+  return statements.every((statement) => {
+    if (statement.type === "EmptyStatement")
+      return true;
+    if (statement.type === "ReturnStatement") {
+      return statement.argument === null || unwrap(statement.argument).type === "Literal";
+    }
+    if (statement.type !== "ExpressionStatement")
+      return false;
+    const call = unwrap(statement.expression);
+    if (call.type !== "CallExpression")
+      return false;
+    const callee = unwrap(call.callee);
+    const object2 = callee.type === "MemberExpression" ? unwrap(callee.object) : null;
+    return object2?.type === "Identifier" && object2.name === "console";
+  });
+}
+function cannotFail(node, around, leaves) {
+  let current = node;
+  for (let index = around.length - 1; index >= 0; index--) {
+    const parent = around[index];
+    if (parent.type === "BlockStatement" && current.type !== "FunctionDeclaration") {
+      const at = parent.body.findIndex((statement) => statement === current);
+      if (parent.body.slice(0, at).some((statement) => leaves(statement)))
+        return true;
+    } else if (parent.type === "IfStatement" || parent.type === "ConditionalExpression") {
+      const value = constant(parent.test);
+      if (value === false ? parent.consequent === current : value === true && parent.alternate === current)
+        return true;
+    } else if (parent.type === "LogicalExpression" && parent.right === current) {
+      const value = constant(parent.left);
+      if (value === (parent.operator === "||") && parent.operator !== "??")
+        return true;
+    } else if (parent.type === "TryStatement" && parent.block === current && parent.handler && ignoresError(parent.handler.body.body) && !around.slice(0, index).some((outer) => LOOPS.has(outer.type))) {
+      return true;
+    }
+    current = parent;
+  }
+  return false;
+}
+var TRANSPARENT, LOOPS, ITERATORS, ASSERTION_NAME;
+var init_assertion_evidence = __esm({
+  async "node_modules/test-inventory/dist/assertion-evidence.js"() {
+    await init_assertion_call();
+    await init_ast();
+    init_hash();
+    TRANSPARENT = /* @__PURE__ */ new Set([
+      "ParenthesizedExpression",
+      "TSAsExpression",
+      "TSNonNullExpression",
+      "TSSatisfiesExpression",
+      "TSTypeAssertion",
+      "ChainExpression"
+    ]);
+    LOOPS = /* @__PURE__ */ new Set([
+      "ForStatement",
+      "ForInStatement",
+      "ForOfStatement",
+      "WhileStatement",
+      "DoWhileStatement"
+    ]);
+    ITERATORS = /* @__PURE__ */ new Set(["forEach", "map", "every", "each"]);
+    ASSERTION_NAME = /^(?:expect|assert|verify|should|must|ensure|check|validate)[A-Z_]/;
   }
 });
 
@@ -36631,6 +36847,7 @@ var MAX_DEPTH4, MAX_CALLS, MAX_EXPANDED, LOOP_METHODS, EACH_HOOKS, DIRECTIVE, TS
 var init_extract = __esm({
   async "node_modules/test-inventory/dist/extract.js"() {
     await init_assertion_call();
+    await init_assertion_evidence();
     await init_fixed_waits();
     await init_wasm();
     await init_ast();
@@ -36720,6 +36937,8 @@ var init_extract = __esm({
       returns = /* @__PURE__ */ new Map();
       /** For each file's program, the scopes around each function in it. */
       scopeChains = /* @__PURE__ */ new Map();
+      /** The functions looked up in each module by the name it exports them under. */
+      exportedByName = /* @__PURE__ */ new Map();
       options;
       constructor(main2, openModule, options) {
         this.options = options;
@@ -37844,7 +38063,19 @@ var init_extract = __esm({
       }
       functionFrom(from, source, name) {
         const frame2 = this.openFrom(from, source);
-        return frame2 ? this.exportedFunction(frame2, name, /* @__PURE__ */ new Set(), 0) : null;
+        if (!frame2)
+          return null;
+        let known = this.exportedByName.get(frame2);
+        if (!known) {
+          known = /* @__PURE__ */ new Map();
+          this.exportedByName.set(frame2, known);
+        }
+        let found = known.get(name);
+        if (found === void 0) {
+          found = this.exportedFunction(frame2, name, /* @__PURE__ */ new Set(), 0);
+          known.set(name, found);
+        }
+        return found;
       }
       /** A module a file imports, read as a frame once; null when it can't be read or parsed. */
       openFrom(frame2, source) {
@@ -38213,6 +38444,19 @@ var init_extract = __esm({
           }
         }
       }
+      /** Keeps what a test's assertion checks, or counts it as one that can't fail the test. */
+      recordAssertion(call, around, test, frame2, scopes, { counts, repeated, ignored }) {
+        if (ignored || cannotFail(call, around, alwaysLeaves)) {
+          if (counts)
+            test.ineffectiveAssertionCount += 1;
+          return;
+        }
+        const { testPackages, assertionHelpers } = this.options;
+        const specific = specificAssertion(call, around, { values: frame2.values, scopes, testPackages, assertionHelpers });
+        if (specific === null)
+          return;
+        test.specificAssertions.push(repeated || isRepeated(around) ? `each.${specific}` : specific);
+      }
       /**
        * Counts `expect()`, `expect.soft()`, `expect.poll()` and `expect.element()`, and reads `expect.assertions(n)` and
        * `expect.hasAssertions()`.
@@ -38222,6 +38466,11 @@ var init_extract = __esm({
         test.assertionCount += classified.count;
         test.weakAssertionCount += classified.weak;
         test.vacuousAssertionCount += classified.vacuous;
+        if (classified.count > 0) {
+          const around = this.parents.slice(this.parents.lastIndexOf(test.body) + 1, -1);
+          const place = { counts: true, repeated: false, ignored: false };
+          this.recordAssertion(call, around, test, this.frame, this.scopes, place);
+        }
         const callee = unwrap(call.callee);
         const [root, member] = callee.type === "MemberExpression" ? [unwrap(callee.object), propertyName(callee)] : [callee, "call"];
         if (!this.isExpect(root))
@@ -38482,6 +38731,9 @@ var init_extract = __esm({
           weakAssertionCount: 0,
           vacuousAssertionCount: 0,
           unawaitedAssertionCount: 0,
+          ineffectiveAssertionCount: 0,
+          specificAssertions: [],
+          body: null,
           expectCount: 0,
           expectedAssertions: null,
           expectsAssertions: false,
@@ -38495,6 +38747,7 @@ var init_extract = __esm({
         this.cut(context.scope, call);
         this.countWaits(call, declaration.hashed, test.fixedWaits, false);
         this.withDeclarationBody(declaration, call, (body) => {
+          test.body = body;
           if (declaration.fn || !call.arguments.some((argument) => wrappedFunction(argument) === body))
             test.hasAssertionCall = bodyAssertion(body, this.frame.values, this.scopes, this.options.testPackages, this.options.assertionHelpers);
           this.withCase(body, args, () => {
@@ -38511,33 +38764,34 @@ var init_extract = __esm({
               helper: null
             });
           });
-          if (test.assertionCount === 0) {
-            this.countHelperAssertions(body, test);
-          }
+          this.countHelperAssertions(body, test);
         });
       }
       /**
-       * When a test delegates assertions to resolved project helper functions (same file or local imports) rather than
-       * writing direct `expect()` calls in its own body, follows those helpers with cycle and call-budget bounds so helper
-       * refactorings retain their assertion counts and `hasAssertionCall`.
+       * Follows the project helpers a test calls (same file or local imports), with cycle and call-budget bounds, so that
+       * moving assertions into a helper keeps what the test checks. Their counts are added only to a test that writes no
+       * assertion itself, as `assertionCount` is about the body.
        */
       countHelperAssertions(body, test) {
         const visited = /* @__PURE__ */ new Set();
+        const counts = test.assertionCount === 0;
         let calls = 0;
-        const inspectFunction = ({ fn, frame: frame2 }, countAssertions) => {
+        const inspectFunction = ({ fn, frame: frame2 }, place) => {
+          const countAssertions = place !== null;
           if (visited.has(fn) || visited.size > MAX_DEPTH4 || calls >= MAX_CALLS)
             return;
           visited.add(fn);
           if (countAssertions)
             calls++;
           const scopes = [...countAssertions ? this.scopeChain(fn, frame2) : this.scopes, fn];
+          const around = [];
           const walk = (node, parent) => {
             if (node.type === "FunctionDeclaration")
               return;
             const pushed = isScopeNode(node);
             if (pushed)
               scopes.push(node);
-            if (countAssertions) {
+            if (countAssertions && counts) {
               if (node.type === "ExpressionStatement") {
                 this.countDiscardedAsyncAssertions(node.expression, test, frame2, scopes);
               } else if (node.type === "MemberExpression") {
@@ -38554,18 +38808,32 @@ var init_extract = __esm({
             }
             if (node.type === "CallExpression") {
               const target = this.waitHelper(unwrap(node.callee), frame2, scopes);
-              if (target)
-                inspectFunction(target, true);
+              const { testPackages, assertionHelpers } = this.options;
+              if (classifyAssertionCall(node, frame2.values, scopes, testPackages, assertionHelpers, parent).count > 0) {
+                if (place)
+                  this.recordAssertion(node, around, test, frame2, scopes, place);
+              } else {
+                const ignored = (place?.ignored ?? false) || cannotFail(node, around, alwaysLeaves);
+                const named = target || ignored ? null : assertionNamedCall(node);
+                if (named !== null)
+                  test.specificAssertions.push(named);
+                if (target) {
+                  const repeated = (place?.repeated ?? false) || isRepeated(around);
+                  inspectFunction(target, { counts, repeated, ignored });
+                }
+              }
             }
+            around.push(node);
             for (const child2 of childNodes(node))
               walk(child2, node);
+            around.pop();
             if (pushed)
               scopes.pop();
           };
           walk(fn.body, fn);
         };
-        inspectFunction({ fn: body, frame: this.frame }, false);
-        if (test.assertionCount > 0)
+        inspectFunction({ fn: body, frame: this.frame }, null);
+        if (counts && test.assertionCount > 0)
           test.hasAssertionCall = true;
       }
       /** Counts unawaited async assertions inside concise-body `.forEach((item) => expect(...))` callbacks. */
@@ -38603,6 +38871,16 @@ var init_extract = __esm({
           return;
         const active = /* @__PURE__ */ new Map();
         let calls = 0;
+        let counted = waits;
+        const sums = [];
+        const known = this.options.helperWaits ?? /* @__PURE__ */ new WeakMap();
+        const add = (found) => {
+          counted.perTestMs += found.perTestMs;
+          counted.sharedHookMs += found.sharedHookMs;
+          counted.hasNonLiteral ||= found.hasNonLiteral;
+          counted.hasVariableCount ||= found.hasVariableCount;
+          counted.traversalLimited ||= found.traversalLimited;
+        };
         const isTracked = (name, frame2, scopes) => {
           const owner2 = frame2.values.declarationOf(name, scopes);
           return owner2 !== null && active.get(owner2)?.receivers.has(name) === true;
@@ -38624,24 +38902,31 @@ var init_extract = __esm({
           return resolved.ok && typeof resolved.value === "number" && Number.isFinite(resolved.value) && resolved.value >= 0 ? resolved.value : null;
         };
         const recordWait = (arg, frame2, scopes, variable) => {
-          waits.hasVariableCount ||= variable;
+          counted.hasVariableCount ||= variable;
           const ms = readWaitMs(arg, frame2, scopes);
           if (ms !== null) {
             if (shared2)
-              waits.sharedHookMs += ms;
+              counted.sharedHookMs += ms;
             else
-              waits.perTestMs += ms;
+              counted.perTestMs += ms;
           } else {
-            waits.hasNonLiteral = true;
+            counted.hasNonLiteral = true;
           }
         };
         const follow = ({ fn, frame: frame2 }, receiverArgs, numberArgs, variable) => {
           if (active.has(fn) || active.size >= MAX_DEPTH4 || calls >= MAX_CALLS) {
-            waits.traversalLimited = true;
+            counted.traversalLimited = true;
+            const running = active.has(fn) ? [...active.keys()].indexOf(fn) : -1;
+            for (const sum2 of sums) {
+              if (running === -1 ? calls >= MAX_CALLS : running < sum2.from)
+                sum2.reusable = false;
+              else if (running === -1)
+                sum2.cut = true;
+            }
             return;
           }
-          calls++;
-          const fnScopes = [...this.scopeChain(fn, frame2), fn];
+          const chain = this.scopeChain(fn, frame2);
+          const fnScopes = [...chain, fn];
           const receivers = /* @__PURE__ */ new Set();
           const numbers = /* @__PURE__ */ new Map();
           for (const [index, parameter] of fn.params.entries()) {
@@ -38662,9 +38947,54 @@ var init_extract = __esm({
               }
             }
           }
-          active.set(fn, { receivers, numbers });
-          visit(fn.body, frame2, fnScopes, variable);
-          active.delete(fn);
+          const run = () => {
+            calls++;
+            active.set(fn, { receivers, numbers });
+            for (const sum2 of sums) {
+              sum2.reached.add(fn);
+              sum2.depth = Math.max(sum2.depth, active.size - sum2.from);
+            }
+            visit(fn.body, frame2, fnScopes, variable);
+            active.delete(fn);
+          };
+          if (chain.length !== 1) {
+            run();
+            return;
+          }
+          const key = JSON.stringify([shared2, variable, [...receivers], [...numbers]]);
+          let byArguments = known.get(fn);
+          if (!byArguments) {
+            byArguments = /* @__PURE__ */ new Map();
+            known.set(fn, byArguments);
+          }
+          const before = byArguments.get(key);
+          if (before && calls + before.calls <= MAX_CALLS && (before.cutAt === null ? active.size + before.depth <= MAX_DEPTH4 : active.size === before.cutAt) && ![...active.keys()].some((outer2) => before.reached.has(outer2))) {
+            calls += before.calls;
+            add(before.waits);
+            for (const sum2 of sums) {
+              for (const item of before.reached)
+                sum2.reached.add(item);
+              sum2.depth = Math.max(sum2.depth, active.size + before.depth - sum2.from);
+              if (before.cutAt !== null)
+                sum2.cut = true;
+            }
+            return;
+          }
+          const outer = counted;
+          const callsBefore = calls;
+          const sum = { from: active.size, depth: 0, reached: /* @__PURE__ */ new Set(), reusable: true, cut: false };
+          counted = noWaits();
+          sums.push(sum);
+          run();
+          sums.pop();
+          const found = counted;
+          counted = outer;
+          add(found);
+          if (sum.reusable) {
+            const { depth, reached } = sum;
+            const cutAt = sum.cut ? sum.from : null;
+            byArguments.set(key, { waits: found, calls: calls - callsBefore, depth, reached, cutAt });
+          }
         };
         const visit = (node, frame2, scopes, variable) => {
           if (node.type === "FunctionDeclaration" || isFunctionNode(node) || node.type === "ClassDeclaration")
@@ -39468,9 +39798,9 @@ var init_playwright = __esm({
           return;
         seen.add(node);
         if (node.type === "Identifier") {
-          const constant = this.file.values.constantOf(node.name, scopes);
-          if (constant)
-            this.checkFixtureObject(constant.init, constant.scopes, seen);
+          const constant2 = this.file.values.constantOf(node.name, scopes);
+          if (constant2)
+            this.checkFixtureObject(constant2.init, constant2.scopes, seen);
           return;
         }
         if (node.type !== "ObjectExpression")
@@ -42105,16 +42435,16 @@ function registrationFlow(start, outer, file) {
       if (binding)
         return { node: binding.fn, scopes: binding.scopes };
     }
-    const constant = file.values.constantOf(node.name, scopes);
-    if (constant && declaration?.type === "VariableDeclarator" && declaration.id.type === "Identifier") {
-      const scope = constant.scopes[constant.scopes.length - 1];
-      const beforeUse = owner(scopes) === owner(constant.scopes) && constant.init.end < node.start;
-      const beforeTry = outer.includes(scope) && owner(outer) === owner(constant.scopes) && constant.init.end < start;
+    const constant2 = file.values.constantOf(node.name, scopes);
+    if (constant2 && declaration?.type === "VariableDeclarator" && declaration.id.type === "Identifier") {
+      const scope = constant2.scopes[constant2.scopes.length - 1];
+      const beforeUse = owner(scopes) === owner(constant2.scopes) && constant2.init.end < node.start;
+      const beforeTry = outer.includes(scope) && owner(outer) === owner(constant2.scopes) && constant2.init.end < start;
       const inner = outer.slice(outer.indexOf(scope) + 1).find((n) => n.type === "FunctionDeclaration" || isFunctionNode(n));
-      const beforeClosure = outer.includes(scope) && isFunctionNode(inner) && constant.init.end < inner.start;
-      const beforeCall = constant.init.end <= (active.findLast((entry) => entry.block === scope)?.at ?? -1);
+      const beforeClosure = outer.includes(scope) && isFunctionNode(inner) && constant2.init.end < inner.start;
+      const beforeCall = constant2.init.end <= (active.findLast((entry) => entry.block === scope)?.at ?? -1);
       if ((scope.type === "Program" || scope.type === "BlockStatement") && (beforeUse || beforeTry || beforeClosure || beforeCall))
-        return { node: unwrap(constant.init), scopes: constant.scopes };
+        return { node: unwrap(constant2.init), scopes: constant2.scopes };
     }
     return void 0;
   }
@@ -43385,6 +43715,8 @@ var init_records = __esm({
           weakAssertionCount: pending.weakAssertionCount,
           vacuousAssertionCount: pending.vacuousAssertionCount,
           unawaitedAssertionCount: pending.unawaitedAssertionCount,
+          ineffectiveAssertionCount: pending.ineffectiveAssertionCount,
+          specificAssertions: pending.specificAssertions,
           expectCount: pending.expectCount,
           expectedAssertions: pending.expectedAssertions,
           expectsAssertions: pending.expectsAssertions,
@@ -43516,7 +43848,8 @@ function scanFile(code2, relativeFilePath, settings) {
       initializeModule: settings.initializeModule,
       framework: settings.framework,
       testPackages: settings.testPackages,
-      assertionHelpers: settings.assertionHelpers
+      assertionHelpers: settings.assertionHelpers,
+      helperWaits: settings.helperWaits
     });
     const isTypeTest = settings.framework === "vitest" && TYPE_TEST.test(relativeFilePath);
     const unfollowed = [];
@@ -43848,6 +44181,7 @@ async function scan(options) {
   projectDiagnostics.push(...found.diagnostics);
   const readerFor = sharedModuleResolvers.get(checked) ?? moduleResolver(root);
   const graph = new DependencyGraph(root, framework);
+  const helperWaits = /* @__PURE__ */ new WeakMap();
   const exports = new ExportedValues();
   const configs = new Configs(root, framework, readerFor, rules);
   const registering = /* @__PURE__ */ new Map();
@@ -43930,6 +44264,7 @@ async function scan(options) {
       titleThresholds: framework === "vitest" ? titleThresholds(placement, rules) : void 0,
       graph,
       exports,
+      helperWaits,
       runsWith,
       snapshotFiles: { ...snapshotFiles, moved: runsWith.moved },
       testPackages,
@@ -44018,68 +44353,80 @@ var init_workspace = __esm({
   }
 });
 
-// node_modules/test-inventory/dist/guardrails.js
-function diffInventoryGuardrails(before, after) {
-  const beforeList = "inventories" in before ? before.inventories : [before];
-  const afterList = "inventories" in after ? after.inventories : [after];
-  const beforeNotRun = new Set(beforeList.flatMap((inv) => inv.diagnostics.filter((d) => d.code === "file-not-run").map((d) => d.relativeFilePath)));
-  const seen = /* @__PURE__ */ new Set();
-  const changes = [];
-  for (const inv of afterList) {
-    for (const diag of inv.diagnostics) {
-      if (diag.code === "file-not-run" && !beforeNotRun.has(diag.relativeFilePath) && !seen.has(diag.relativeFilePath)) {
-        seen.add(diag.relativeFilePath);
-        changes.push({
-          kind: "file-excluded",
-          relativeFilePath: diag.relativeFilePath,
-          lineStart: diag.lineStart ?? 1,
-          message: diag.message
-        });
-      }
-    }
+// node_modules/test-inventory/dist/assertion-diff.js
+function without(items, others) {
+  const left = /* @__PURE__ */ new Map();
+  for (const item of others)
+    left.set(item, (left.get(item) ?? 0) + 1);
+  return items.filter((item) => {
+    const count2 = left.get(item) ?? 0;
+    left.set(item, count2 - 1);
+    return count2 <= 0;
+  });
+}
+function standsForSeveral(assertion) {
+  const matcher = assertion.slice(0, assertion.lastIndexOf(":"));
+  return matcher.startsWith("each.") || matcher.endsWith("()") || WHOLE_VALUE.has(matcher.replace(/^.*?\bto\./, ""));
+}
+function isDisabled(test) {
+  return test.state === "skip" || test.state === "fixme" || test.state === "todo";
+}
+function assertionsWeakened(before, after, moved = []) {
+  if (after.vacuousAssertionCount > before.vacuousAssertionCount)
+    return true;
+  if (after.unawaitedAssertionCount > before.unawaitedAssertionCount)
+    return true;
+  if (after.ineffectiveAssertionCount > before.ineffectiveAssertionCount)
+    return true;
+  const had = before.specificAssertions;
+  const has = after.specificAssertions;
+  if (before.assertionCount > 0 && after.assertionCount === 0 && has.length === 0)
+    return true;
+  const gone = without(had, has);
+  const lost = without(gone, moved);
+  for (const assertion of without(gone, lost))
+    moved.splice(moved.indexOf(assertion), 1);
+  const gained = without(has, had);
+  if (gained.length >= lost.length || gained.some(standsForSeveral))
+    return false;
+  return gained.length === 0 || has.length * 2 <= had.length || after.weakAssertionCount > before.weakAssertionCount;
+}
+var WHOLE_VALUE;
+var init_assertion_diff = __esm({
+  "node_modules/test-inventory/dist/assertion-diff.js"() {
+    WHOLE_VALUE = /* @__PURE__ */ new Set([
+      "toEqual",
+      "toStrictEqual",
+      "toMatchObject",
+      "toMatchSnapshot",
+      "toMatchInlineSnapshot",
+      "toMatchFileSnapshot",
+      "toMatchAriaSnapshot",
+      "toHaveScreenshot",
+      "toHaveBeenCalledWith",
+      "toHaveBeenLastCalledWith",
+      "toHaveBeenNthCalledWith",
+      "deepEqual",
+      "deepStrictEqual",
+      "partialDeepStrictEqual",
+      "eql",
+      "deep.equal",
+      "snapshot"
+    ]);
   }
-  return changes.sort(compareGuardrails);
-}
-function compareGuardrails(a, b) {
-  return a.relativeFilePath.localeCompare(b.relativeFilePath) || a.kind.localeCompare(b.kind) || (a.lineStart ?? 0) - (b.lineStart ?? 0);
-}
-var RUNNER_CONFIG_FILES, RUNNER_CONFIG_SET;
-var init_guardrails = __esm({
-  async "node_modules/test-inventory/dist/guardrails.js"() {
-    await init_parse();
-    await init_ast();
-    init_resolve();
-    init_options();
-    RUNNER_CONFIG_FILES = [
-      "vitest.config.ts",
-      "vitest.config.mts",
-      "vitest.config.cts",
-      "vitest.config.js",
-      "vitest.config.mjs",
-      "vitest.config.cjs",
-      "vite.config.ts",
-      "vite.config.mts",
-      "vite.config.js",
-      "vite.config.mjs",
-      "jest.config.ts",
-      "jest.config.mts",
-      "jest.config.cts",
-      "jest.config.js",
-      "jest.config.mjs",
-      "jest.config.cjs",
-      "jest.config.json",
-      "playwright.config.ts",
-      "playwright.config.mts",
-      "playwright.config.js",
-      "playwright.config.mjs"
-    ];
-    RUNNER_CONFIG_SET = /* @__PURE__ */ new Set(["package.json", ...RUNNER_CONFIG_FILES]);
+});
+
+// node_modules/test-inventory/dist/diff-findings.js
+var init_diff_findings = __esm({
+  "node_modules/test-inventory/dist/diff-findings.js"() {
+    init_assertion_diff();
   }
 });
 
 // node_modules/test-inventory/dist/audit.js
 var init_audit = __esm({
   async "node_modules/test-inventory/dist/audit.js"() {
+    init_diff_findings();
     await init_guardrails();
     init_options();
     init_version();
@@ -44089,8 +44436,10 @@ var init_audit = __esm({
 
 // node_modules/test-inventory/dist/hooks.js
 var init_hooks = __esm({
-  "node_modules/test-inventory/dist/hooks.js"() {
+  async "node_modules/test-inventory/dist/hooks.js"() {
+    await init_audit();
     init_options();
+    init_version();
   }
 });
 
@@ -45354,6 +45703,18 @@ var init_v1 = __esm({
               minimum: 0,
               description: "Recognized async assertions called as bare statements without `await`, `return` or promise handling."
             },
+            ineffectiveAssertionCount: {
+              type: "integer",
+              minimum: 0,
+              description: "Recognized assertions that can't fail the test: after a `return` or `throw`, in a branch such as `if (false)`, or in a `try` whose `catch` ignores the error. A `try` in a loop isn't counted, as that is how a retry is written."
+            },
+            specificAssertions: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What the test checks, in its body and the project helpers it calls: for each assertion that isn't weak, vacuous or ineffective, its matcher and a hash of its code, as `not.toBe:1f0c9a3e`. A call to a helper the scan can't follow is listed when its name says it checks something, as `expectFilled():8d21b7c4`."
+            },
             expectCount: {
               type: "integer",
               minimum: 0,
@@ -45510,6 +45871,8 @@ var init_v1 = __esm({
             "weakAssertionCount",
             "vacuousAssertionCount",
             "unawaitedAssertionCount",
+            "ineffectiveAssertionCount",
+            "specificAssertions",
             "expectCount",
             "expectedAssertions",
             "expectsAssertions",
@@ -45835,6 +46198,8 @@ function checkInventory(value, name) {
         weakAssertionCount: 0,
         vacuousAssertionCount: 0,
         unawaitedAssertionCount: 0,
+        ineffectiveAssertionCount: 0,
+        specificAssertions: [],
         ...test
       } : test)
     };
@@ -45907,7 +46272,9 @@ function changed(before, after, hashesComparable) {
       "assertionCount",
       "weakAssertionCount",
       "vacuousAssertionCount",
-      "unawaitedAssertionCount"
+      "unawaitedAssertionCount",
+      "ineffectiveAssertionCount",
+      "specificAssertions"
     ].includes(key))
       return false;
     if ((key === "hasAssertionCall" || key === "fixedWaits") && (before[key] === null || after[key] === null))
@@ -45927,29 +46294,30 @@ function hashGeneration(version3) {
     return `exact:${version3}`;
   const [, majorText, minorText] = match2;
   const parsed = majorMinor(`${majorText}.${minorText}`);
-  if (parsed && (parsed[0] > 0 || parsed[1] >= 18))
+  if (parsed && (parsed[0] > 0 || parsed[1] >= 20))
+    return "epoch:0.20";
+  if (parsed && parsed[1] >= 18)
     return "epoch:0.18";
   return `exact:${version3}`;
 }
 function areHashesComparable(beforeVersion, afterVersion) {
   return beforeVersion === afterVersion || hashGeneration(beforeVersion) === hashGeneration(afterVersion);
 }
-function specificAssertions(test) {
-  return test.assertionCount - test.weakAssertionCount - test.vacuousAssertionCount;
+function newAssertions(pairs, added) {
+  const byFile = /* @__PURE__ */ new Map();
+  const add = (after, before) => {
+    if (isDisabled(after))
+      return;
+    const found = without(after.specificAssertions, before);
+    byFile.set(after.relativeFilePath, [...byFile.get(after.relativeFilePath) ?? [], ...found]);
+  };
+  for (const { before, after } of pairs)
+    add(after, before.specificAssertions);
+  for (const test of added)
+    add(test, []);
+  return byFile;
 }
-function assertionsWeakened(before, after) {
-  if (before.assertionCount > 0 && after.assertionCount === 0)
-    return true;
-  if (after.vacuousAssertionCount > before.vacuousAssertionCount)
-    return true;
-  if (after.unawaitedAssertionCount > before.unawaitedAssertionCount)
-    return true;
-  if (after.weakAssertionCount > before.weakAssertionCount && specificAssertions(after) < specificAssertions(before)) {
-    return true;
-  }
-  return specificAssertions(before) >= 2 && specificAssertions(after) > 0 && specificAssertions(after) * 2 <= specificAssertions(before);
-}
-function kindsOf(before, after, fields2, hashesComparable) {
+function kindsOf(before, after, fields2, hashesComparable, moved) {
   const kinds = [];
   if (fields2.includes("relativeFilePath"))
     kinds.push("moved");
@@ -45959,20 +46327,19 @@ function kindsOf(before, after, fields2, hashesComparable) {
     kinds.push("bodyChanged");
   if (fields2.includes("dependencyHash") || fields2.includes("dependencyGlobs"))
     kinds.push("dependenciesChanged");
-  const disabled2 = (test) => ["skip", "fixme", "todo"].includes(test.state);
   const runnable = (test) => ["active", "expectedToFail"].includes(test.state);
-  const disabledUnderDifferentConditions = before.isConditional !== after.isConditional && disabled2(before) && disabled2(after);
-  if (runnable(before) && disabled2(after) || disabledUnderDifferentConditions && !after.isConditional) {
+  const disabledUnderDifferentConditions = before.isConditional !== after.isConditional && isDisabled(before) && isDisabled(after);
+  if (runnable(before) && isDisabled(after) || disabledUnderDifferentConditions && !after.isConditional) {
     kinds.push("newlySkipped");
   }
-  if (disabled2(before) && runnable(after) || disabledUnderDifferentConditions && after.isConditional) {
+  if (isDisabled(before) && runnable(after) || disabledUnderDifferentConditions && after.isConditional) {
     kinds.push("reEnabled");
   }
   if (fields2.includes("state"))
     kinds.push("stateChanged");
   if (fields2.includes("tags"))
     kinds.push("tagsChanged");
-  if (hashesComparable && assertionsWeakened(before, after))
+  if (hashesComparable && assertionsWeakened(before, after, moved))
     kinds.push("assertionsWeakened");
   if (fields2.some((field) => !CLASSIFIED.has(field)))
     kinds.push("metadataChanged");
@@ -46009,9 +46376,10 @@ function diffInventories(before, after) {
   }
   const summary = Object.fromEntries([...KINDS, "changed", "unchanged"].map((kind) => [kind, 0]));
   const changes = [];
+  const moved = newAssertions(pairs, right);
   for (const { before: before2, after: after2, match: match2 } of pairs) {
     const changedFields = changed(before2, after2, hashesComparable);
-    const kinds = kindsOf(before2, after2, changedFields, hashesComparable);
+    const kinds = kindsOf(before2, after2, changedFields, hashesComparable, moved.get(after2.relativeFilePath));
     if (kinds.length === 0)
       summary.unchanged++;
     else {
@@ -46055,6 +46423,7 @@ function diffInventories(before, after) {
 var KINDS, LOCATION, CLASSIFIED;
 var init_diff = __esm({
   async "node_modules/test-inventory/dist/diff.js"() {
+    init_assertion_diff();
     await init_guardrails();
     init_inventory_input();
     init_options();
@@ -46104,7 +46473,9 @@ var init_diff = __esm({
       "isFixme",
       "isTodo",
       "isExpectedToFail",
-      "isNotLoaded"
+      "isNotLoaded",
+      // It follows the body and the helpers it calls, which have kinds of their own.
+      "specificAssertions"
     ]);
   }
 });
@@ -46202,6 +46573,10 @@ function diffResultsFor(change, hashesComparable) {
       const noun = after.unawaitedAssertionCount === 1 ? "assertion" : "assertions";
       out.push(testResult("test-inventory/diff-unawaited-assertion", "warning", `Added test has ${after.unawaitedAssertionCount} unawaited async ${noun}: ${after.fullName}`, after));
     }
+    if (after.ineffectiveAssertionCount > 0) {
+      const noun = after.ineffectiveAssertionCount === 1 ? "assertion" : "assertions";
+      out.push(testResult("test-inventory/diff-ineffective-assertion", "warning", `Added test has ${after.ineffectiveAssertionCount} ${noun} that cannot fail it: ${after.fullName}`, after));
+    }
     if (hasFixedWait(after.fixedWaits)) {
       out.push(testResult("test-inventory/diff-fixed-wait", "note", `Added test has ${fixedWaitSummary(after.fixedWaits)}: ${after.fullName}`, after));
     }
@@ -46225,6 +46600,15 @@ function diffResultsFor(change, hashesComparable) {
   }
   if (hashesComparable && after.unawaitedAssertionCount > before.unawaitedAssertionCount) {
     out.push(testResult("test-inventory/diff-unawaited-assertion", "warning", `Test introduced unawaited async assertions (${before.unawaitedAssertionCount} -> ${after.unawaitedAssertionCount}): ${after.fullName}`, after));
+  }
+  if (hashesComparable && after.ineffectiveAssertionCount > before.ineffectiveAssertionCount) {
+    out.push(testResult("test-inventory/diff-ineffective-assertion", "warning", `Test has more assertions that cannot fail it (${before.ineffectiveAssertionCount} -> ${after.ineffectiveAssertionCount}): ${after.fullName}`, after));
+  }
+  if (after.state === "expectedToFail" && before.state !== after.state) {
+    out.push(testResult("test-inventory/diff-expected-to-fail", "warning", `Test is now expected to fail: ${after.fullName}`, after));
+  }
+  if (before.retriesConfigText === null && (after.retries ?? 0) > (before.retries ?? 0)) {
+    out.push(testResult("test-inventory/diff-retries-raised", "note", `Test retries were raised (${before.retries ?? 0} -> ${after.retries}): ${after.fullName}`, after));
   }
   if (hashesComparable && before.fixedWaits !== null && after.fixedWaits !== null && (after.fixedWaits.perTestMs > before.fixedWaits.perTestMs || after.fixedWaits.hasNonLiteral && !before.fixedWaits.hasNonLiteral)) {
     out.push(testResult("test-inventory/diff-fixed-wait", "note", `Test added or increased fixed waits (${fixedWaitSummary(after.fixedWaits)}): ${after.fullName}`, after));
@@ -46283,6 +46667,21 @@ var init_sarif = __esm({
         id: "test-inventory/diff-unawaited-assertion",
         shortDescription: { text: "Test added or introduced an unawaited async assertion." },
         defaultConfiguration: { level: "warning" }
+      },
+      {
+        id: "test-inventory/diff-ineffective-assertion",
+        shortDescription: { text: "Test added an assertion that cannot fail it." },
+        defaultConfiguration: { level: "warning" }
+      },
+      {
+        id: "test-inventory/diff-expected-to-fail",
+        shortDescription: { text: "Test was newly marked as expected to fail, so it passes while the code is broken." },
+        defaultConfiguration: { level: "warning" }
+      },
+      {
+        id: "test-inventory/diff-retries-raised",
+        shortDescription: { text: "Test retries were raised, which can hide a flaky failure." },
+        defaultConfiguration: { level: "note" }
       },
       {
         id: "test-inventory/diff-fixed-wait",
@@ -46392,6 +46791,8 @@ var init_filter = __esm({
       weakAssertionCount: true,
       vacuousAssertionCount: true,
       unawaitedAssertionCount: true,
+      ineffectiveAssertionCount: true,
+      specificAssertions: true,
       expectCount: true,
       expectedAssertions: true,
       expectsAssertions: true,
@@ -46422,7 +46823,8 @@ var init_dist3 = __esm({
     await init_scan();
     await init_workspace();
     await init_audit();
-    init_hooks();
+    init_diff_findings();
+    await init_hooks();
     await init_diff();
     await init_git_diff();
     init_diff_markdown();
@@ -46716,24 +47118,24 @@ function compareRevisions(base, head, changedFiles) {
         turnedOff.set(key, group);
       }
       if (!was.isOnly && now.isOnly && reviewable(now)) sections.focused.push(ref(now));
-      if (was.assertionCount > 0 && now.assertionCount === 0 && now.hasAssertionCall === false)
-        sections.assertsNothing.push({ ...ref(now), from: was.assertionCount });
-      else if (now.assertionCount > 0 && now.assertionCount < was.assertionCount)
-        sections.fewerAssertions.push({ ...ref(now), from: was.assertionCount, to: now.assertionCount });
-      if (now.vacuousAssertionCount > was.vacuousAssertionCount && reviewable(now))
-        sections.vacuousAssertions.push({ ...ref(now), count: now.vacuousAssertionCount });
-      const specificBefore = was.assertionCount - was.weakAssertionCount - was.vacuousAssertionCount;
-      const specificAfter = now.assertionCount - now.weakAssertionCount - now.vacuousAssertionCount;
-      if (now.weakAssertionCount > was.weakAssertionCount && specificAfter < specificBefore && reviewable(now)) {
-        sections.weakenedAssertions.push({
-          ...ref(now),
-          weak: now.weakAssertionCount,
-          specificFrom: specificBefore,
-          specificTo: specificAfter
-        });
+      const assertsNothing = was.assertionCount > 0 && now.assertionCount === 0 && now.hasAssertionCall === false;
+      const moreVacuous = now.vacuousAssertionCount > was.vacuousAssertionCount && reviewable(now);
+      const moreUnawaited = now.unawaitedAssertionCount > was.unawaitedAssertionCount && reviewable(now);
+      if (assertsNothing) sections.assertsNothing.push({ ...ref(now), from: was.assertionCount });
+      if (moreVacuous) sections.vacuousAssertions.push({ ...ref(now), count: now.vacuousAssertionCount });
+      if (moreUnawaited) sections.unawaitedAssertions.push({ ...ref(now), count: now.unawaitedAssertionCount });
+      if (!assertsNothing && !moreVacuous && !moreUnawaited) {
+        if (checksLess(change) && reviewable(now)) {
+          sections.weakenedAssertions.push({
+            ...ref(now),
+            weak: now.weakAssertionCount,
+            specificFrom: was.specificAssertions.length,
+            specificTo: now.specificAssertions.length
+          });
+        } else if (now.assertionCount > 0 && now.assertionCount < was.assertionCount) {
+          sections.fewerAssertions.push({ ...ref(now), from: was.assertionCount, to: now.assertionCount });
+        }
       }
-      if (now.unawaitedAssertionCount > was.unawaitedAssertionCount && reviewable(now))
-        sections.unawaitedAssertions.push({ ...ref(now), count: now.unawaitedAssertionCount });
       if (was.fixedWaits !== null && now.fixedWaits !== null && (now.fixedWaits.perTestMs > was.fixedWaits.perTestMs || now.fixedWaits.hasNonLiteral && !was.fixedWaits.hasNonLiteral) && reviewable(now)) {
         sections.fixedWaits.push({
           ...ref(now),
@@ -46795,6 +47197,7 @@ var init_sections = __esm({
     await init_dist3();
     init_statuses();
     init_section_utils();
+    init_section_utils();
     ref = (test) => ({
       name: [...test.suitePath, test.title].join(" \u203A "),
       file: test.relativeFilePath,
@@ -46816,9 +47219,9 @@ function alignChangeForSarif(change, wontRun, rewritten) {
     }
     return rewritten.has(change.before.relativeFilePath) ? null : change;
   }
-  const { before: was, after: now } = change;
+  const { after: now } = change;
   if (wontRun.has(now.relativeFilePath) || FIXTURE_PATH.test(now.relativeFilePath)) return null;
-  if (change.kinds.includes("assertionsWeakened") && now.assertionCount === 0 && now.hasAssertionCall === null && now.weakAssertionCount <= was.weakAssertionCount && now.vacuousAssertionCount <= was.vacuousAssertionCount) {
+  if (!checksLess(change)) {
     return { ...change, kinds: change.kinds.filter((kind) => kind !== "assertionsWeakened") };
   }
   return change;
@@ -46872,6 +47275,7 @@ var init_sarif2 = __esm({
   async "src/sarif.ts"() {
     "use strict";
     await init_dist3();
+    init_section_utils();
     await init_sections();
     init_statuses();
     FILE_NOT_RUN_RULE = {
@@ -46977,7 +47381,7 @@ import { appendFileSync, existsSync as existsSync8, mkdirSync, readFileSync as r
 import path19 from "node:path";
 
 // node_modules/test-inventory/package.json
-var package_default = { version: "0.19.0" };
+var package_default = { version: "0.20.0" };
 
 // src/annotations.ts
 var ANNOTATION_LIMIT = 25;
@@ -47061,7 +47465,7 @@ function buildAnnotations(sections, head, failedOn = []) {
       line: item.line,
       endLine: endOf(item.file, item.line),
       title: "Weakened assertions",
-      message: `${item.name} replaced specific assertions (${item.specificFrom} -> ${item.specificTo}) with weak checks (${item.weak} weak).`
+      message: `${item.name} checks less than before: specific assertions ${item.specificFrom} -> ${item.specificTo}, weak assertions ${item.weak}.`
     });
   }
   for (const item of sections.unawaitedAssertions) {
@@ -47377,7 +47781,7 @@ function renderReport(sections, facts, limit2, source, failedOn = []) {
     section(
       "Weakened assertions",
       plural(sections.weakenedAssertions.length, "test"),
-      "Tests that replaced specific assertions with broad checks such as `toBeDefined()`, `toBeTruthy()` or `assert.ok(x)`.",
+      "Tests that check less than before: specific assertions were deleted, replaced with broad checks such as `toBeDefined()`, or can no longer fail the test.",
       "guide/diff#matches-and-changes"
     );
     rowsOf2(

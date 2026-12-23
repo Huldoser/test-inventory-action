@@ -24,7 +24,7 @@ The comment shows what a reviewer should look at:
 - **No assertions left**: tests that had recognized assertions (`expect`, `node:assert`, Chai `assert.*` or Cypress `.should()`) and now have none.
 - **Focused (`.only`)**: tests newly marked `.only`, which can silently drop the rest of a suite in CI.
 - **Vacuous assertions**: tests with new or added assertions that always pass regardless of runtime behavior (such as `expect(true).toBe(true)` or `expect(x).toBe(x)`).
-- **Weakened assertions**: tests that replaced specific assertions with broad checks such as `toBeDefined()`, `toBeTruthy()` or `assert.ok(x)`.
+- **Weakened assertions**: tests that check less than before, because specific assertions were deleted, replaced with broad checks such as `toBeDefined()`, or can no longer fail the test (after an early `return`, or in a `try` that ignores the error). Merging assertions into one `toEqual()`, or moving them to another test of the file, isn't reported.
 - **Unawaited async assertions**: tests calling async assertions (such as Playwright locator matchers, `.resolves`/`.rejects` or `assert.rejects()`) without `await`, `return` or promise handling.
 - **Fixed waits**: tests introducing or increasing hardcoded sleeps/waits (such as `page.waitForTimeout(ms)`, `cy.wait(ms)`, `browser.pause(ms)`, `Bun.sleep(ms)` or `setTimeout` sleeps).
 - **Added with matching bodies**: a new test has the same callback code as a retained test of the same runner, ignoring whitespace and comments. The comment links to both. Inputs and hooks may differ. Invocations of shared test declarations are excluded.

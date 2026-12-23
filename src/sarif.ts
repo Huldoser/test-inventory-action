@@ -7,6 +7,7 @@ import {
   type TestChange,
 } from 'test-inventory';
 import type { RevisionScan } from './scan.ts';
+import { checksLess } from './section-utils.ts';
 import { diffRevisions, type Sections } from './sections.ts';
 import { FIXTURE_PATH } from './statuses.ts';
 
@@ -29,15 +30,9 @@ function alignChangeForSarif(
     }
     return rewritten.has(change.before.relativeFilePath) ? null : change;
   }
-  const { before: was, after: now } = change;
+  const { after: now } = change;
   if (wontRun.has(now.relativeFilePath) || FIXTURE_PATH.test(now.relativeFilePath)) return null;
-  if (
-    change.kinds.includes('assertionsWeakened') &&
-    now.assertionCount === 0 &&
-    now.hasAssertionCall === null &&
-    now.weakAssertionCount <= was.weakAssertionCount &&
-    now.vacuousAssertionCount <= was.vacuousAssertionCount
-  ) {
+  if (!checksLess(change)) {
     return { ...change, kinds: change.kinds.filter((kind) => kind !== 'assertionsWeakened') };
   }
   return change;

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { diffInventories, type Framework, type Inventory, type InventoryDiff, type TestRecord } from 'test-inventory';
 import { FIXTURE_PATH } from './statuses.ts';
 import type { RevisionScan } from './scan.ts';
-import type { Sections, TestRef } from './section-utils.ts';
+import { checksLess, type Sections, type TestRef } from './section-utils.ts';
 
 export { isQuiet, turnedOffCount, VISIBLE, type Sections, type TestRef } from './section-utils.ts';
 
@@ -202,24 +202,25 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
         turnedOff.set(key, group);
       }
       if (!was.isOnly && now.isOnly && reviewable(now)) sections.focused.push(ref(now));
-      if (was.assertionCount > 0 && now.assertionCount === 0 && now.hasAssertionCall === false)
-        sections.assertsNothing.push({ ...ref(now), from: was.assertionCount });
-      else if (now.assertionCount > 0 && now.assertionCount < was.assertionCount)
-        sections.fewerAssertions.push({ ...ref(now), from: was.assertionCount, to: now.assertionCount });
-      if (now.vacuousAssertionCount > was.vacuousAssertionCount && reviewable(now))
-        sections.vacuousAssertions.push({ ...ref(now), count: now.vacuousAssertionCount });
-      const specificBefore = was.assertionCount - was.weakAssertionCount - was.vacuousAssertionCount;
-      const specificAfter = now.assertionCount - now.weakAssertionCount - now.vacuousAssertionCount;
-      if (now.weakAssertionCount > was.weakAssertionCount && specificAfter < specificBefore && reviewable(now)) {
-        sections.weakenedAssertions.push({
-          ...ref(now),
-          weak: now.weakAssertionCount,
-          specificFrom: specificBefore,
-          specificTo: specificAfter,
-        });
+      const assertsNothing = was.assertionCount > 0 && now.assertionCount === 0 && now.hasAssertionCall === false;
+      const moreVacuous = now.vacuousAssertionCount > was.vacuousAssertionCount && reviewable(now);
+      const moreUnawaited = now.unawaitedAssertionCount > was.unawaitedAssertionCount && reviewable(now);
+      if (assertsNothing) sections.assertsNothing.push({ ...ref(now), from: was.assertionCount });
+      if (moreVacuous) sections.vacuousAssertions.push({ ...ref(now), count: now.vacuousAssertionCount });
+      if (moreUnawaited) sections.unawaitedAssertions.push({ ...ref(now), count: now.unawaitedAssertionCount });
+      // Those three sections say what is wrong with the test, so it isn't listed as weakened too.
+      if (!assertsNothing && !moreVacuous && !moreUnawaited) {
+        if (checksLess(change) && reviewable(now)) {
+          sections.weakenedAssertions.push({
+            ...ref(now),
+            weak: now.weakAssertionCount,
+            specificFrom: was.specificAssertions.length,
+            specificTo: now.specificAssertions.length,
+          });
+        } else if (now.assertionCount > 0 && now.assertionCount < was.assertionCount) {
+          sections.fewerAssertions.push({ ...ref(now), from: was.assertionCount, to: now.assertionCount });
+        }
       }
-      if (now.unawaitedAssertionCount > was.unawaitedAssertionCount && reviewable(now))
-        sections.unawaitedAssertions.push({ ...ref(now), count: now.unawaitedAssertionCount });
       if (
         was.fixedWaits !== null &&
         now.fixedWaits !== null &&

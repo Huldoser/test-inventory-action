@@ -449,6 +449,43 @@ describe("a pull request's test changes, by section", () => {
     ]);
   });
 
+  it('reports the tests that check less, and not the ones that check the same in another way', async () => {
+    const file = 'tests/orders/blotter.test.ts';
+    const suite = (...tests: string[]) =>
+      ["import { expect, it } from 'vitest';", "import { expectFilled } from '@desk/testing';", ...tests].join('\n');
+    const price = 'expect(order.price).toBe(100);';
+    const side = "expect(order.side).toBe('buy');";
+    const sections = await compare(
+      {
+        'package.json': VITEST_PACKAGE,
+        'vitest.config.ts': CONFIG,
+        [file]: suite(
+          `it('loses a check', () => { ${price} ${side} });`,
+          `it('returns early', () => { ${price} });`,
+          `it('merges its checks', () => { ${price} ${side} });`,
+          `it('calls a helper of a package', () => { ${price} });`,
+          `it('may check in what it calls', () => { ${price} });`,
+        ),
+      },
+      {
+        [file]: suite(
+          `it('loses a check', () => { ${price} });`,
+          `it('returns early', () => { return; ${price} });`,
+          "it('merges its checks', () => { expect(order).toEqual({ price: 100, side: 'buy' }); });",
+          "it('calls a helper of a package', () => { expectFilled(order); });",
+          "it('may check in what it calls', () => { place(order); });",
+        ),
+      },
+      [file],
+    );
+    expect(sections.weakenedAssertions).toEqual([
+      { name: 'loses a check', file, line: 3, weak: 0, specificFrom: 2, specificTo: 1 },
+      { name: 'returns early', file, line: 4, weak: 0, specificFrom: 1, specificTo: 0 },
+    ]);
+    expect(sections.fewerAssertions).toEqual([{ name: 'merges its checks', file, line: 5, from: 2, to: 1 }]);
+    expect(sections.assertsNothing).toEqual([]);
+  });
+
   it('reports added and increased fixed waits (literal and dynamic)', async () => {
     const file = 'tests/orders/waits.test.ts';
     const before = [
