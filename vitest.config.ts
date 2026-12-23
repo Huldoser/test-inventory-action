@@ -2,8 +2,10 @@ import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    // Each test scans git repositories it builds; parallel scans can starve time limits on slow CI runners.
+    // Each test scans git repositories it builds, which can pass the default five seconds on slow CI runners, more so
+    // in parallel.
     maxWorkers: 1,
+    testTimeout: 15_000,
     include: ['tests/**/*.test.ts'],
     // The fixture projects contain test files of their own, which are scanned, never run.
     exclude: [...configDefaults.exclude, 'tests/fixtures/**'],
