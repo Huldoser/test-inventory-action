@@ -1,6 +1,6 @@
 import type { Framework, TestState } from 'test-inventory';
 import { RUNNER_NAMES, type ScanFacts } from './render.ts';
-import { isGateKey, type GateKey } from './section-utils.ts';
+import { isGateKey, type GateKey, type GuardrailSectionKind } from './section-utils.ts';
 import type { Sections, TestRef } from './sections.ts';
 
 /** What the scan hands the comment step: the pull request it is about, any triggered gates, and its sections and facts. */
@@ -14,6 +14,13 @@ export interface Report {
 }
 
 const STATES = new Set<TestState>(['active', 'skip', 'fixme', 'todo', 'expectedToFail', 'notLoaded']);
+const GUARDRAIL_KINDS = new Set<GuardrailSectionKind>([
+  'retries-raised',
+  'coverage-lowered',
+  'forbid-only-disabled',
+  'script-weakened',
+  'workflow-weakened',
+]);
 
 /** A value that isn't what the report format says, from a scan the comment step can't trust. */
 function invalid(where: string): never {
@@ -122,6 +129,14 @@ export function parseReport(value: unknown): Report {
           count: count(object(entry, at).count, `${at}.count`),
         }),
       ),
+      ineffectiveAssertions: array(
+        sections.ineffectiveAssertions === undefined ? [] : sections.ineffectiveAssertions,
+        'ineffectiveAssertions',
+        (entry, at) => ({
+          ...testRef(entry, at),
+          count: count(object(entry, at).count, `${at}.count`),
+        }),
+      ),
       weakenedAssertions: array(
         sections.weakenedAssertions === undefined ? [] : sections.weakenedAssertions,
         'weakenedAssertions',
@@ -145,6 +160,18 @@ export function parseReport(value: unknown): Report {
         const hasNonLiteral =
           typeof item.hasNonLiteral === 'boolean' ? item.hasNonLiteral : invalid(`${at}.hasNonLiteral`);
         return { ...testRef(entry, at), perTestMs: count(item.perTestMs, `${at}.perTestMs`), hasNonLiteral };
+      }),
+      guardrails: array(sections.guardrails === undefined ? [] : sections.guardrails, 'guardrails', (entry, at) => {
+        const item = object(entry, at);
+        const kind = GUARDRAIL_KINDS.has(item.kind as GuardrailSectionKind)
+          ? (item.kind as GuardrailSectionKind)
+          : invalid(`${at}.kind`);
+        return {
+          kind,
+          file: path(item.file, `${at}.file`),
+          line: count(item.line, `${at}.line`),
+          reason: str(item.reason, `${at}.reason`),
+        };
       }),
       copiedBodies: array(
         sections.copiedBodies === undefined ? [] : sections.copiedBodies,

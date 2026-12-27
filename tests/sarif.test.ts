@@ -6,10 +6,13 @@ import { compareRevisions, sectionsOf } from '../src/sections.ts';
 import { folder, VITEST_PACKAGE, write } from './project.ts';
 
 describe('buildSarif', () => {
-  it('combines diff findings across runners, handles added/removed runners, and includes wont-run files', async () => {
+  it('combines diff findings, guardrails and wont-run files across runners without duplicating guardrails', async () => {
     const baseRoot = folder();
     write(baseRoot, {
-      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5', jest: '30.2.0' } }),
+      'package.json': JSON.stringify({
+        devDependencies: { vitest: '5.0.5', jest: '30.2.0' },
+        scripts: { test: 'vitest run' },
+      }),
       'vitest.config.ts': "export default { test: { include: ['tests/vitest/**/*.test.ts'] } };\n",
       'jest.config.js': "module.exports = { testMatch: ['**/tests/jest/**/*.test.js'] };\n",
       'tests/vitest/orders.test.ts':
@@ -19,12 +22,17 @@ describe('buildSarif', () => {
     });
     const headRoot = folder();
     write(headRoot, {
-      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5', mocha: '11.7.0' } }),
+      'package.json': JSON.stringify({
+        devDependencies: { vitest: '5.0.5', mocha: '11.7.0' },
+        scripts: { test: 'vitest run --passWithNoTests' },
+      }),
       'vitest.config.ts': "export default { test: { include: ['tests/vitest/**/*.test.ts'] } };\n",
       '.mocharc.json': JSON.stringify({ spec: 'tests/mocha/**/*.spec.js' }),
       'tests/vitest/orders.test.ts':
         "import { expect, it } from 'vitest';\nit.only('prices limit order', () => { expect(price).toBeDefined(); });\n",
       'tests/mocha/alerts.spec.js': "it('sends alert', () => {});\n",
+      // Checked by tsc rather than run, so not a finding.
+      'tests/types/order.test-d.ts': "import { it } from 'vitest';\nit('types an order', () => {});\n",
       'tests/vitest/uncollected.spec.ts':
         "import { expect, it } from 'vitest';\nit('uncollected', () => { expect(1).toBe(1); });\n",
     });
@@ -48,7 +56,13 @@ describe('buildSarif', () => {
     expect(ruleIds).toContain('test-inventory/diff-assertions-weakened');
     expect(ruleIds).toContain('test-inventory/diff-removed-test');
     expect(ruleIds).toContain('test-inventory/diff-added-empty-test');
+    expect(ruleIds).toContain('test-inventory/diff-guardrail-weakened');
     expect(ruleIds).toContain('test-inventory/file-not-run');
+    const guardrailResults = log.runs[0].results.filter(
+      (result) => result.ruleId === 'test-inventory/diff-guardrail-weakened',
+    );
+    // One for the whole repository, not one for each runner.
+    expect(guardrailResults).toHaveLength(1);
     expect(
       log.runs[0].results
         .filter((result) => result.ruleId === 'test-inventory/file-not-run')
@@ -93,13 +107,67 @@ describe('buildSarif', () => {
     expect(log.runs[0].results.map((result) => result.ruleId)).toEqual(['test-inventory/file-not-run']);
   });
 
-  it('produces an empty valid SARIF 2.1.0 log when no runners are discovered', () => {
+  it('produces valid SARIF 2.1.0 logs when no runners are discovered, with or without config/workflow guardrails', () => {
     const empty: RevisionScan = { root: folder(), inventories: {}, statuses: new Map() };
     const sections = sectionsOf(empty, empty, []);
     const log = buildSarif(empty, empty, sections, '0.15.0');
     expect(log.version).toBe('2.1.0');
     expect(log.runs[0].results).toEqual([]);
     expect(log.runs[0].tool.driver.rules.map((rule) => rule.id)).toEqual(['test-inventory/file-not-run']);
+
+    // Guardrail-only SARIF (for example deleted CI workflow + config-level conditional retries raise, zero runners)
+    const guardrailSections = {
+      ...sections,
+      guardrails: [
+        {
+          kind: 'workflow-weakened' as const,
+          file: '.github/workflows/ci.yml',
+          line: 0,
+          reason: 'Deleted CI workflow that ran tests',
+        },
+        {
+          kind: 'retries-raised' as const,
+          file: 'playwright.config.ts',
+          line: 3,
+          reason: 'Raised test retries from 0 to 3',
+        },
+        {
+          kind: 'retries-raised' as const,
+          file: 'playwright.deleted.config.ts',
+          line: 0,
+          reason: 'Raised test retries from 0 to 2',
+        },
+      ],
+    };
+    const guardrailLog = buildSarif(empty, empty, guardrailSections, '0.20.0', []);
+    expect(guardrailLog.runs[0].results.map((r) => r.ruleId)).toEqual([
+      'test-inventory/diff-guardrail-weakened',
+      'test-inventory/diff-retries-raised',
+      'test-inventory/diff-retries-raised',
+    ]);
+  });
+
+  it('does not duplicate diff-retries-raised when test-level retry raises are already present in SARIF', async () => {
+    const baseRoot = folder();
+    write(baseRoot, {
+      'package.json': JSON.stringify({ devDependencies: { '@playwright/test': '1.63.0' } }),
+      'playwright.config.ts': "export default { testDir: 'e2e', retries: 0 };\n",
+      'e2e/orders.spec.ts':
+        "import { expect, test } from '@playwright/test';\ntest('fills market order', async () => { expect(1).toBe(1); });\n",
+    });
+    const headRoot = folder();
+    write(headRoot, {
+      'package.json': JSON.stringify({ devDependencies: { '@playwright/test': '1.63.0' } }),
+      'playwright.config.ts': "export default { testDir: 'e2e', retries: 2 };\n",
+      'e2e/orders.spec.ts':
+        "import { expect, test } from '@playwright/test';\ntest('fills market order', async () => { expect(1).toBe(1); });\n",
+    });
+    const signal = AbortSignal.timeout(60_000);
+    const base = await scanRevision(baseRoot, discover(baseRoot), signal);
+    const head = await scanRevision(headRoot, discover(headRoot), signal);
+    const { sections, diffs } = compareRevisions(base, head, []);
+    const log = buildSarif(base, head, sections, '0.20.0', diffs);
+    expect(log.runs[0].results.filter((r) => r.ruleId === 'test-inventory/diff-retries-raised')).toHaveLength(1);
   });
 
   it('scans with Vitest package constant helper smoke check', async () => {

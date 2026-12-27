@@ -6,13 +6,13 @@ import { folder, write } from './project.ts';
 const UNIT =
   "import { expect, test } from 'vitest';\ntest('charges the minimum fee', () => {\n  expect(1).toBe(1);\n});\n";
 
-async function statuses(files: Record<string, string>, frameworks: Framework[]) {
+async function statuses(files: Record<string, string>, frameworks: Framework[], importedOnly?: Framework[]) {
   const root = folder();
   write(root, files);
   const patterns = Object.keys(files).filter((file) => /\.(ts|js)$/.test(file) && !file.includes('config'));
   const inventories: Partial<Record<Framework, Inventory>> = {};
   for (const framework of frameworks) inventories[framework] = await scan({ root, framework, patterns });
-  return Object.fromEntries(fileStatuses(inventories));
+  return Object.fromEntries(fileStatuses(inventories, importedOnly));
 }
 
 describe("what the action says about a file a runner's config refuses", () => {
@@ -71,5 +71,27 @@ describe("what the action says about a file a runner's config refuses", () => {
         ['playwright', 'vitest'],
       ),
     ).toEqual({ 'e2e/checkout.spec.ts': 'wont-run' });
+  });
+
+  it("doesn't take a file another runner refuses as run by a runner that only an import elsewhere shows", async () => {
+    const files = {
+      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5' } }),
+      'vitest.config.ts': "export default { test: { include: ['tests/**/*.test.ts'] } };\n",
+      'scripts/feed.test.ts': UNIT,
+      'scripts/settle.test.ts': [
+        "import { test as base } from 'bun:test';",
+        'const test = base.extend({ desk: async ({}, use) => use("equities") });',
+        "test('settles a trade', () => {});",
+        '',
+      ].join('\n'),
+    };
+    expect(await statuses(files, ['bun', 'vitest'])).toEqual({
+      'scripts/feed.test.ts': 'runner-without-config',
+      'scripts/settle.test.ts': 'runner-without-config',
+    });
+    expect(await statuses(files, ['bun', 'vitest'], ['bun'])).toEqual({
+      'scripts/feed.test.ts': 'wont-run',
+      'scripts/settle.test.ts': 'runner-without-config',
+    });
   });
 });

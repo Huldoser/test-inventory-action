@@ -17,21 +17,25 @@ Available on [GitHub Marketplace](https://github.com/marketplace/actions/test-ch
 The comment shows what a reviewer should look at:
 
 - **Won't run**: a new test file no runner config collects, or tests a config change stopped collecting.
-- **Turned off**: existing tests that now skip, grouped by the condition or reason, and tests that skipped only on a
-  condition, such as a missing secret, and now always skip.
+- **Turned off**: existing tests that now skip, grouped by the condition or reason, tests that skipped only on a
+  condition, such as a missing secret, and now always skip, and tests newly marked as expected to fail (`test.fail()`,
+  `it.fails()`), which pass while the code is broken.
 - **Removed**: tests taken out of a file that gained none.
 - **Test files deleted**.
 - **No assertions left**: tests that had recognized assertions (`expect`, `node:assert`, Chai `assert.*` or Cypress `.should()`) and now have none.
 - **Focused (`.only`)**: tests newly marked `.only`, which can silently drop the rest of a suite in CI.
 - **Vacuous assertions**: tests with new or added assertions that always pass regardless of runtime behavior (such as `expect(true).toBe(true)` or `expect(x).toBe(x)`).
-- **Weakened assertions**: tests that check less than before, because specific assertions were deleted, replaced with broad checks such as `toBeDefined()`, or can no longer fail the test (after an early `return`, or in a `try` that ignores the error). Merging assertions into one `toEqual()`, or moving them to another test of the file, isn't reported.
+- **Assertions can't fail**: tests with new or added assertions that run too late or in the wrong place to fail the test: after a `return` or `throw`, in a branch such as `if (false)`, or in a `try` whose `catch` ignores the error.
+- **Weakened assertions**: tests that check less than before, because specific assertions were deleted or replaced with broad checks such as `toBeDefined()`. Merging assertions into one `toEqual()`, or moving them to another test of the file, isn't reported.
 - **Unawaited async assertions**: tests calling async assertions (such as Playwright locator matchers, `.resolves`/`.rejects` or `assert.rejects()`) without `await`, `return` or promise handling.
 - **Fixed waits**: tests introducing or increasing hardcoded sleeps/waits (such as `page.waitForTimeout(ms)`, `cy.wait(ms)`, `browser.pause(ms)`, `Bun.sleep(ms)` or `setTimeout` sleeps).
+- **Guardrails weakened**: changes that let a test run pass with less: a lower or removed coverage threshold, `forbidOnly` turned off, more retries, a `package.json` test script that no longer runs its tests or ignores their failure (`|| true`, `--passWithNoTests`), and a GitHub Actions step that runs tests and is removed, turned off or allowed to fail. A setting that may have moved, or that the source doesn't show, isn't reported.
 - **Added with matching bodies**: a new test has the same callback code as a retained test of the same runner, ignoring whitespace and comments. The comment links to both. Inputs and hooks may differ. Invocations of shared test declarations are excluded.
 - **Added with empty callbacks**: the scanner reports that the added callback has no statements. A wrapper or hook can still perform checks.
 - **Added callbacks without runtime assertions**: the scanner found no runtime assertion call in an active, nonempty callback across all 9 runners. TypeScript can check types at compile time, and a hook or helper can assert at runtime (callbacks calling helpers remain unknown rather than flagged). The comment uses a note when this is the only finding. Excludes benchmarks and tests the runner identifies as type tests.
 
-The added-body checks omit fixture, template, example, mock and benchmark directories.
+The added-body checks omit fixture, template, example, mock and benchmark directories. Test files in such directories
+are scanned only when a runner config collects them.
 
 The rest is collapsed:
 
@@ -157,20 +161,36 @@ to approve workflow runs from first-time contributors.
 
 ## Inputs
 
-| Input               | Default                 | What it does                                                                                                                                                                                                       |
-| ------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `mode`              | `scan`                  | `scan` in a `pull_request` workflow, `comment` in the `workflow_run` workflow, or `scan-and-comment` for a single workflow in repositories without untrusted forks.                                                |
-| `fail-on`           | `''`                    | Optional comma-separated finding outputs to fail the check on (for example `wont-run,focused,asserts-nothing,vacuous-assertions,weakened-assertions,unawaited-assertions,fixed-waits` or `any`). Empty by default. |
-| `assertion-helpers` | `''`                    | Optional comma- or newline-separated custom assertion helper names counted as runtime assertions (for example `assertOrderFilled,ordersPage.expectFilled,*.expectFilled`).                                         |
-| `test-packages`     | `''`                    | Optional comma- or newline-separated custom wrapper package specifiers read as the scanned framework's test and assertion functions (for example `@nuxt/test-utils/playwright,@fast-check/jest`).                  |
-| `github-token`      | `${{ github.token }}`   | Downloads the report and writes the comment, in comment mode. In scan mode, fetches the base commit and finds where a checked-out head met the base branch.                                                        |
-| `artifact-name`     | `test-inventory-report` | The artifact comment mode downloads; match the scan's upload.                                                                                                                                                      |
-| `timeout-minutes`   | `10`                    | The time the scan may take; past it the action stops and writes no report.                                                                                                                                         |
+| Input               | Default                 | What it does                                                                                                                                                                                                                                                                       |
+| ------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`              | `scan`                  | `scan` in a `pull_request` workflow, `comment` in the `workflow_run` workflow, or `scan-and-comment` for a single workflow in repositories without untrusted forks.                                                                                                                |
+| `fail-on`           | `''`                    | Optional comma-separated finding outputs to fail the check on (for example `wont-run,focused,asserts-nothing`), or `any` for all of them. Empty by default. See [Outputs](#outputs).                                                                                               |
+| `working-directory` | `''`                    | Optional folder of the repository to scan, for example `packages/strategy-engine`. Paths in the comment, annotations and SARIF still start at the repository root. It must be inside the repository, links included. GitHub Actions workflows are checked only when this is empty. |
+| `ignore`            | `''`                    | Optional comma- or newline-separated globs of files and folders to leave out, relative to `working-directory` (for example `packages/legacy,**/*.manual.spec.ts`).                                                                                                                 |
+| `assertion-helpers` | `''`                    | Optional comma- or newline-separated custom assertion helper names counted as runtime assertions (for example `assertOrderFilled,ordersPage.expectFilled,*.expectFilled`).                                                                                                         |
+| `test-packages`     | `''`                    | Optional comma- or newline-separated custom wrapper package specifiers read as the scanned framework's test and assertion functions (for example `@nuxt/test-utils/playwright,@fast-check/jest`).                                                                                  |
+| `github-token`      | `${{ github.token }}`   | Downloads the report and writes the comment, in comment mode. In scan mode, fetches the base commit and finds where a checked-out head met the base branch.                                                                                                                        |
+| `artifact-name`     | `test-inventory-report` | The artifact comment mode downloads; match the scan's upload.                                                                                                                                                                                                                      |
+| `timeout-minutes`   | `10`                    | The time the scan may take; past it the action stops and writes no report. With `fail-on` set, the check then fails, since its findings are unknown.                                                                                                                               |
 
 ## Outputs
 
-`wont-run`, `turned-off`, `removed`, `asserts-nothing`, `focused`, `vacuous-assertions`, `weakened-assertions`, `unawaited-assertions`, `fixed-waits`, `copied-bodies`, `added-empty` and `added-without-assertions` count the tests in those sections, `report-dir` is the
-folder with `report.json`, and `sarif-file` is the path to `test-inventory.sarif` (SARIF 2.1.0, ready for GitHub Code Scanning via `github/codeql-action/upload-sarif`). By default, the action never fails because of what it finds. Either pass `fail-on` (for example `fail-on: wont-run,focused,vacuous-assertions,weakened-assertions,unawaited-assertions,fixed-waits` or `fail-on: any`), or add a step of your own:
+`wont-run`, `turned-off`, `removed`, `asserts-nothing`, `focused`, `vacuous-assertions`, `ineffective-assertions` (assertions can't fail), `weakened-assertions`, `unawaited-assertions`, `fixed-waits`, `copied-bodies`, `added-empty` and `added-without-assertions` count the tests in those sections, `guardrails` counts the weakened guardrails, `report-dir` is the
+folder with `report.json`, and `sarif-file` is the path to `test-inventory.sarif` (SARIF 2.1.0, ready for GitHub Code Scanning via `github/codeql-action/upload-sarif`).
+
+`weakened-assertions` also counts the tests that check less because their assertions can no longer fail, which the
+comment lists under "Assertions can't fail".
+
+By default, the action never fails because of what it finds. To make it fail, pass `fail-on`. A good start is the
+findings that are rarely intended:
+
+```yaml
+fail-on: wont-run,focused,asserts-nothing,vacuous-assertions,ineffective-assertions,unawaited-assertions,guardrails
+```
+
+`fail-on: any` fails on every output above, `removed`, `turned-off`, `copied-bodies` and the added-test ones included, so
+it also stops pull requests that remove or skip tests on purpose. New finding outputs join `any` when a release adds them.
+You can also add a step of your own:
 
 ```yaml
 - if: steps.tests.outputs.wont-run != '0'
@@ -188,7 +208,8 @@ The scan reads source and configs; it runs nothing. These are out of its reach:
 - A config chosen by a wrapper script or an unsupported CI system (direct GitHub Actions steps and local reusable workflows with literal config inputs are discovered).
 - A runner that no package.json lists and that has no config file of its usual name, other than Node's and Bun's
   built-in runners.
-- Very large repositories may pass the time limit; the job summary then says so.
+- Very large repositories may pass the time limit; the job summary then says so. Scan one part
+  with `working-directory`, or leave parts out with `ignore`.
 
 [Known limits](https://huldoser.github.io/test-inventory/guide/limits) has the scanner's full list.
 

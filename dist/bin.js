@@ -75,9 +75,11 @@ var init_section_utils = __esm({
       "assertsNothing",
       "focused",
       "vacuousAssertions",
+      "ineffectiveAssertions",
       "weakenedAssertions",
       "unawaitedAssertions",
       "fixedWaits",
+      "guardrails",
       "copiedBodies",
       "addedEmpty",
       "addedWithoutAssertions"
@@ -89,9 +91,11 @@ var init_section_utils = __esm({
       "asserts-nothing": 0,
       focused: 0,
       "vacuous-assertions": 0,
+      "ineffective-assertions": 0,
       "weakened-assertions": 0,
       "unawaited-assertions": 0,
       "fixed-waits": 0,
+      guardrails: 0,
       "copied-bodies": 0,
       "added-without-assertions": 0,
       "added-empty": 0
@@ -104,25 +108,25 @@ var init_section_utils = __esm({
 import { createRequire } from "module";
 import { basename, dirname, normalize, relative, resolve, sep } from "path";
 import * as nativeFs from "fs";
-function cleanPath(path20) {
-  let normalized = normalize(path20);
+function cleanPath(path22) {
+  let normalized = normalize(path22);
   if (normalized.length > 1 && normalized[normalized.length - 1] === sep) normalized = normalized.substring(0, normalized.length - 1);
   return normalized;
 }
-function convertSlashes(path20, separator) {
-  return path20.replace(SLASHES_REGEX, separator);
+function convertSlashes(path22, separator) {
+  return path22.replace(SLASHES_REGEX, separator);
 }
-function isRootDirectory(path20) {
-  return path20 === "/" || WINDOWS_ROOT_DIR_REGEX.test(path20);
+function isRootDirectory(path22) {
+  return path22 === "/" || WINDOWS_ROOT_DIR_REGEX.test(path22);
 }
-function normalizePath(path20, options) {
+function normalizePath(path22, options) {
   const { resolvePaths, normalizePath: normalizePath$1, pathSeparator } = options;
-  const pathNeedsCleaning = process.platform === "win32" && path20.includes("/") || path20.startsWith(".");
-  if (resolvePaths) path20 = resolve(path20);
-  if (normalizePath$1 || pathNeedsCleaning) path20 = cleanPath(path20);
-  if (path20 === ".") return "";
-  const needsSeperator = path20[path20.length - 1] !== pathSeparator;
-  return convertSlashes(needsSeperator ? path20 + pathSeparator : path20, pathSeparator);
+  const pathNeedsCleaning = process.platform === "win32" && path22.includes("/") || path22.startsWith(".");
+  if (resolvePaths) path22 = resolve(path22);
+  if (normalizePath$1 || pathNeedsCleaning) path22 = cleanPath(path22);
+  if (path22 === ".") return "";
+  const needsSeperator = path22[path22.length - 1] !== pathSeparator;
+  return convertSlashes(needsSeperator ? path22 + pathSeparator : path22, pathSeparator);
 }
 function joinPathWithBasePath(filename, directoryPath) {
   return directoryPath + filename;
@@ -178,9 +182,9 @@ function build$2(options, isSynchronous) {
   if (!options.resolveSymlinks || options.excludeSymlinks) return null;
   return isSynchronous ? resolveSymlinks : resolveSymlinksAsync;
 }
-function isRecursive(path20, resolved, state) {
+function isRecursive(path22, resolved, state) {
   if (state.options.useRealPaths) return isRecursiveUsingRealPaths(resolved, state);
-  let parent = dirname(path20);
+  let parent = dirname(path22);
   let depth = 1;
   while (parent !== state.root && depth < 2) {
     const resolvedPath = state.symlinks.get(parent);
@@ -188,7 +192,7 @@ function isRecursive(path20, resolved, state) {
     if (isSameRoot) depth++;
     else parent = dirname(parent);
   }
-  state.symlinks.set(path20, resolved);
+  state.symlinks.set(path22, resolved);
   return depth > 1;
 }
 function isRecursiveUsingRealPaths(resolved, state) {
@@ -234,8 +238,8 @@ var init_dist = __esm({
       paths.push(directoryPath || ".");
     };
     pushDirectoryFilter = (directoryPath, paths, filters) => {
-      const path20 = directoryPath || ".";
-      if (filters.every((filter2) => filter2(path20, true))) paths.push(path20);
+      const path22 = directoryPath || ".";
+      if (filters.every((filter2) => filter2(path22, true))) paths.push(path22);
     };
     empty$2 = () => {
     };
@@ -268,26 +272,26 @@ var init_dist = __esm({
     };
     empty = () => {
     };
-    resolveSymlinksAsync = function(path20, state, callback$1) {
+    resolveSymlinksAsync = function(path22, state, callback$1) {
       const { queue, fs: fs2, options: { suppressErrors } } = state;
       queue.enqueue();
-      fs2.realpath(path20, (error, resolvedPath) => {
+      fs2.realpath(path22, (error, resolvedPath) => {
         if (error) return queue.dequeue(suppressErrors ? null : error, state);
         fs2.stat(resolvedPath, (error$1, stat2) => {
           if (error$1) return queue.dequeue(suppressErrors ? null : error$1, state);
-          if (stat2.isDirectory() && isRecursive(path20, resolvedPath, state)) return queue.dequeue(null, state);
+          if (stat2.isDirectory() && isRecursive(path22, resolvedPath, state)) return queue.dequeue(null, state);
           callback$1(stat2, resolvedPath);
           queue.dequeue(null, state);
         });
       });
     };
-    resolveSymlinks = function(path20, state, callback$1) {
+    resolveSymlinks = function(path22, state, callback$1) {
       const { queue, fs: fs2, options: { suppressErrors } } = state;
       queue.enqueue();
       try {
-        const resolvedPath = fs2.realpathSync(path20);
+        const resolvedPath = fs2.realpathSync(path22);
         const stat2 = fs2.statSync(resolvedPath);
-        if (stat2.isDirectory() && isRecursive(path20, resolvedPath, state)) return;
+        if (stat2.isDirectory() && isRecursive(path22, resolvedPath, state)) return;
         callback$1(stat2, resolvedPath);
       } catch (e) {
         if (!suppressErrors) throw e;
@@ -445,19 +449,19 @@ var init_dist = __esm({
             const filename = this.joinPath(entry.name, directoryPath);
             this.pushFile(filename, files, this.state.counts, filters);
           } else if (entry.isDirectory()) {
-            let path20 = joinDirectoryPath(entry.name, directoryPath, this.state.options.pathSeparator);
-            if (exclude && exclude(entry.name, path20)) continue;
-            this.pushDirectory(path20, paths, filters);
-            this.walkDirectory(this.state, path20, path20, depth - 1, this.walk);
+            let path22 = joinDirectoryPath(entry.name, directoryPath, this.state.options.pathSeparator);
+            if (exclude && exclude(entry.name, path22)) continue;
+            this.pushDirectory(path22, paths, filters);
+            this.walkDirectory(this.state, path22, path22, depth - 1, this.walk);
           } else if (this.resolveSymlink && entry.isSymbolicLink()) {
-            let path20 = joinPathWithBasePath(entry.name, directoryPath);
-            this.resolveSymlink(path20, this.state, (stat2, resolvedPath) => {
+            let path22 = joinPathWithBasePath(entry.name, directoryPath);
+            this.resolveSymlink(path22, this.state, (stat2, resolvedPath) => {
               if (stat2.isDirectory()) {
                 resolvedPath = normalizePath(resolvedPath, this.state.options);
-                if (exclude && exclude(entry.name, useRealPaths ? resolvedPath : path20 + pathSeparator)) return;
-                this.walkDirectory(this.state, resolvedPath, useRealPaths ? resolvedPath : path20 + pathSeparator, depth - 1, this.walk);
+                if (exclude && exclude(entry.name, useRealPaths ? resolvedPath : path22 + pathSeparator)) return;
+                this.walkDirectory(this.state, resolvedPath, useRealPaths ? resolvedPath : path22 + pathSeparator, depth - 1, this.walk);
               } else {
-                resolvedPath = useRealPaths ? resolvedPath : path20;
+                resolvedPath = useRealPaths ? resolvedPath : path22;
                 const filename = basename(resolvedPath);
                 const directoryPath$1 = normalizePath(dirname(resolvedPath), this.state.options);
                 resolvedPath = this.joinPath(filename, directoryPath$1);
@@ -607,7 +611,7 @@ var init_dist = __esm({
           isMatch = globFn(patterns2, ...options);
           this.globCache[patterns2.join("\0")] = isMatch;
         }
-        this.options.filters.push((path20) => isMatch(path20));
+        this.options.filters.push((path22) => isMatch(path22));
         return this;
       }
     };
@@ -869,8 +873,8 @@ var require_utils = __commonJS({
       }
       return output;
     };
-    exports.basename = (path20, { windows } = {}) => {
-      const segs = path20.split(windows ? /[\\/]/ : "/");
+    exports.basename = (path22, { windows } = {}) => {
+      const segs = path22.split(windows ? /[\\/]/ : "/");
       const last = segs[segs.length - 1];
       if (last === "") {
         return segs[segs.length - 2];
@@ -2455,13 +2459,13 @@ function buildRelative(cwd, root) {
     return p[p.length - 1] === "/" && result !== "" ? `${result}/` : result || ".";
   };
 }
-function ensureNonDriveRelativePath(path20) {
-  return path20.replace(DRIVE_RELATIVE_PATH, (match2) => `${match2}/`);
+function ensureNonDriveRelativePath(path22) {
+  return path22.replace(DRIVE_RELATIVE_PATH, (match2) => `${match2}/`);
 }
-function splitPattern(path20) {
+function splitPattern(path22) {
   var _result$parts;
-  const result = import_picomatch.default.scan(path20, splitPatternOptions);
-  return ((_result$parts = result.parts) === null || _result$parts === void 0 ? void 0 : _result$parts.length) ? result.parts : [path20];
+  const result = import_picomatch.default.scan(path22, splitPatternOptions);
+  return ((_result$parts = result.parts) === null || _result$parts === void 0 ? void 0 : _result$parts.length) ? result.parts : [path22];
 }
 function isDynamicPattern(pattern, options) {
   if ((options === null || options === void 0 ? void 0 : options.caseSensitiveMatch) === false) return true;
@@ -2566,13 +2570,13 @@ function buildCrawler(options, patterns2) {
   if (options.deep !== void 0) maxDepth = Math.round(options.deep - props.depthOffset);
   const crawler = new Builder({
     filters: [debug ? (p, isDirectory) => {
-      const path20 = format2(p, isDirectory);
-      const matches3 = matcher(path20) && !ignore(path20);
-      if (matches3) log(`matched ${path20}`);
+      const path22 = format2(p, isDirectory);
+      const matches3 = matcher(path22) && !ignore(path22);
+      if (matches3) log(`matched ${path22}`);
       return matches3;
     } : (p, isDirectory) => {
-      const path20 = format2(p, isDirectory);
-      return matcher(path20) && !ignore(path20);
+      const path22 = format2(p, isDirectory);
+      return matcher(path22) && !ignore(path22);
     }],
     exclude: debug ? (_, p) => {
       const skipped = excludePredicate(_, p);
@@ -2648,8 +2652,8 @@ var init_dist2 = __esm({
     splitPatternOptions = { parts: true };
     POSIX_UNESCAPED_GLOB_SYMBOLS = /(?<!\\)([()[\]{}*?|]|^!|[!+@](?=\()|\\(?![()[\]{}!*+?@|]))/g;
     WIN32_UNESCAPED_GLOB_SYMBOLS = /(?<!\\)([()[\]{}]|^!|[!+@](?=\())/g;
-    escapePosixPath = (path20) => path20.replace(POSIX_UNESCAPED_GLOB_SYMBOLS, "\\$&");
-    escapeWin32Path = (path20) => path20.replace(WIN32_UNESCAPED_GLOB_SYMBOLS, "\\$&");
+    escapePosixPath = (path22) => path22.replace(POSIX_UNESCAPED_GLOB_SYMBOLS, "\\$&");
+    escapeWin32Path = (path22) => path22.replace(WIN32_UNESCAPED_GLOB_SYMBOLS, "\\$&");
     escapePath = isWin ? escapeWin32Path : escapePosixPath;
     PARENT_DIRECTORY = /^(\/?\.\.)+/;
     ESCAPING_BACKSLASHES = /\\(?=[()[\]{}!*+?@|])/g;
@@ -18804,27 +18808,27 @@ function resolveWin32(args) {
   let resolvedTail = "";
   let resolvedAbsolute = false;
   for (let i = args.length - 1; i >= -1; i--) {
-    let path20;
+    let path22;
     if (i >= 0) {
-      path20 = args[i];
-      validateString(path20, "path");
-      if (path20.length === 0)
+      path22 = args[i];
+      validateString(path22, "path");
+      if (path22.length === 0)
         continue;
     } else if (resolvedDevice.length === 0) {
-      path20 = typeof process !== "undefined" && typeof process.cwd === "function" ? process.cwd() : "";
+      path22 = typeof process !== "undefined" && typeof process.cwd === "function" ? process.cwd() : "";
     } else {
       const envKey = `=${resolvedDevice}`;
       const env = typeof process !== "undefined" ? process.env : void 0;
-      path20 = env && typeof env[envKey] === "string" ? env[envKey] : typeof process !== "undefined" && typeof process.cwd === "function" ? process.cwd() : "";
-      if (path20 === void 0 || path20.slice(0, 2).toLowerCase() !== resolvedDevice.toLowerCase() && path20.charCodeAt(2) === CHAR_BACKWARD_SLASH) {
-        path20 = `${resolvedDevice}\\`;
+      path22 = env && typeof env[envKey] === "string" ? env[envKey] : typeof process !== "undefined" && typeof process.cwd === "function" ? process.cwd() : "";
+      if (path22 === void 0 || path22.slice(0, 2).toLowerCase() !== resolvedDevice.toLowerCase() && path22.charCodeAt(2) === CHAR_BACKWARD_SLASH) {
+        path22 = `${resolvedDevice}\\`;
       }
     }
-    const len = path20.length;
+    const len = path22.length;
     let rootEnd = 0;
     let device = "";
     let isAbsolute3 = false;
-    const code2 = path20.charCodeAt(0);
+    const code2 = path22.charCodeAt(0);
     if (len === 1) {
       if (isPathSeparatorWin(code2)) {
         rootEnd = 1;
@@ -18832,22 +18836,22 @@ function resolveWin32(args) {
       }
     } else if (isPathSeparatorWin(code2)) {
       isAbsolute3 = true;
-      if (isPathSeparatorWin(path20.charCodeAt(1))) {
+      if (isPathSeparatorWin(path22.charCodeAt(1))) {
         let j = 2;
         let last = j;
-        while (j < len && !isPathSeparatorWin(path20.charCodeAt(j)))
+        while (j < len && !isPathSeparatorWin(path22.charCodeAt(j)))
           j++;
         if (j < len && j !== last) {
-          const firstPart = path20.slice(last, j);
+          const firstPart = path22.slice(last, j);
           last = j;
-          while (j < len && isPathSeparatorWin(path20.charCodeAt(j)))
+          while (j < len && isPathSeparatorWin(path22.charCodeAt(j)))
             j++;
           if (j < len && j !== last) {
             last = j;
-            while (j < len && !isPathSeparatorWin(path20.charCodeAt(j)))
+            while (j < len && !isPathSeparatorWin(path22.charCodeAt(j)))
               j++;
             if (j === len || j !== last) {
-              device = `\\\\${firstPart}\\${path20.slice(last, j)}`;
+              device = `\\\\${firstPart}\\${path22.slice(last, j)}`;
               rootEnd = j;
             }
           }
@@ -18855,10 +18859,10 @@ function resolveWin32(args) {
       } else {
         rootEnd = 1;
       }
-    } else if (isWindowsDeviceRoot(code2) && path20.charCodeAt(1) === CHAR_COLON) {
-      device = path20.slice(0, 2);
+    } else if (isWindowsDeviceRoot(code2) && path22.charCodeAt(1) === CHAR_COLON) {
+      device = path22.slice(0, 2);
       rootEnd = 2;
-      if (len > 2 && isPathSeparatorWin(path20.charCodeAt(2))) {
+      if (len > 2 && isPathSeparatorWin(path22.charCodeAt(2))) {
         isAbsolute3 = true;
         rootEnd = 3;
       }
@@ -18875,7 +18879,7 @@ function resolveWin32(args) {
       if (resolvedDevice.length > 0)
         break;
     } else {
-      resolvedTail = `${path20.slice(rootEnd)}\\${resolvedTail}`;
+      resolvedTail = `${path22.slice(rootEnd)}\\${resolvedTail}`;
       resolvedAbsolute = isAbsolute3;
       if (isAbsolute3 && resolvedDevice.length > 0)
         break;
@@ -18887,15 +18891,15 @@ function resolveWin32(args) {
 function isPosixPathSeparator(code2) {
   return code2 === CHAR_FORWARD_SLASH;
 }
-function normalizeString(path20, allowAboveRoot, separator, isPathSeparator) {
+function normalizeString(path22, allowAboveRoot, separator, isPathSeparator) {
   let res = "";
   let lastSegmentLength = 0;
   let lastSlash = -1;
   let dots = 0;
   let code2 = 0;
-  for (let i = 0; i <= path20.length; ++i) {
-    if (i < path20.length) {
-      code2 = path20.charCodeAt(i);
+  for (let i = 0; i <= path22.length; ++i) {
+    if (i < path22.length) {
+      code2 = path22.charCodeAt(i);
     } else if (isPathSeparator(code2)) {
       break;
     } else {
@@ -18931,9 +18935,9 @@ function normalizeString(path20, allowAboveRoot, separator, isPathSeparator) {
         }
       } else {
         if (res.length > 0) {
-          res += `${separator}${path20.slice(lastSlash + 1, i)}`;
+          res += `${separator}${path22.slice(lastSlash + 1, i)}`;
         } else {
-          res = path20.slice(lastSlash + 1, i);
+          res = path22.slice(lastSlash + 1, i);
         }
         lastSegmentLength = i - lastSlash - 1;
       }
@@ -18953,13 +18957,13 @@ function resolve3(...args) {
   let resolvedPath = "";
   let resolvedAbsolute = false;
   for (let i = args.length - 1; i >= -1 && !resolvedAbsolute; i--) {
-    const path20 = i >= 0 ? args[i] : "/";
-    validateString(path20, "path");
-    if (path20.length === 0) {
+    const path22 = i >= 0 ? args[i] : "/";
+    validateString(path22, "path");
+    if (path22.length === 0) {
       continue;
     }
-    resolvedPath = `${path20}/${resolvedPath}`;
-    resolvedAbsolute = path20.charCodeAt(0) === CHAR_FORWARD_SLASH;
+    resolvedPath = `${path22}/${resolvedPath}`;
+    resolvedAbsolute = path22.charCodeAt(0) === CHAR_FORWARD_SLASH;
   }
   resolvedPath = normalizeString(resolvedPath, !resolvedAbsolute, "/", isPosixPathSeparator);
   if (resolvedAbsolute) {
@@ -19367,8 +19371,8 @@ function syscallWrap(self2, name, f) {
     return tryCall(f, self2, arguments);
   });
 }
-function resolvePathSync(fs2, fileDescriptor, path20, flags) {
-  let resolvedPath = resolve3(fileDescriptor.realPath, path20);
+function resolvePathSync(fs2, fileDescriptor, path22, flags) {
+  let resolvedPath = resolve3(fileDescriptor.realPath, path22);
   if ((flags & 1) === 1) {
     try {
       resolvedPath = fs2.readlinkSync(resolvedPath);
@@ -19380,8 +19384,8 @@ function resolvePathSync(fs2, fileDescriptor, path20, flags) {
   }
   return resolvedPath;
 }
-async function resolvePathAsync(fs2, fileDescriptor, path20, flags) {
-  let resolvedPath = resolve3(fileDescriptor.realPath, path20);
+async function resolvePathAsync(fs2, fileDescriptor, path22, flags) {
+  let resolvedPath = resolve3(fileDescriptor.realPath, path22);
   if ((flags & 1) === 1) {
     try {
       resolvedPath = await fs2.promises.readlink(resolvedPath);
@@ -19591,10 +19595,10 @@ var init_wasm_util_esm_bundler = __esm({
     TTY_BASE = WasiRights.FD_READ | WasiRights.FD_FDSTAT_SET_FLAGS | WasiRights.FD_WRITE | WasiRights.FD_FILESTAT_GET | WasiRights.POLL_FD_READWRITE;
     TTY_INHERITING = /* @__PURE__ */ BigInt(0);
     FileDescriptor = class {
-      constructor(id, fd, path20, realPath, type, rightsBase, rightsInheriting, preopen) {
+      constructor(id, fd, path22, realPath, type, rightsBase, rightsInheriting, preopen) {
         this.id = id;
         this.fd = fd;
-        this.path = path20;
+        this.path = path22;
         this.realPath = realPath;
         this.type = type;
         this.rightsBase = rightsBase;
@@ -19640,8 +19644,8 @@ var init_wasm_util_esm_bundler = __esm({
       }
     };
     StandardOutput = class extends FileDescriptor {
-      constructor(log2, id, fd, path20, realPath, type, rightsBase, rightsInheriting, preopen) {
-        super(id, fd, path20, realPath, type, rightsBase, rightsInheriting, preopen);
+      constructor(log2, id, fd, path22, realPath, type, rightsBase, rightsInheriting, preopen) {
+        super(id, fd, path22, realPath, type, rightsBase, rightsInheriting, preopen);
         this._log = log2;
         this._buf = null;
       }
@@ -20076,10 +20080,10 @@ var init_wasm_util_esm_bundler = __esm({
           view.setUint32(prestat + 4, encoder.encode(fileDescriptor.path).length, true);
           return 0;
         });
-        this.fd_prestat_dir_name = syscallWrap(this, "fd_prestat_dir_name", function(fd, path20, path_len) {
-          path20 = Number(path20);
+        this.fd_prestat_dir_name = syscallWrap(this, "fd_prestat_dir_name", function(fd, path22, path_len) {
+          path22 = Number(path22);
           path_len = Number(path_len);
-          if (path20 === 0) {
+          if (path22 === 0) {
             return 28;
           }
           const wasi = _wasi.get(this);
@@ -20090,8 +20094,8 @@ var init_wasm_util_esm_bundler = __esm({
           const size = buffer.length;
           if (size > path_len)
             return 42;
-          const { HEAPU8 } = getMemory(this, path20 + size);
-          HEAPU8.set(buffer, path20);
+          const { HEAPU8 } = getMemory(this, path22 + size);
+          HEAPU8.set(buffer, path22);
           return 0;
         });
         this.fd_seek = syscallWrap(this, "fd_seek", function(fd, offset, whence, newOffset) {
@@ -20755,46 +20759,46 @@ var init_wasm_util_esm_bundler = __esm({
           view.setUint32(size, nwritten, true);
           return 0;
         }, ["i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("path_create_directory", function path_create_directory(fd, path20, path_len) {
-          path20 = Number(path20);
+        defineImport("path_create_directory", function path_create_directory(fd, path22, path_len) {
+          path22 = Number(path22);
           path_len = Number(path_len);
-          if (path20 === 0) {
+          if (path22 === 0) {
             return 28;
           }
-          const { HEAPU8 } = getMemory(this, path20 + path_len);
+          const { HEAPU8 } = getMemory(this, path22 + path_len);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_CREATE_DIRECTORY, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           pathString = resolve3(fileDescriptor.realPath, pathString);
           const fs3 = getFs(this);
           fs3.mkdirSync(pathString);
           return 0;
-        }, async function path_create_directory(fd, path20, path_len) {
-          path20 = Number(path20);
+        }, async function path_create_directory(fd, path22, path_len) {
+          path22 = Number(path22);
           path_len = Number(path_len);
-          if (path20 === 0) {
+          if (path22 === 0) {
             return 28;
           }
-          const { HEAPU8 } = getMemory(this, path20 + path_len);
+          const { HEAPU8 } = getMemory(this, path22 + path_len);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_CREATE_DIRECTORY, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           pathString = resolve3(fileDescriptor.realPath, pathString);
           const fs3 = getFs(this);
           await fs3.promises.mkdir(pathString);
           return 0;
         }, ["i32", "i32", "i32"], ["i32"]);
-        defineImport("path_filestat_get", function path_filestat_get(fd, flags, path20, path_len, filestat) {
-          path20 = Number(path20);
+        defineImport("path_filestat_get", function path_filestat_get(fd, flags, path22, path_len, filestat) {
+          path22 = Number(path22);
           path_len = Number(path_len);
           filestat = Number(filestat);
-          if (path20 === 0 || filestat === 0) {
+          if (path22 === 0 || filestat === 0) {
             return 28;
           }
-          const { HEAPU8, view } = getMemory(this, Math.max(path20 + path_len, filestat + 64));
+          const { HEAPU8, view } = getMemory(this, Math.max(path22 + path_len, filestat + 64));
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_FILESTAT_GET, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           const fs3 = getFs(this);
           pathString = resolve3(fileDescriptor.realPath, pathString);
           let stat2;
@@ -20805,17 +20809,17 @@ var init_wasm_util_esm_bundler = __esm({
           }
           toFileStat(view, filestat, stat2);
           return 0;
-        }, async function path_filestat_get(fd, flags, path20, path_len, filestat) {
-          path20 = Number(path20);
+        }, async function path_filestat_get(fd, flags, path22, path_len, filestat) {
+          path22 = Number(path22);
           path_len = Number(path_len);
           filestat = Number(filestat);
-          if (path20 === 0 || filestat === 0) {
+          if (path22 === 0 || filestat === 0) {
             return 28;
           }
-          const { HEAPU8, view } = getMemory(this, Math.max(path20 + path_len, filestat + 64));
+          const { HEAPU8, view } = getMemory(this, Math.max(path22 + path_len, filestat + 64));
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_FILESTAT_GET, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           const fs3 = getFs(this);
           pathString = resolve3(fileDescriptor.realPath, pathString);
           let stat2;
@@ -20827,19 +20831,19 @@ var init_wasm_util_esm_bundler = __esm({
           toFileStat(view, filestat, stat2);
           return 0;
         }, ["i32", "i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("path_filestat_set_times", function path_filestat_set_times(fd, flags, path20, path_len, atim, mtim, fst_flags) {
-          path20 = Number(path20);
+        defineImport("path_filestat_set_times", function path_filestat_set_times(fd, flags, path22, path_len, atim, mtim, fst_flags) {
+          path22 = Number(path22);
           path_len = Number(path_len);
-          if (path20 === 0)
+          if (path22 === 0)
             return 28;
-          const { HEAPU8 } = getMemory(this, path20 + path_len);
+          const { HEAPU8 } = getMemory(this, path22 + path_len);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_FILESTAT_SET_TIMES, BigInt(0));
           if (validateFstFlagsOrReturn(fst_flags)) {
             return 28;
           }
           const fs3 = getFs(this);
-          const resolvedPath = resolvePathSync(fs3, fileDescriptor, decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len)), flags);
+          const resolvedPath = resolvePathSync(fs3, fileDescriptor, decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len)), flags);
           if ((fst_flags & 2) === 2) {
             atim = BigInt(Date.now()) * BigInt(1e6);
           }
@@ -20848,19 +20852,19 @@ var init_wasm_util_esm_bundler = __esm({
           }
           fs3.utimesSync(resolvedPath, nanosecondsToSeconds(atim), nanosecondsToSeconds(mtim));
           return 0;
-        }, async function path_filestat_set_times(fd, flags, path20, path_len, atim, mtim, fst_flags) {
-          path20 = Number(path20);
+        }, async function path_filestat_set_times(fd, flags, path22, path_len, atim, mtim, fst_flags) {
+          path22 = Number(path22);
           path_len = Number(path_len);
-          if (path20 === 0)
+          if (path22 === 0)
             return 28;
-          const { HEAPU8 } = getMemory(this, path20 + path_len);
+          const { HEAPU8 } = getMemory(this, path22 + path_len);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_FILESTAT_SET_TIMES, BigInt(0));
           if (validateFstFlagsOrReturn(fst_flags)) {
             return 28;
           }
           const fs3 = getFs(this);
-          const resolvedPath = await resolvePathAsync(fs3, fileDescriptor, decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len)), flags);
+          const resolvedPath = await resolvePathAsync(fs3, fileDescriptor, decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len)), flags);
           if ((fst_flags & 2) === 2) {
             atim = BigInt(Date.now()) * BigInt(1e6);
           }
@@ -20959,10 +20963,10 @@ var init_wasm_util_esm_bundler = __esm({
           }
           return { flags, needed_base, needed_inheriting };
         }
-        defineImport("path_open", function path_open(dirfd, dirflags, path20, path_len, o_flags, fs_rights_base, fs_rights_inheriting, fs_flags, fd) {
-          path20 = Number(path20);
+        defineImport("path_open", function path_open(dirfd, dirflags, path22, path_len, o_flags, fs_rights_base, fs_rights_inheriting, fs_flags, fd) {
+          path22 = Number(path22);
           fd = Number(fd);
-          if (path20 === 0 || fd === 0) {
+          if (path22 === 0 || fd === 0) {
             return 28;
           }
           path_len = Number(path_len);
@@ -20971,9 +20975,9 @@ var init_wasm_util_esm_bundler = __esm({
           const { flags: flagsRes, needed_base: neededBase, needed_inheriting: neededInheriting } = pathOpen(o_flags, fs_rights_base, fs_rights_inheriting, fs_flags);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(dirfd, neededBase, neededInheriting);
-          const memory = getMemory(this, Math.max(path20 + path_len, fd + 4));
+          const memory = getMemory(this, Math.max(path22 + path_len, fd + 4));
           const HEAPU8 = memory.HEAPU8;
-          const pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          const pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           const fs3 = getFs(this);
           const resolved_path = resolvePathSync(fs3, fileDescriptor, pathString, dirflags);
           const r = fs3.openSync(resolved_path, _isWin32Flags ? _toWinOpenFlags(flagsRes) : flagsRes, 438);
@@ -20993,10 +20997,10 @@ var init_wasm_util_esm_bundler = __esm({
           const view = memory.view;
           view.setInt32(fd, wrap2.id, true);
           return 0;
-        }, async function path_open(dirfd, dirflags, path20, path_len, o_flags, fs_rights_base, fs_rights_inheriting, fs_flags, fd) {
-          path20 = Number(path20);
+        }, async function path_open(dirfd, dirflags, path22, path_len, o_flags, fs_rights_base, fs_rights_inheriting, fs_flags, fd) {
+          path22 = Number(path22);
           fd = Number(fd);
-          if (path20 === 0 || fd === 0) {
+          if (path22 === 0 || fd === 0) {
             return 28;
           }
           path_len = Number(path_len);
@@ -21005,9 +21009,9 @@ var init_wasm_util_esm_bundler = __esm({
           const { flags: flagsRes, needed_base: neededBase, needed_inheriting: neededInheriting } = pathOpen(o_flags, fs_rights_base, fs_rights_inheriting, fs_flags);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(dirfd, neededBase, neededInheriting);
-          const memory = getMemory(this, Math.max(path20 + path_len, fd + 4));
+          const memory = getMemory(this, Math.max(path22 + path_len, fd + 4));
           const HEAPU8 = memory.HEAPU8;
-          const pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          const pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           const fs3 = getFs(this);
           const resolved_path = await resolvePathAsync(fs3, fileDescriptor, pathString, dirflags);
           const r = await fs3.promises.open(resolved_path, _isWin32Flags ? _toWinOpenFlags(flagsRes) : flagsRes, 438);
@@ -21028,19 +21032,19 @@ var init_wasm_util_esm_bundler = __esm({
           view.setInt32(fd, wrap2.id, true);
           return 0;
         }, ["i32", "i32", "i32", "i32", "i32", "i64", "i64", "i32", "i32"], ["i32"]);
-        defineImport("path_readlink", function path_readlink(fd, path20, path_len, buf, buf_len, bufused) {
-          path20 = Number(path20);
+        defineImport("path_readlink", function path_readlink(fd, path22, path_len, buf, buf_len, bufused) {
+          path22 = Number(path22);
           path_len = Number(path_len);
           buf = Number(buf);
           buf_len = Number(buf_len);
           bufused = Number(bufused);
-          if (path20 === 0 || buf === 0 || bufused === 0) {
+          if (path22 === 0 || buf === 0 || bufused === 0) {
             return 28;
           }
-          const { HEAPU8, view } = getMemory(this, Math.max(path20 + path_len, buf + buf_len, bufused + 4));
+          const { HEAPU8, view } = getMemory(this, Math.max(path22 + path_len, buf + buf_len, bufused + 4));
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_READLINK, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           pathString = resolve3(fileDescriptor.realPath, pathString);
           const fs3 = getFs(this);
           const link = fs3.readlinkSync(pathString);
@@ -21052,19 +21056,19 @@ var init_wasm_util_esm_bundler = __esm({
           HEAPU8[buf + len] = 0;
           view.setUint32(bufused, len, true);
           return 0;
-        }, async function path_readlink(fd, path20, path_len, buf, buf_len, bufused) {
-          path20 = Number(path20);
+        }, async function path_readlink(fd, path22, path_len, buf, buf_len, bufused) {
+          path22 = Number(path22);
           path_len = Number(path_len);
           buf = Number(buf);
           buf_len = Number(buf_len);
           bufused = Number(bufused);
-          if (path20 === 0 || buf === 0 || bufused === 0) {
+          if (path22 === 0 || buf === 0 || bufused === 0) {
             return 28;
           }
-          const { HEAPU8, view } = getMemory(this, Math.max(path20 + path_len, buf + buf_len, bufused + 4));
+          const { HEAPU8, view } = getMemory(this, Math.max(path22 + path_len, buf + buf_len, bufused + 4));
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_READLINK, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           pathString = resolve3(fileDescriptor.realPath, pathString);
           const fs3 = getFs(this);
           const link = await fs3.promises.readlink(pathString);
@@ -21077,30 +21081,30 @@ var init_wasm_util_esm_bundler = __esm({
           view.setUint32(bufused, len, true);
           return 0;
         }, ["i32", "i32", "i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("path_remove_directory", function path_remove_directory(fd, path20, path_len) {
-          path20 = Number(path20);
+        defineImport("path_remove_directory", function path_remove_directory(fd, path22, path_len) {
+          path22 = Number(path22);
           path_len = Number(path_len);
-          if (path20 === 0) {
+          if (path22 === 0) {
             return 28;
           }
-          const { HEAPU8 } = getMemory(this, path20 + path_len);
+          const { HEAPU8 } = getMemory(this, path22 + path_len);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_REMOVE_DIRECTORY, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           pathString = resolve3(fileDescriptor.realPath, pathString);
           const fs3 = getFs(this);
           fs3.rmdirSync(pathString);
           return 0;
-        }, async function path_remove_directory(fd, path20, path_len) {
-          path20 = Number(path20);
+        }, async function path_remove_directory(fd, path22, path_len) {
+          path22 = Number(path22);
           path_len = Number(path_len);
-          if (path20 === 0) {
+          if (path22 === 0) {
             return 28;
           }
-          const { HEAPU8 } = getMemory(this, path20 + path_len);
+          const { HEAPU8 } = getMemory(this, path22 + path_len);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_REMOVE_DIRECTORY, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           pathString = resolve3(fileDescriptor.realPath, pathString);
           const fs3 = getFs(this);
           await fs3.promises.rmdir(pathString);
@@ -21191,30 +21195,30 @@ var init_wasm_util_esm_bundler = __esm({
           await fs3.promises.symlink(oldPath, newPath);
           return 0;
         }, ["i32", "i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("path_unlink_file", function path_unlink_file(fd, path20, path_len) {
-          path20 = Number(path20);
+        defineImport("path_unlink_file", function path_unlink_file(fd, path22, path_len) {
+          path22 = Number(path22);
           path_len = Number(path_len);
-          if (path20 === 0) {
+          if (path22 === 0) {
             return 28;
           }
-          const { HEAPU8 } = getMemory(this, path20 + path_len);
+          const { HEAPU8 } = getMemory(this, path22 + path_len);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_UNLINK_FILE, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           pathString = resolve3(fileDescriptor.realPath, pathString);
           const fs3 = getFs(this);
           fs3.unlinkSync(pathString);
           return 0;
-        }, async function path_unlink_file(fd, path20, path_len) {
-          path20 = Number(path20);
+        }, async function path_unlink_file(fd, path22, path_len) {
+          path22 = Number(path22);
           path_len = Number(path_len);
-          if (path20 === 0) {
+          if (path22 === 0) {
             return 28;
           }
-          const { HEAPU8 } = getMemory(this, path20 + path_len);
+          const { HEAPU8 } = getMemory(this, path22 + path_len);
           const wasi = _wasi.get(this);
           const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_UNLINK_FILE, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path20, path20 + path_len));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
           pathString = resolve3(fileDescriptor.realPath, pathString);
           const fs3 = getFs(this);
           await fs3.promises.unlink(pathString);
@@ -23198,6 +23202,12 @@ function checkFramework(value, option) {
   }
   return value;
 }
+function checkFrameworks(value, option) {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw invalid2(option, "a non-empty array of framework names");
+  }
+  return [...new Set(value.map((item) => checkFramework(item, option)))];
+}
 function checkComments(value, option) {
   if (value === void 0)
     return "non-active";
@@ -23242,8 +23252,8 @@ function patchVersion(version3) {
   const patch = VERSION.exec(version3 ?? "")?.[3];
   return patch === void 0 ? void 0 : Number(patch);
 }
-function toPosixPath(path20) {
-  return path20.replaceAll("\\", "/").replace(/^(\.\/)+/, "");
+function toPosixPath(path22) {
+  return path22.replaceAll("\\", "/").replace(/^(\.\/)+/, "");
 }
 var FRAMEWORKS, COMMENTS, VERSION, OptionsError;
 var init_options = __esm({
@@ -24114,9 +24124,9 @@ function suppliedMember(ref2, invocation) {
   if (statement?.type !== "ExpressionStatement" || statement.expression !== call || program.type !== "Program" || call.arguments.length !== 1 || call.arguments[0] !== ref2.value)
     return false;
   let root = ref2.value;
-  const path20 = [...ref2.path];
+  const path22 = [...ref2.path];
   while (root.type === "MemberExpression") {
-    path20.unshift(memberKey(root));
+    path22.unshift(memberKey(root));
     root = unwrapChain(root.object);
   }
   if (root.type !== "Identifier")
@@ -24131,7 +24141,7 @@ function suppliedMember(ref2, invocation) {
     if (!initial)
       continue;
     let current = direct(initial);
-    for (const key of path20) {
+    for (const key of path22) {
       if (key === null || key === "__proto__" || current.value.type !== "ObjectExpression" && current.value.type !== "ArrayExpression")
         return false;
       const next = property(current, key).next().value;
@@ -24314,12 +24324,12 @@ function changedReferences(declarations, targets, { calls, callTimes, returnedCo
     const frame2 = returning.findLast((entry) => entry.invocation.fn === owner2);
     const time = site.statement ? ref2.value.start : frame2 ? frame2.time : owner2 ? callTimes.get(owner2) ?? null : null;
     const slotTime = owner2 && !site.statement ? readTimes.at(owner2, ref2.value.start, time) : time;
-    const path20 = [...ref2.path.map((key) => ({ key, time: slotTime })), ...suffix];
+    const path22 = [...ref2.path.map((key) => ({ key, time: slotTime })), ...suffix];
     if (ref2.rest && suffix[0].key !== null)
-      path20[ref2.path.length] = { ...suffix[0], key: String(Number(suffix[0].key) + ref2.rest) };
+      path22[ref2.path.length] = { ...suffix[0], key: String(Number(suffix[0].key) + ref2.rest) };
     let value = ref2.value;
     while (value.type === "MemberExpression") {
-      path20.unshift({ key: memberKey(value), time: slotTime });
+      path22.unshift({ key: memberKey(value), time: slotTime });
       value = unwrapChain(value.object);
     }
     if (value.type === "Identifier" || value.type === "ThisExpression") {
@@ -24353,7 +24363,7 @@ function changedReferences(declarations, targets, { calls, callTimes, returnedCo
           if (frame3 && frame3 !== invocation)
             continue;
         }
-        follow(source.ref, path20, source, source.context ?? context, invocation === factory ? void 0 : factory);
+        follow(source.ref, path22, source, source.context ?? context, invocation === factory ? void 0 : factory);
       }
       active.delete(value);
     } else if (value.type === "CallExpression") {
@@ -24367,18 +24377,18 @@ function changedReferences(declarations, targets, { calls, callTimes, returnedCo
           continue;
         returning.push({ invocation, time, active: /* @__PURE__ */ new Set() });
         for (const result of returns)
-          follow(direct(result.expression), path20, { scopes: [...invocation.parameterScopes, ...result.around], statement: null }, invocation.context, factory);
+          follow(direct(result.expression), path22, { scopes: [...invocation.parameterScopes, ...result.around], statement: null }, invocation.context, factory);
         returning.pop();
       }
     } else if (value.type === "ConditionalExpression" || value.type === "LogicalExpression") {
       for (const source of referenceOperands(value))
-        follow(direct(source), path20, site, context, factory);
+        follow(direct(source), path22, site, context, factory);
     } else if (value.type === "SequenceExpression") {
-      follow(direct(value.expressions[value.expressions.length - 1]), path20, site, context, factory);
+      follow(direct(value.expressions[value.expressions.length - 1]), path22, site, context, factory);
     } else if (value.type === "AssignmentExpression" && value.operator === "=") {
-      follow(direct(value.right), path20, site, context, factory);
-    } else if (path20.length && (value.type === "ObjectExpression" || value.type === "ArrayExpression")) {
-      const [{ key, time: time2 }, ...rest] = path20;
+      follow(direct(value.right), path22, site, context, factory);
+    } else if (path22.length && (value.type === "ObjectExpression" || value.type === "ArrayExpression")) {
+      const [{ key, time: time2 }, ...rest] = path22;
       const sources = value.type === "ArrayExpression" && !ref2.parts ? memberSources(value, site.scopes, key, time2) : Array.from(property({ value, path: [], parts: ref2.parts }, key), (child2) => ({
         ref: child2,
         scopes: site.scopes
@@ -24880,19 +24890,19 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
     if (ref2.capture)
       return [source];
     let { value, scopes } = constantValue(ref2.value, source.scopes);
-    let path20 = ref2.path;
+    let path22 = ref2.path;
     if (value.type === "MemberExpression") {
       const object2 = constantValue(value.object, scopes);
       if (arrayChanges.has(object2.value)) {
-        path20 = [memberKey(value), ...path20];
+        path22 = [memberKey(value), ...path22];
         readTimes2 = [spreadTime(value, scopes, invocationTime), ...readTimes2];
         ({ value, scopes } = object2);
       }
     }
-    if (!path20.length || value.type !== "ArrayExpression" || seen.has(value))
+    if (!path22.length || value.type !== "ArrayExpression" || seen.has(value))
       return [source];
     seen.add(value);
-    const [key, ...suffix] = path20;
+    const [key, ...suffix] = path22;
     const [time, ...later] = readTimes2;
     const choices = [];
     for (const { ref: child2, scopes: at } of memberSources(value, scopes, key, time))
@@ -25166,12 +25176,12 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
         return containers.get(binding)?.get(name);
     }
   };
-  const callable = (expression, scopes, context, seen = /* @__PURE__ */ new Set(), frame2, path20 = []) => {
+  const callable = (expression, scopes, context, seen = /* @__PURE__ */ new Set(), frame2, path22 = []) => {
     let value = unwrapChain(expression);
-    if (path20.length && (value.type === "Identifier" || value.type === "ThisExpression")) {
+    if (path22.length && (value.type === "Identifier" || value.type === "ThisExpression")) {
       const input = containerFor(value, scopes, context);
       if (input)
-        return callable(input.value, input.scopes, root, seen, frame2, path20);
+        return callable(input.value, input.scopes, root, seen, frame2, path22);
     }
     while (value.type === "Identifier") {
       const constant2 = values.constantOf(value.name, scopes);
@@ -25186,11 +25196,11 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
             if (fromDefault && choices.length && choices.every((choice) => choice.definite))
               continue;
             const selection = ref2.path.map((key) => ({ key, time: declared2.start }));
-            choices.push(ref2.rest === void 0 ? callable(ref2.value, pattern.scopes, context, new Set(seen), frame2, [...selection, ...path20]) : UNKNOWN);
+            choices.push(ref2.rest === void 0 ? callable(ref2.value, pattern.scopes, context, new Set(seen), frame2, [...selection, ...path22]) : UNKNOWN);
           }
           return alternatives(choices);
         }
-        if (path20.length)
+        if (path22.length)
           return UNKNOWN;
         const local2 = values.functionWithScopes(value.name, scopes);
         if (local2)
@@ -25211,10 +25221,10 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
       const time = context.owner === program ? value.start : readTimes.at(context.owner, value.start, times.get(context) ?? null);
       const site = getterSites.get(value);
       const step = { key: memberKey(value), time, read: site && { site, context } };
-      return callable(value.object, scopes, context, seen, frame2, [step, ...path20]);
+      return callable(value.object, scopes, context, seen, frame2, [step, ...path22]);
     }
-    if (path20.length && (value.type === "ObjectExpression" || value.type === "ArrayExpression")) {
-      const [step, ...rest] = path20;
+    if (path22.length && (value.type === "ObjectExpression" || value.type === "ArrayExpression")) {
+      const [step, ...rest] = path22;
       if (!step.accessor) {
         for (const reads of observedMembers) {
           const keys = reads.get(value);
@@ -25250,7 +25260,7 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
       const { site, owner: owner2 } = entry;
       const evaluatedIn = owner2 === program ? root : enclosingFactory(context, owner2)?.context ?? context;
       seen.add(value);
-      if (site.bindOwner && !path20.length) {
+      if (site.bindOwner && !path22.length) {
         const caller = site.statement ? root : context.ancestors.get(value) ?? context;
         const capture = { call: value, scopes: site.scopes, statement: site.statement, caller };
         const original = callable(site.bindOwner, site.scopes, site.statement ? root : context, seen);
@@ -25277,29 +25287,29 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
         const own = produced(site, evaluatedIn, seen);
         return targets.length ? alternatives([inherited, own]) : own;
       }
-      return produced(site, evaluatedIn, seen, path20);
+      return produced(site, evaluatedIn, seen, path22);
     }
-    if (!path20.length && isFunctionNode(value))
+    if (!path22.length && isFunctionNode(value))
       return localFunction({ fn: value, scopes }, context);
     if (value.type === "ConditionalExpression" || value.type === "LogicalExpression") {
       const test = unwrapChain(value.type === "ConditionalExpression" ? value.test : value.left);
       const branches = referenceOperands(value, conditionArgument(test, scopes, frame2, values));
-      return alternatives(branches.map((expr) => callable(expr, scopes, context, new Set(seen), frame2, path20)));
+      return alternatives(branches.map((expr) => callable(expr, scopes, context, new Set(seen), frame2, path22)));
     }
     if (value.type === "SequenceExpression")
-      return callable(value.expressions[value.expressions.length - 1], scopes, context, seen, frame2, path20);
+      return callable(value.expressions[value.expressions.length - 1], scopes, context, seen, frame2, path22);
     if (value.type === "AssignmentExpression" && value.operator === "=")
-      return callable(value.right, scopes, context, seen, frame2, path20);
+      return callable(value.right, scopes, context, seen, frame2, path22);
     return UNKNOWN;
   };
-  const produced = (site, context, seen, path20 = []) => {
+  const produced = (site, context, seen, path22 = []) => {
     const choices = [];
     for (const frame2 of visit(site, context)) {
       const { candidates, complete } = returnedBy(frame2.fn);
       if (!complete || !frame2.complete)
         choices.push(UNKNOWN);
       for (const result of candidates) {
-        const choice = callable(result.expression, [...frame2.parameterScopes, ...result.around], frame2.context, new Set(seen), frame2, path20);
+        const choice = callable(result.expression, [...frame2.parameterScopes, ...result.around], frame2.context, new Set(seen), frame2, path22);
         choices.push({
           targets: choice.targets.map((target) => capturedResult(target, frame2)),
           definite: choice.definite
@@ -27497,20 +27507,20 @@ function parseModule(module) {
   }
   return parsed;
 }
-function followModule(source, name, readModule, framework, exported = "test object", path20 = [], followed = /* @__PURE__ */ new Map()) {
+function followModule(source, name, readModule, framework, exported = "test object", path22 = [], followed = /* @__PURE__ */ new Map()) {
   if (framework.isMismatched(source))
     return { exported: false, reason: null, mismatch: source };
   const module = readModule ? readModule(source) : { reason: "could not be read" };
   if ("reason" in module)
     return { exported: false, reason: module.reason };
   const key = `${module.relativeFilePath}\0${exported}\0${name}`;
-  if (path20.includes(key))
+  if (path22.includes(key))
     return { exported: false, reason: "imports it back, in a cycle" };
-  if (path20.length >= MAX_DEPTH2)
+  if (path22.length >= MAX_DEPTH2)
     return { exported: false, reason: `is more than ${MAX_DEPTH2} modules deep` };
   let result = followed.get(key);
   if (!result) {
-    result = followExports(module, name, framework, exported, [...path20, key], followed);
+    result = followExports(module, name, framework, exported, [...path22, key], followed);
     followed.set(key, result);
   }
   return result;
@@ -31119,9 +31129,9 @@ function metaIn(setting) {
 }
 function recordingSettings(project) {
   const read2 = (key) => {
-    const path20 = ["use", key];
-    const own = settingAt(project.settings, path20);
-    const setting = own && !isUnset(own) ? own : settingAt(project.config.settings, path20);
+    const path22 = ["use", key];
+    const own = settingAt(project.settings, path22);
+    const setting = own && !isUnset(own) ? own : settingAt(project.config.settings, path22);
     if (setting === null || isUnset(setting))
       return null;
     const value = metaIn(setting);
@@ -33826,9 +33836,9 @@ function pathTo(from, target) {
   if (from === target)
     return [];
   for (const child2 of childNodes(from)) {
-    const path20 = pathTo(child2, target);
-    if (path20)
-      return [child2, ...path20];
+    const path22 = pathTo(child2, target);
+    if (path22)
+      return [child2, ...path22];
   }
   return null;
 }
@@ -34382,8 +34392,8 @@ var init_dependency_hash = __esm({
           reached.push(this.reach(snapshots(uses), reached));
         const places = reached.flatMap((item) => item.places);
         const start = (place) => place.problem.node.start;
-        const path20 = (a, b) => a.relativeFilePath < b.relativeFilePath ? -1 : a.relativeFilePath > b.relativeFilePath ? 1 : 0;
-        places.sort((a, b) => path20(a, b) || start(a) - start(b));
+        const path22 = (a, b) => a.relativeFilePath < b.relativeFilePath ? -1 : a.relativeFilePath > b.relativeFilePath ? 1 : 0;
+        places.sort((a, b) => path22(a, b) || start(a) - start(b));
         for (const place of places) {
           const key = `${place.relativeFilePath}\0${start(place)}\0${place.problem.message}`;
           if (place.isQuiet || this.reported.has(key))
@@ -38566,8 +38576,8 @@ var init_extract = __esm({
         const reached = /* @__PURE__ */ new Set();
         let expanded = /* @__PURE__ */ new Map();
         let steps2 = 0;
-        const expand2 = (fn, guards, path20) => {
-          if (path20.has(fn) || exported.has(fn))
+        const expand2 = (fn, guards, path22) => {
+          if (path22.has(fn) || exported.has(fn))
             return [];
           const conditions = expanded.get(fn) ?? /* @__PURE__ */ new Set();
           const key = guards.join("\0");
@@ -38577,7 +38587,7 @@ var init_extract = __esm({
           reached.add(fn);
           return (this.effects.get(fn) ?? []).flatMap((effect) => {
             if (effect.kind === "call")
-              return expand2(effect.fn, [...guards, ...effect.guards], /* @__PURE__ */ new Set([...path20, fn]));
+              return expand2(effect.fn, [...guards, ...effect.guards], /* @__PURE__ */ new Set([...path22, fn]));
             if (effect.kind === "configure")
               return [effect];
             if (effect.kind === "run")
@@ -40145,9 +40155,9 @@ function isPrimitive2(value) {
 function isObject2(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-function objectAttr(source, path20, fallback) {
+function objectAttr(source, path22, fallback) {
   let result = source;
-  for (const key of path20.replace(/\[(\d+)\]/g, ".$1").split(".")) {
+  for (const key of path22.replace(/\[(\d+)\]/g, ".$1").split(".")) {
     if (result === null || result === void 0)
       return fallback;
     const object2 = Object(result);
@@ -40360,11 +40370,11 @@ function prettyFormatMin(value, depth = 0) {
   const keys = Object.keys(value).sort();
   return `{${keys.map((key) => `${prettyFormatMin(key)}: ${prettyFormatMin(value[key], depth + 1)}`).join(", ")}}`;
 }
-function bunProperty(row, path20) {
-  if (!path20 || /^\d/.test(path20))
+function bunProperty(row, path22) {
+  if (!path22 || /^\d/.test(path22))
     return void 0;
   let value = row;
-  for (const key of path20.split(".")) {
+  for (const key of path22.split(".")) {
     if (value === null || value === void 0)
       return BUN_INVALID_TITLE;
     const object2 = Object(value);
@@ -40384,15 +40394,15 @@ function bunCaseTitle(template, args, index, version3) {
     const char = template[at];
     if (char === "$" && first !== null && typeof first === "object") {
       BUN_KEY_PATH.lastIndex = at + 1;
-      const path20 = BUN_KEY_PATH.exec(template)?.[0] ?? "";
-      at += path20.length;
+      const path22 = BUN_KEY_PATH.exec(template)?.[0] ?? "";
+      at += path22.length;
       if (template.charCodeAt(at + 1) > 127)
         return null;
-      const value = bunProperty(first, path20);
+      const value = bunProperty(first, path22);
       if (value === BUN_INVALID_TITLE)
         return value;
       if (value === void 0 || value === null) {
-        out += "$" + path20;
+        out += "$" + path22;
         at++;
       } else if (typeof value === "string")
         out += quotes ? JSON.stringify(value) : value.toWellFormed();
@@ -41416,13 +41426,13 @@ var init_jest = __esm({
           return { kind: "other" };
         const isTable = (link, index) => link.name === "each" && index === links2.length - 1;
         const called = (link) => link.args !== null || link.template !== null;
-        const path20 = links2.map((link) => link.name).join(".");
+        const path22 = links2.map((link) => link.name).join(".");
         const isTooNew = links2.some((link) => link.name === "failing") && !atLeast(this.file.version, 28, 0);
-        const valid = CHAINS[kind].has(path20) && !isTooNew && links2.every((link, index) => called(link) === isTable(link, index));
+        const valid = CHAINS[kind].has(path22) && !isTooNew && links2.every((link, index) => called(link) === isTable(link, index));
         if (valid)
           return this.declaration(call, kind, links2, context);
         const callee = snippet(text2(this.file, call.callee));
-        const reason = isTooNew && CHAINS[kind].has(path20) ? "needs Jest 28 or newer" : "is not part of Jest's API";
+        const reason = isTooNew && CHAINS[kind].has(path22) ? "needs Jest 28 or newer" : "is not part of Jest's API";
         const refusal = problem("invalid-chain", call, `${callee} ${reason}; the call throws, and Jest fails the file.`, callee);
         return refused(call, refusal, context, () => this.declaration(call, kind, [], context));
       }
@@ -44336,11 +44346,96 @@ function resolveRoot(value) {
   }
   return root;
 }
+function workspaceSummary(inventories, fileCount) {
+  return summarize(fileCount, inventories.flatMap((inventory) => inventory.suites), inventories.flatMap((inventory) => inventory.tests), inventories.flatMap((inventory) => inventory.diagnostics));
+}
+function reconcileWorkspace(inventories) {
+  const ranks = inventories.map((inventory) => {
+    const about = (code2) => new Set(inventory.diagnostics.filter((diagnostic) => diagnostic.code === code2).map((d) => d.relativeFilePath));
+    const mismatched = about("framework-mismatch");
+    const notRun = about("file-not-run");
+    const map2 = /* @__PURE__ */ new Map();
+    for (const file of inventory.files) {
+      const rank = mismatched.has(file.relativeFilePath) || file.testCount === 0 ? 0 : notRun.has(file.relativeFilePath) ? 1 : file.config === null ? 2 : 3;
+      map2.set(file.relativeFilePath, rank);
+    }
+    return map2;
+  });
+  const best = /* @__PURE__ */ new Map();
+  const owner2 = /* @__PURE__ */ new Map();
+  for (const [index, map2] of ranks.entries()) {
+    for (const [file, rank] of map2) {
+      if (rank > (best.get(file) ?? 0)) {
+        best.set(file, rank);
+        owner2.set(file, index);
+      }
+    }
+  }
+  return inventories.map((inventory, index) => {
+    const ownRanks = ranks[index];
+    const dropped = /* @__PURE__ */ new Set();
+    for (const [file, rank] of ownRanks) {
+      const winner = best.get(file) ?? 0;
+      if (winner > 0 && (rank < winner || owner2.get(file) !== index))
+        dropped.add(file);
+    }
+    if (dropped.size === 0)
+      return inventory;
+    const files = inventory.files.filter((file) => !dropped.has(file.relativeFilePath));
+    const usedConfigs = new Set(files.map((file) => file.config));
+    const configs = inventory.configs.filter((config) => usedConfigs.has(config.relativeFilePath));
+    const suites = inventory.suites.filter((suite) => !dropped.has(suite.relativeFilePath));
+    const tests = inventory.tests.filter((test) => !dropped.has(test.relativeFilePath));
+    const diagnostics = inventory.diagnostics.filter((diagnostic) => !dropped.has(diagnostic.relativeFilePath));
+    const summary = summarize(files.length, suites, tests, diagnostics);
+    return { ...inventory, summary, configs, files, suites, tests, diagnostics };
+  });
+}
 function discoverRunners(options = {}) {
   const checked = checkObject(options, "options");
   const ignore = checkStrings(checked.ignore, "options.ignore", false);
   const root = resolveRoot(checked.root);
   return detectFrameworks(root, ignore);
+}
+async function scanWorkspace(options = {}) {
+  const checked = checkObject(options, "options");
+  const patterns2 = checked.patterns === void 0 ? void 0 : checkStrings(checked.patterns, "options.patterns", true);
+  const ignore = checkStrings(checked.ignore, "options.ignore", false);
+  const comments = checkComments(checked.comments, "options.comments");
+  const expandCases = checkFlag(checked.expandCases, "options.expandCases");
+  const testPackages = checkStrings(checked.testPackages, "options.testPackages", false, "package names");
+  const assertionHelpers = checkStrings(checked.assertionHelpers, "options.assertionHelpers", false, "assertion helper names");
+  const signal = checkSignal(checked.signal, "options.signal");
+  signal?.throwIfAborted();
+  const root = resolveRoot(checked.root);
+  const frameworks = checked.frameworks === void 0 ? detectFrameworks(root, ignore) : checkFrameworks(checked.frameworks, "options.frameworks");
+  const sharedReader = moduleResolver(root);
+  const inventories = [];
+  for (const framework of frameworks) {
+    signal?.throwIfAborted();
+    const runnerOptions = {
+      root,
+      framework,
+      patterns: patterns2,
+      ignore,
+      comments,
+      expandCases,
+      testPackages,
+      assertionHelpers,
+      signal: signal ?? void 0
+    };
+    sharedModuleResolvers.set(runnerOptions, sharedReader);
+    inventories.push(await scan(runnerOptions));
+  }
+  const reconciled = inventories.length > 1 ? reconcileWorkspace(inventories) : inventories;
+  const uniqueFiles = new Set(reconciled.flatMap((inventory) => inventory.files.map((file) => file.relativeFilePath)));
+  return {
+    schemaVersion: 1,
+    tool: { name: "test-inventory", version: toolVersion },
+    frameworks,
+    summary: workspaceSummary(reconciled, uniqueFiles.size),
+    inventories: reconciled
+  };
 }
 var init_workspace = __esm({
   async "node_modules/test-inventory/dist/workspace.js"() {
@@ -46838,28 +46933,52 @@ var init_dist3 = __esm({
 // src/discover.ts
 var discover_exports = {};
 __export(discover_exports, {
-  discover: () => discover
+  SKIPPED_FOLDERS: () => SKIPPED_FOLDERS,
+  discover: () => discover,
+  ignoreMatcher: () => ignoreMatcher,
+  ignoredGlobs: () => ignoredGlobs
 });
 import { readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
 import path17 from "node:path";
-function discover(root, testPackages = []) {
-  const runners = new Set(discoverRunners({ root, ignore: IGNORED_GLOBS }));
+function ignoredGlobs(ignore = []) {
+  return [...BUILD_GLOBS, ...expandIgnore(ignore)];
+}
+function expandIgnore(ignore) {
+  return ignore.flatMap((pattern) => {
+    const glob2 = pattern.replace(/^\.\//, "");
+    if (glob2.endsWith("/**")) return [glob2, glob2.slice(0, -3)];
+    const plain = glob2.endsWith("/") ? glob2.slice(0, -1) : glob2;
+    return [plain, `${plain}/**`];
+  });
+}
+function ignoreMatcher(ignore = []) {
+  const globs = expandIgnore(ignore);
+  const undotted = (value) => value.replace(/(^|\/)\./g, "$1");
+  return (relativePath) => globs.some(
+    (glob2) => path17.posix.matchesGlob(relativePath, glob2) || path17.posix.matchesGlob(undotted(relativePath), undotted(glob2))
+  );
+}
+function discover(root, testPackages = [], ignore = []) {
+  const declared2 = new Set(discoverRunners({ root, ignore: ignoredGlobs(ignore) }));
+  const imports = /* @__PURE__ */ new Set();
   const customPackages = new Set(testPackages);
+  const isIgnored = ignoreMatcher(ignore);
   const files = [];
   const walk = (folder) => {
     for (const item of readdirSync6(folder, { withFileTypes: true })) {
       if (SKIPPED_FOLDERS.has(item.name)) continue;
       const file = path17.join(folder, item.name);
+      const relative3 = path17.relative(root, file).replaceAll("\\", "/");
+      if (isIgnored(relative3)) continue;
       if (item.isDirectory()) {
         walk(file);
         continue;
       }
       if (!item.isFile() || !SOURCE4.test(item.name)) continue;
-      const relative3 = path17.relative(root, file).replaceAll("\\", "/");
       const code2 = readFileSync8(file, "utf8");
       const specifiers = [...code2.matchAll(IMPORTS)].map((match2) => match2[1]);
       const imported = specifiers.flatMap((specifier) => RUNNER_IMPORTS.get(specifier) ?? []);
-      for (const runner of imported) if (runner === "node" || runner === "bun") runners.add(runner);
+      for (const runner of imported) if (runner === "node" || runner === "bun") imports.add(runner);
       const importsCustom = customPackages.size > 0 && specifiers.some((specifier) => customPackages.has(specifier));
       if ((TEST_PATH.test(relative3) || imported.length > 0 || importsCustom) && DECLARES.test(code2)) {
         files.push(relative3);
@@ -46867,9 +46986,13 @@ function discover(root, testPackages = []) {
     }
   };
   walk(root);
-  return { runners: [...runners].sort(), files: files.sort() };
+  return {
+    runners: [.../* @__PURE__ */ new Set([...declared2, ...imports])].sort(),
+    importedOnly: [...imports].filter((runner) => !declared2.has(runner)).sort(),
+    files: files.sort()
+  };
 }
-var RUNNER_IMPORTS, SKIPPED_FOLDERS, IGNORED_GLOBS, TEST_PATH, SOURCE4, DECLARES, IMPORTS;
+var RUNNER_IMPORTS, BUILD_FOLDERS2, SKIPPED_FOLDERS, BUILD_GLOBS, TEST_PATH, SOURCE4, DECLARES, IMPORTS;
 var init_discover = __esm({
   async "src/discover.ts"() {
     "use strict";
@@ -46892,7 +47015,7 @@ var init_discover = __esm({
       ["node:test", "node"],
       ["bun:test", "bun"]
     ]);
-    SKIPPED_FOLDERS = /* @__PURE__ */ new Set([
+    BUILD_FOLDERS2 = [
       "node_modules",
       ".git",
       "vendor",
@@ -46904,8 +47027,17 @@ var init_discover = __esm({
       ".svelte-kit",
       ".turbo",
       "out"
+    ];
+    SKIPPED_FOLDERS = /* @__PURE__ */ new Set([
+      ...BUILD_FOLDERS2,
+      "examples",
+      "fixtures",
+      "__fixtures__",
+      "templates",
+      "__mocks__",
+      "benchmarks"
     ]);
-    IGNORED_GLOBS = [...SKIPPED_FOLDERS].map((folder) => `**/${folder}/**`);
+    BUILD_GLOBS = BUILD_FOLDERS2.map((folder) => `**/${folder}/**`);
     TEST_PATH = /(?:^|\/)(?:__tests__|tests?|specs?|e2e|cypress)\/|[._-](?:test|spec|e2e|cy)\.[cm]?[jt]sx?$|Spec\.js$/;
     SOURCE4 = /\.[cm]?[jt]sx?$/;
     DECLARES = /\b(?:test|it|describe|suite|specify|context)\b/;
@@ -46913,11 +47045,429 @@ var init_discover = __esm({
   }
 });
 
+// src/workflow-guardrails.ts
+import { existsSync as existsSync7, readdirSync as readdirSync7, readFileSync as readFileSync9 } from "node:fs";
+import path18 from "node:path";
+function testCommands(line) {
+  return line.split(/&&|[;|]/).filter((part2) => !INSTALLS.test(part2) && !/^\s*(?:echo|printf)\b/.test(part2)).flatMap((part2) => TEST_COMMAND.exec(part2)?.[0] ?? []).map((command) => command.startsWith("node") ? "node --test" : command.replace(/\s+/g, " "));
+}
+function masksFailure(command) {
+  return command.split(/[;\n]/).some((part2) => {
+    const mask = part2.search(/\|\|\s*(?:true|:|exit\s+0)(?![\w-])/);
+    return mask !== -1 && testCommands(part2.slice(0, mask)).length > 0;
+  });
+}
+function stripHashComments(source) {
+  return source.replace(/"(?:\\.|[^"\\\n])*"?|'[^'\n]*'|(^|\s)#[^\n]*/gm, (match2, before) => before ?? match2);
+}
+function weakeningOf(setting, line) {
+  if (/^continue-on-error\s*:\s*true$/.test(setting)) return { reason: "now runs with continue-on-error: true", line };
+  if (/^if\s*:\s*["']?(?:false|\$\{\{\s*false\s*\}\})["']?$/.test(setting))
+    return { reason: "is now turned off with if: false", line };
+  return null;
+}
+function testRuns(file, text3) {
+  const found = [];
+  let inJobs = false;
+  let isRun = false;
+  let jobIndent = 0;
+  let keyIndent = 0;
+  let stepIndent = Infinity;
+  let job = {};
+  let step = {};
+  for (const [index, raw] of stripHashComments(text3).split("\n").entries()) {
+    let content = raw.trim();
+    let indent = raw.length - raw.trimStart().length;
+    if (content === "") continue;
+    if (indent === 0) {
+      inJobs = /^["']?jobs["']?\s*:/.test(content);
+      jobIndent = 0;
+      continue;
+    }
+    if (!inJobs) continue;
+    jobIndent ||= indent;
+    if (indent === jobIndent) {
+      job = {};
+      keyIndent = 0;
+      continue;
+    }
+    keyIndent ||= indent;
+    const dash = /^-\s+/.exec(content)?.[0];
+    if (indent === keyIndent && !dash) {
+      Object.assign(job, weakeningOf(content, index + 1));
+      stepIndent = Infinity;
+      isRun = false;
+      continue;
+    }
+    if (dash && indent < stepIndent) {
+      step = {};
+      indent += dash.length;
+      stepIndent = indent;
+      content = content.slice(dash.length);
+    }
+    if (indent === stepIndent) {
+      isRun = /^run\s*:/.test(content);
+      Object.assign(step, weakeningOf(content, index + 1));
+    }
+    if (!isRun) continue;
+    const reason = masksFailure(content) ? "now passes when its tests fail (|| true)" : passesWithoutTests(content) ? "now passes when it finds no tests (--passWithNoTests)" : null;
+    for (const command of testCommands(content.replace(/^run\s*:/, "")))
+      found.push({ command, own: reason === null ? null : { reason, line: index + 1 }, step, job });
+  }
+  const isWeakness = (value) => value?.reason !== void 0;
+  return found.map(({ command, own, step: step2, job: job2 }) => ({
+    file,
+    command,
+    weakness: [own, step2, job2].find(isWeakness) ?? null
+  }));
+}
+function workflowsIn(root, isIgnored) {
+  const folder = path18.join(root, FOLDER);
+  if (!existsSync7(folder)) return /* @__PURE__ */ new Map();
+  return new Map(
+    readdirSync7(folder, { withFileTypes: true }).filter((entry) => entry.isFile() && /\.ya?ml$/.test(entry.name)).map((entry) => `${FOLDER}/${entry.name}`).filter((file) => !isIgnored(file)).sort().map((file) => [file, readFileSync9(path18.join(root, file), "utf8")])
+  );
+}
+function workflowGuardrails(baseRoot, headRoot, isIgnored) {
+  const [before, after] = [baseRoot, headRoot].map((root) => workflowsIn(root, isIgnored));
+  const [was, now] = [before, after].map((files) => [...files].flatMap(([file, text3]) => testRuns(file, text3)));
+  const linesOf = (files) => [...files.values()].flatMap(
+    (text3) => stripHashComments(text3).split("\n").map((line) => line.trim())
+  );
+  const known = new Set(linesOf(before));
+  const commands = new Set(was.map((run) => run.command));
+  const replaced = linesOf(after).some(
+    (line) => !known.has(line) && MAY_RUN_TESTS.test(line) && /^(?:-\s+)?(?:run|uses)\s*:|^[^:]*$/.test(line) && !/^(?:-\s+)?(?:run\s*:\s*)?(?:echo|printf)\b/.test(line) && !testCommands(line).some((command) => commands.has(command))
+  );
+  const findings = [];
+  for (const command of commands) {
+    const [old, current] = [was, now].map((runs) => runs.filter((run) => run.command === command));
+    const strong = (runs) => runs.filter((run) => run.weakness === null).length;
+    let lost = strong(old) - strong(current);
+    const earlier = old.map((run) => `${run.file}\0${run.weakness?.reason}`);
+    for (const { file, weakness } of current) {
+      if (lost <= 0 || weakness === null) continue;
+      const same = earlier.indexOf(`${file}\0${weakness.reason}`);
+      if (same !== -1) {
+        earlier.splice(same, 1);
+        continue;
+      }
+      lost--;
+      findings.push({ file, line: weakness.line, reason: `"${command}" ${weakness.reason}` });
+    }
+    if (lost <= 0 || replaced) continue;
+    const countIn = (runs, file) => runs.filter((run) => run.file === file).length;
+    const from = old.find(({ file }) => countIn(old, file) > countIn(current, file));
+    const text3 = after.get(from.file);
+    const line = text3 === void 0 ? 0 : text3.split("\n").findIndex((entry) => /^["']?jobs\b/.test(entry)) + 1;
+    findings.push({ file: from.file, line, reason: `"${command}" is no longer run` });
+  }
+  return findings;
+}
+var FOLDER, TEST_COMMAND, INSTALLS, MAY_RUN_TESTS, passesWithoutTests;
+var init_workflow_guardrails = __esm({
+  "src/workflow-guardrails.ts"() {
+    "use strict";
+    FOLDER = ".github/workflows";
+    TEST_COMMAND = /\b(?:npm|pnpm|yarn|bun)(?:\s+-\S+){0,10}\s+(?:run\s+)?test(?::[\w:-]+)?(?![\w-])|\b(?:turbo|nx)\s+(?:run\s+)?test(?![\w-])|\b(?:playwright\s+test|cypress\s+run|vitest|jest|mocha|jasmine|wdio)(?![\w-])|\bnode\s(?:[^\n]{0,500}\s)?--test\b/;
+    INSTALLS = /\b(?:npm|pnpm|yarn|bun)\s+(?:install|i|add|ci)\b/;
+    MAY_RUN_TESTS = /test|spec|e2e|check|verify|\bci\b|uses:\s*\.\//i;
+    passesWithoutTests = (command) => /--(?:passWithNoTests|pass-with-no-tests)\b/.test(command);
+  }
+});
+
+// src/guardrails.ts
+import { existsSync as existsSync8, readdirSync as readdirSync8, readFileSync as readFileSync10 } from "node:fs";
+import path19 from "node:path";
+function stripCodeComments(source) {
+  return source.replace(
+    /"(?:\\[^]|[^"\\\n])*"?|'(?:\\[^]|[^'\\\n])*'?|`(?:\\[^]|[^`\\])*`?|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$)/g,
+    (match2) => match2.startsWith("/") ? match2.replace(/[^\n]+/g, "") : match2
+  );
+}
+function lineAt(text3, index) {
+  let line = 1;
+  for (let at = text3.indexOf("\n"); at !== -1 && at < index; at = text3.indexOf("\n", at + 1)) line++;
+  return line;
+}
+function valueAt(text3, index) {
+  let depth = 0;
+  let end = index;
+  for (; end < text3.length && end < index + 200; end++) {
+    const character = text3[end];
+    if ("([{".includes(character)) depth++;
+    else if (")]}".includes(character) && --depth < 0) break;
+    else if (depth === 0 && ",;".includes(character)) break;
+  }
+  return text3.slice(index, end).trim();
+}
+function objectSettings(text3) {
+  const settings = /* @__PURE__ */ new Map();
+  const keys = [];
+  let key = "";
+  let [line, lineStart] = [1, 0];
+  const tokens = /(?:"((?:\\[^]|[^"\\\n])*)"?|'((?:\\[^]|[^'\\\n])*)'?|([\w$-]+))(\s*:)?|`(?:\\[^]|[^`\\])*`?|[{}[\],]/g;
+  for (const match2 of text3.matchAll(tokens)) {
+    const [token, double, single, bare, colon] = match2;
+    if (token === "{" || token === "[") {
+      keys.push(key);
+      key = "";
+    } else if (token === "}" || token === "]") {
+      keys.pop();
+      key = "";
+    } else if (token === ",") key = "";
+    else if (colon) {
+      key = [double, single, bare].join("").slice(0, KEY_LIMIT);
+      if (keys.length > DEPTH_LIMIT) continue;
+      const name = [...keys, key].filter(Boolean).join(".");
+      line += lineAt(text3.slice(lineStart, match2.index), Infinity) - 1;
+      lineStart = match2.index;
+      const setting = { value: valueAt(text3, match2.index + token.length), line };
+      const same = settings.get(name);
+      if (same) same.push(setting);
+      else settings.set(name, [setting]);
+    }
+  }
+  return settings;
+}
+function lineSettings(text3) {
+  const settings = /* @__PURE__ */ new Map();
+  let section = "";
+  for (const [index, line] of text3.split("\n").entries()) {
+    const header = /^\s*\[([\w.]+)\]\s*$/.exec(line);
+    if (header) section = `${header[1]}.`;
+    const entry = /^\s*["']?([\w-]+)["']?\s*[:=]\s*(\S.*)$/.exec(line);
+    if (entry) settings.set(section + entry[1], [{ value: entry[2].trim(), line: index + 1 }]);
+  }
+  return settings;
+}
+function parseConfig(file, { runner, source }) {
+  const isLines = /\.(?:ya?ml|toml)$/.test(file) || /^\s*[\w-]+\s*:/.test(source);
+  const text3 = isLines ? stripHashComments(source) : stripCodeComments(source);
+  return { runner, text: text3, settings: isLines ? lineSettings(text3) : objectSettings(text3) };
+}
+function configsIn(root, scopeDir, isIgnored) {
+  const configs = /* @__PURE__ */ new Map();
+  const walk = (folder) => {
+    for (const entry of readdirSync8(path19.join(root, scopeDir, folder), { withFileTypes: true })) {
+      const relative3 = path19.posix.join(folder, entry.name);
+      if (isIgnored(relative3)) continue;
+      if (entry.isDirectory()) {
+        if (!SKIPPED_FOLDERS.has(entry.name) && !entry.name.startsWith(".")) walk(relative3);
+        continue;
+      }
+      const name = entry.isFile() && CONFIG_NAME.exec(entry.name);
+      if (!name) continue;
+      const file = path19.posix.join(scopeDir, relative3);
+      const source = readFileSync10(path19.join(root, file), "utf8");
+      configs.set(file, { runner: name.slice(1).find(Boolean), source });
+    }
+  };
+  if (existsSync8(path19.join(root, scopeDir))) walk("");
+  return configs;
+}
+function thresholdsOf({ runner, settings }) {
+  const thresholds = /* @__PURE__ */ new Map();
+  for (const [key, entries] of settings) {
+    const parts = key.split(".");
+    const at = parts.findIndex((part2) => part2 === "thresholds" || part2 === "coverageThreshold");
+    const isCoverageTool = runner === "ny" || runner === "c8" || /^(?:nyc|c8)\./.test(key);
+    if (at === -1 && !isCoverageTool) continue;
+    const name = parts.at(-1);
+    const scope = isCoverageTool ? [] : parts.slice(at + 1, -1);
+    for (const { value, line } of entries) {
+      const number = /^-?\d+(?:\.\d+)?$/.test(value) ? Number(value) : null;
+      if (COVERAGE_METRICS.includes(name)) thresholds.set([...scope, name].join("."), { value: number, line });
+      else if (name === "100" && value === "true")
+        for (const metric of COVERAGE_METRICS) thresholds.set([...scope, metric].join("."), { value: 100, line });
+    }
+  }
+  return thresholds;
+}
+function retriesOf(config) {
+  const name = RETRY_SETTINGS[config.runner];
+  let most = { count: 0, line: 1 };
+  if (!name) return most;
+  for (const [key, entries] of matching(config, name)) {
+    if (config.settings.has(`${key}.runMode`)) continue;
+    for (const { value, line } of entries) {
+      const [, only, first, second] = /^(?:(\d+)|[^?:]+\?\s*(\d+)\s*:\s*(\d+))$/.exec(value) ?? [];
+      const count2 = only ? Number(only) : Math.max(Number(first), Number(second));
+      if (Number.isNaN(count2)) return null;
+      if (count2 > most.count) most = { count: count2, line };
+    }
+  }
+  return most;
+}
+function lineOf(text3, pattern) {
+  return lineAt(text3, Math.max(0, text3.search(pattern)));
+}
+function compareConfig(file, was, now, others, push) {
+  const mayInherit = now !== void 0 && composes(now) > composes(was);
+  const before = thresholdsOf(was);
+  const after = now ? thresholdsOf(now) : /* @__PURE__ */ new Map();
+  const elsewhere = others.map(thresholdsOf);
+  const unread = now !== void 0 && after.size === 0 && /\b(?:thresholds|coverageThreshold)\b/.test(now.text);
+  for (const [name, { value: old2 }] of before) {
+    if (old2 === null) continue;
+    const found = after.get(name);
+    if (found) {
+      if (found.value !== null && found.value < old2 && found.value < 0 === old2 < 0)
+        push(
+          "coverage-lowered",
+          file,
+          found.line,
+          `Lowered the ${name} coverage threshold from ${old2} to ${found.value}`
+        );
+      continue;
+    }
+    const moved = [...others, now].some((config) => config?.runner === "package" && THRESHOLD_FLAG.test(config.text)) || elsewhere.some((config) => config.has(name) && (config.get(name)?.value ?? old2) >= old2);
+    if (mayInherit || unread || moved) continue;
+    const line = now ? lineOf(now.text, /\b(?:thresholds|coverageThreshold|coverage)\b/) : 0;
+    push("coverage-lowered", file, line, `Removed the ${name} coverage threshold of ${old2}`);
+  }
+  if (!now) return;
+  const off = matching(now, FORBID_ONLY).flatMap(([, entries]) => entries.filter(({ value }) => value === "false"));
+  if (hasForbidOnly(was) && !setsForbidOnly(now)) {
+    if (off.length > 0) push("forbid-only-disabled", file, off[0].line, "Set forbidOnly to false");
+    else if (!mayInherit && !/\bforbidOnly\b/.test(now.text) && !others.some(setsForbidOnly))
+      push("forbid-only-disabled", file, 1, "Removed forbidOnly");
+  }
+  const allowed = (config) => matching(config, ALLOW_ONLY).flatMap(([, entries]) => entries.filter(({ value }) => value === "true"));
+  if (allowed(now).length > 0 && allowed(was).length === 0)
+    push("forbid-only-disabled", file, allowed(now)[0].line, "Set allowOnly to true");
+  const [old, next] = [retriesOf(was), retriesOf(now)];
+  if (old && next && next.count > old.count && !(old.count === 0 && composes(was) > 0))
+    push("retries-raised", file, next.line, `Raised test retries from ${old.count} to ${next.count}`);
+}
+function scriptsOf(config) {
+  try {
+    const { scripts } = JSON.parse(config.text);
+    return new Map(
+      Object.entries(scripts ?? {}).filter((entry) => typeof entry[1] === "string")
+    );
+  } catch {
+    return /* @__PURE__ */ new Map();
+  }
+}
+function compareScripts(file, was, now, others, push) {
+  const after = scriptsOf(now);
+  const commands = [...after.values()];
+  const from = Math.max(0, now.text.search(/"scripts"\s*:/));
+  for (const [name, old] of scriptsOf(was)) {
+    if (!/^test$|^test:|:test$/.test(name) || isNoop(old)) continue;
+    const command = after.get(name);
+    const line = lineAt(now.text, Math.max(from, now.text.indexOf(JSON.stringify(name), from)));
+    if (command === void 0) {
+      if ((name === "test" || testCommands(old).length > 0) && !commands.some((other) => other.includes(old)))
+        push("script-weakened", file, line, `Removed the "${name}" script`);
+      continue;
+    }
+    if (isNoop(command)) push("script-weakened", file, line, `The "${name}" script no longer runs anything`);
+    else if (testCommands(old).length > 0 && testCommands(command).length === 0 && !MAY_RUN_TESTS2.test(command))
+      push("script-weakened", file, line, `The "${name}" script no longer runs tests`);
+    if (masksFailure(command) && !masksFailure(old))
+      push("script-weakened", file, line, `The "${name}" script passes when its tests fail (|| true)`);
+    if (passesWithoutTests(command) && !passesWithoutTests(old))
+      push("script-weakened", file, line, `The "${name}" script passes when it finds no tests (--passWithNoTests)`);
+    if (FORBID_ONLY_FLAG.test(old) && !setsForbidOnly(now) && !others.some(setsForbidOnly))
+      push("forbid-only-disabled", file, line, `Removed --forbid-only from the "${name}" script`);
+  }
+}
+function raisedRetries(base, head, diffs) {
+  const configs = (scan2) => new Map(
+    Object.values(scan2.inventories).flatMap(({ files }) => files.map((file) => [file.relativeFilePath, file.config]))
+  );
+  const [before, after] = [configs(base), configs(head)];
+  const raised = /* @__PURE__ */ new Map();
+  for (const { before: was, after: now } of diffs.flatMap((diff) => diff.changes)) {
+    if (now?.retriesSource !== "config" || now.retries === null || was === null) continue;
+    if (was.retries === null && was.retriesSource !== null) continue;
+    const config = after.get(now.relativeFilePath);
+    const old = was.retries ?? 0;
+    if (before.get(was.relativeFilePath) !== config || now.retries <= old) continue;
+    if (config && now.retries > (raised.get(config)?.[1] ?? 0)) raised.set(config, [old, now.retries]);
+  }
+  return raised;
+}
+function detectGuardrails(base, head, diffs, { scopeDir = "", ignore } = {}) {
+  const findings = [];
+  const push = (kind, file, line, reason) => {
+    findings.push({
+      kind,
+      file,
+      line,
+      reason: reason.length > REASON_LIMIT ? `${reason.slice(0, REASON_LIMIT)}\u2026` : reason
+    });
+  };
+  const isIgnored = ignoreMatcher(ignore);
+  const [before, after] = [base.root, head.root].map((root) => configsIn(root, scopeDir, isIgnored));
+  const edited = new Map(
+    [...after].filter(([file, config]) => before.get(file)?.source !== config.source).map(([file, config]) => [file, parseConfig(file, config)])
+  );
+  for (const [file, config] of before) {
+    const now = edited.get(file);
+    if (!now && after.has(file)) continue;
+    const manifest = path19.posix.join(path19.posix.dirname(file), "package.json");
+    if (!now && before.has(manifest) && !after.has(manifest)) continue;
+    const was = parseConfig(file, config);
+    const others = [...edited].filter(([other]) => other !== file).map(([, other]) => other);
+    compareConfig(file, was, now, others, push);
+    if (now?.runner === "package") compareScripts(file, was, now, others, push);
+  }
+  const reported = new Set(findings.filter(({ kind }) => kind === "retries-raised").map(({ file }) => file));
+  for (const [config, [from, to]] of raisedRetries(base, head, diffs)) {
+    if (!reported.has(config)) push("retries-raised", config, 1, `Raised test retries from ${from} to ${to}`);
+  }
+  if (scopeDir === "") {
+    for (const { file, line, reason } of workflowGuardrails(base.root, head.root, isIgnored))
+      push("workflow-weakened", file, line, reason);
+  }
+  return findings.sort(
+    (a, b) => a.file.localeCompare(b.file, "en") || a.line - b.line || a.kind.localeCompare(b.kind, "en") || a.reason.localeCompare(b.reason, "en")
+  );
+}
+var CONFIG_NAME, COVERAGE_METRICS, RETRY_SETTINGS, FORBID_ONLY, ALLOW_ONLY, COMPOSES, REASON_LIMIT, DEPTH_LIMIT, KEY_LIMIT, matching, THRESHOLD_FLAG, composes, FORBID_ONLY_FLAG, hasForbidOnly, setsForbidOnly, MAY_RUN_TESTS2, isNoop;
+var init_guardrails2 = __esm({
+  async "src/guardrails.ts"() {
+    "use strict";
+    await init_discover();
+    init_workflow_guardrails();
+    CONFIG_NAME = /^(?:(playwright|vitest|vite|jest|cypress)(?:[.-]\w+)*\.config(?:\.\w+)*\.(?:[cm]?[jt]s|json)|(wdio)(?:[.-]\w+)*\.conf(?:\.\w+)*\.[cm]?[jt]s|\.(mocha|ny|c8)c?rc(?:\.(?:[cm]?js|ya?ml|jsonc?))?|(bunfig)\.toml|(package)\.json)$/;
+    COVERAGE_METRICS = ["lines", "functions", "branches", "statements"];
+    RETRY_SETTINGS = {
+      playwright: /(?:^|\.)retries$/,
+      vitest: /(?:^|\.)test\.retry$/,
+      vite: /(?:^|\.)test\.retry$/,
+      cypress: /(?:^|\.)retries(?:\.runMode)?$/,
+      wdio: /(?:^|\.)(?:specFileRetries|mochaOpts\.retries)$/,
+      mocha: /(?:^|\.)retries$/,
+      bunfig: /^test\.retry$/,
+      package: /^mocha\.retries$/
+    };
+    FORBID_ONLY = /(?:^|\.)(?:forbidOnly|forbid-only)$/;
+    ALLOW_ONLY = /(?:^|\.)allowOnly$/;
+    COMPOSES = /\.\.\.(?!devices\b)|\bmergeConfig\b|\bextends?\b|\bpreset\b/g;
+    REASON_LIMIT = 200;
+    [DEPTH_LIMIT, KEY_LIMIT] = [12, 200];
+    matching = (config, name) => [...config.settings].filter(([key]) => name.test(key));
+    THRESHOLD_FLAG = /--(?:test-coverage-|coverage\.thresholds?\.)?(?:lines|functions|branches|statements)\b|--(?:check-coverage|coverageThreshold)\b/;
+    composes = (config) => [...config.text.matchAll(COMPOSES)].length;
+    FORBID_ONLY_FLAG = /--(?:test-)?forbid-only\b/;
+    hasForbidOnly = (config) => matching(config, FORBID_ONLY).some(([, entries]) => entries.some(({ value }) => value !== "false"));
+    setsForbidOnly = (config) => hasForbidOnly(config) || config.runner === "package" && FORBID_ONLY_FLAG.test(config.text);
+    MAY_RUN_TESTS2 = /test|spec|e2e|check|verify|\b(?:ava|tap|uvu|karma|turbo|nx|lerna|wireit|moon|make|just|gulp|grunt|run-[sp]|npm-run-all)\b|\.(?:[cm]?[jt]s|sh)\b/i;
+    isNoop = (command) => /^\s*(?:true|:|exit\s+0|echo\b[^|&;]*)?\s*$/.test(command);
+  }
+});
+
 // src/statuses.ts
-function fileStatuses(inventories) {
+function fileStatuses(inventories, importedOnly = []) {
   const collected = /* @__PURE__ */ new Set();
   const maybeCollected = /* @__PURE__ */ new Set();
   const notRun = /* @__PURE__ */ new Set();
+  const refusedAsOwn = /* @__PURE__ */ new Set();
+  const importedMay = /* @__PURE__ */ new Set();
   for (const inventory of Object.values(inventories)) {
     const refused2 = /* @__PURE__ */ new Set();
     const mismatched = /* @__PURE__ */ new Set();
@@ -46925,17 +47475,21 @@ function fileStatuses(inventories) {
       if (diagnostic.code === "file-not-run") refused2.add(diagnostic.relativeFilePath);
       if (diagnostic.code === "framework-mismatch") mismatched.add(diagnostic.relativeFilePath);
     }
-    for (const file of refused2) notRun.add(file);
+    for (const file of refused2) {
+      notRun.add(file);
+      if (!mismatched.has(file)) refusedAsOwn.add(file);
+    }
+    const claimed = importedOnly.includes(inventory.framework) ? importedMay : maybeCollected;
     for (const file of inventory.files) {
       if (file.testCount === 0 || refused2.has(file.relativeFilePath) || mismatched.has(file.relativeFilePath)) continue;
-      (file.config === null ? maybeCollected : collected).add(file.relativeFilePath);
+      (file.config === null ? claimed : collected).add(file.relativeFilePath);
     }
   }
   const statuses = /* @__PURE__ */ new Map();
   for (const file of notRun) {
     statuses.set(
       file,
-      collected.has(file) ? "collected-by-another-runner" : FIXTURE_PATH.test(file) ? "fixture" : TYPE_TEST2.test(file) ? "type-test" : maybeCollected.has(file) ? "runner-without-config" : "wont-run"
+      collected.has(file) ? "collected-by-another-runner" : FIXTURE_PATH.test(file) ? "fixture" : TYPE_TEST2.test(file) ? "type-test" : maybeCollected.has(file) || importedMay.has(file) && !refusedAsOwn.has(file) ? "runner-without-config" : "wont-run"
     );
   }
   return statuses;
@@ -46959,8 +47513,8 @@ __export(sections_exports, {
   sectionsOf: () => sectionsOf,
   turnedOffCount: () => turnedOffCount
 });
-import { existsSync as existsSync7 } from "node:fs";
-import path18 from "node:path";
+import { existsSync as existsSync9 } from "node:fs";
+import path20 from "node:path";
 function emptyInventory(template) {
   return {
     ...template,
@@ -47005,7 +47559,7 @@ function rowsOf(tests) {
   }
   return rows.sort(byLocation);
 }
-function compareRevisions(base, head, changedFiles) {
+function compareRevisions(base, head, changedFiles, options) {
   const changed2 = new Set(changedFiles);
   const testFiles = (scan2) => new Set(
     Object.values(scan2.inventories).flatMap((inventory) => inventory.tests.map((test) => test.relativeFilePath))
@@ -47023,9 +47577,11 @@ function compareRevisions(base, head, changedFiles) {
     assertsNothing: [],
     focused: [],
     vacuousAssertions: [],
+    ineffectiveAssertions: [],
     weakenedAssertions: [],
     unawaitedAssertions: [],
     fixedWaits: [],
+    guardrails: [],
     copiedBodies: [],
     addedEmpty: [],
     addedWithoutAssertions: [],
@@ -47065,6 +47621,8 @@ function compareRevisions(base, head, changedFiles) {
     if (test.isOnly) sections.focused.push(ref(test));
     if (test.vacuousAssertionCount > 0)
       sections.vacuousAssertions.push({ ...ref(test), count: test.vacuousAssertionCount });
+    if (test.ineffectiveAssertionCount > 0)
+      sections.ineffectiveAssertions.push({ ...ref(test), count: test.ineffectiveAssertionCount });
     if (test.unawaitedAssertionCount > 0)
       sections.unawaitedAssertions.push({ ...ref(test), count: test.unawaitedAssertionCount });
     if (test.fixedWaits !== null && (test.fixedWaits.perTestMs > 0 || test.fixedWaits.hasNonLiteral)) {
@@ -47080,6 +47638,7 @@ function compareRevisions(base, head, changedFiles) {
   };
   const turnedOff = /* @__PURE__ */ new Map();
   const helpers = /* @__PURE__ */ new Map();
+  let weakenedElsewhere = 0;
   const diffs = diffRevisions(base, head);
   for (const diff of diffs) {
     const beforeTests = base.inventories[diff.framework]?.tests ?? [];
@@ -47104,7 +47663,8 @@ function compareRevisions(base, head, changedFiles) {
       const { kinds, before: was, after: now } = change;
       if (wontRun.has(now.relativeFilePath)) continue;
       const always = was.isConditional && !now.isConditional && !now.isActive;
-      if (kinds.includes("newlySkipped") || always) {
+      const newlyExpectedToFail = was.isActive && now.isExpectedToFail;
+      if (kinds.includes("newlySkipped") || newlyExpectedToFail || always) {
         const before = always ? was.condition : null;
         const key = `${now.state}\0${now.condition ?? ""}\0${now.reason ?? ""}\0${before ?? ""}`;
         const group = turnedOff.get(key) ?? {
@@ -47120,11 +47680,15 @@ function compareRevisions(base, head, changedFiles) {
       if (!was.isOnly && now.isOnly && reviewable(now)) sections.focused.push(ref(now));
       const assertsNothing = was.assertionCount > 0 && now.assertionCount === 0 && now.hasAssertionCall === false;
       const moreVacuous = now.vacuousAssertionCount > was.vacuousAssertionCount && reviewable(now);
+      const moreIneffective = now.ineffectiveAssertionCount > was.ineffectiveAssertionCount && reviewable(now);
       const moreUnawaited = now.unawaitedAssertionCount > was.unawaitedAssertionCount && reviewable(now);
       if (assertsNothing) sections.assertsNothing.push({ ...ref(now), from: was.assertionCount });
       if (moreVacuous) sections.vacuousAssertions.push({ ...ref(now), count: now.vacuousAssertionCount });
+      if (moreIneffective) sections.ineffectiveAssertions.push({ ...ref(now), count: now.ineffectiveAssertionCount });
+      if (moreIneffective && !assertsNothing && !moreVacuous && !moreUnawaited && checksLess(change))
+        weakenedElsewhere++;
       if (moreUnawaited) sections.unawaitedAssertions.push({ ...ref(now), count: now.unawaitedAssertionCount });
-      if (!assertsNothing && !moreVacuous && !moreUnawaited) {
+      if (!assertsNothing && !moreVacuous && !moreIneffective && !moreUnawaited) {
         if (checksLess(change) && reviewable(now)) {
           sections.weakenedAssertions.push({
             ...ref(now),
@@ -47136,7 +47700,9 @@ function compareRevisions(base, head, changedFiles) {
           sections.fewerAssertions.push({ ...ref(now), from: was.assertionCount, to: now.assertionCount });
         }
       }
-      if (was.fixedWaits !== null && now.fixedWaits !== null && (now.fixedWaits.perTestMs > was.fixedWaits.perTestMs || now.fixedWaits.hasNonLiteral && !was.fixedWaits.hasNonLiteral) && reviewable(now)) {
+      const prevMs = was.fixedWaits?.perTestMs ?? 0;
+      const prevNonLiteral = was.fixedWaits?.hasNonLiteral ?? false;
+      if (now.fixedWaits !== null && (now.fixedWaits.perTestMs > prevMs || now.fixedWaits.hasNonLiteral && !prevNonLiteral) && reviewable(now)) {
         sections.fixedWaits.push({
           ...ref(now),
           perTestMs: now.fixedWaits.perTestMs,
@@ -47154,6 +47720,7 @@ function compareRevisions(base, head, changedFiles) {
   }
   sections.turnedOff = [...turnedOff.values()].map((group) => ({ ...group, tests: rowsOf(group.tests) }));
   sections.helpersChanged = [...helpers].map(([file, tests]) => ({ file, tests }));
+  sections.guardrails = detectGuardrails(base, head, diffs, options);
   const addedIn = /* @__PURE__ */ new Map();
   for (const test of added) {
     if (wontRun.has(test.relativeFilePath)) continue;
@@ -47161,10 +47728,12 @@ function compareRevisions(base, head, changedFiles) {
   }
   const rewritten = /* @__PURE__ */ new Map();
   const deleted = /* @__PURE__ */ new Map();
+  const headFiles = new Set(Object.values(head.inventories).flatMap((i) => i.files.map((f) => f.relativeFilePath)));
   for (const test of removed) {
     const file = test.relativeFilePath;
+    if (FIXTURE_PATH.test(file) && !headFiles.has(file) && existsSync9(path20.join(head.root, file))) continue;
     if (addedIn.has(file)) rewritten.set(file, (rewritten.get(file) ?? 0) + 1);
-    else if (!existsSync7(path18.join(head.root, file))) deleted.set(file, (deleted.get(file) ?? 0) + 1);
+    else if (!existsSync9(path20.join(head.root, file))) deleted.set(file, (deleted.get(file) ?? 0) + 1);
     else sections.removed.push(ref(test));
   }
   sections.rewritten = [...rewritten].map(([file, count2]) => ({
@@ -47181,22 +47750,24 @@ function compareRevisions(base, head, changedFiles) {
   sections.assertsNothing.sort(byLocation);
   sections.focused.sort(byLocation);
   sections.vacuousAssertions.sort(byLocation);
+  sections.ineffectiveAssertions.sort(byLocation);
   sections.weakenedAssertions.sort(byLocation);
   sections.unawaitedAssertions.sort(byLocation);
   sections.fixedWaits.sort(byLocation);
   sections.fewerAssertions.sort(byLocation);
-  return { sections, diffs };
+  return { sections, diffs, weakened: sections.weakenedAssertions.length + weakenedElsewhere };
 }
-function sectionsOf(base, head, changedFiles) {
-  return compareRevisions(base, head, changedFiles).sections;
+function sectionsOf(base, head, changedFiles, options) {
+  return compareRevisions(base, head, changedFiles, options).sections;
 }
 var ref, byLocation;
 var init_sections = __esm({
   async "src/sections.ts"() {
     "use strict";
     await init_dist3();
-    init_statuses();
+    await init_guardrails2();
     init_section_utils();
+    init_statuses();
     init_section_utils();
     ref = (test) => ({
       name: [...test.suitePath, test.title].join(" \u203A "),
@@ -47232,13 +47803,54 @@ function buildSarif(base, head, sections, coreVersion, diffs = diffRevisions(bas
     if (status === "wont-run") wontRun.add(file);
   }
   const rewritten = new Set(sections.rewritten.map((entry) => entry.file));
+  const coreGuardrails = sections.guardrails.filter((item) => item.kind !== "retries-raised").map((item) => ({
+    kind: item.kind,
+    relativeFilePath: item.file,
+    lineStart: item.line > 0 ? item.line : null,
+    message: item.reason
+  }));
+  const configRetries = sections.guardrails.filter((item) => item.kind === "retries-raised");
+  const alignedDiffs = diffs.map((diff) => ({
+    ...diff,
+    changes: diff.changes.map((change) => alignChangeForSarif(change, wontRun, rewritten)).filter((change) => change !== null),
+    guardrails: []
+  }));
   let rules = [];
   const results = [];
-  for (const diff of diffs) {
-    const changes = diff.changes.map((change) => alignChangeForSarif(change, wontRun, rewritten)).filter((change) => change !== null);
-    const log2 = formatDiffSarif({ ...diff, changes, guardrails: [] });
-    if (rules.length === 0) rules = [...log2.runs[0].tool.driver.rules];
+  if (alignedDiffs.length > 0 || coreGuardrails.length > 0 || configRetries.length > 0) {
+    const workspaceDiff = {
+      schemaVersion: 1,
+      tool: { name: "test-inventory", version: coreVersion },
+      frameworks: alignedDiffs.map((diff) => diff.framework),
+      beforeToolVersion: alignedDiffs[0]?.beforeToolVersion ?? coreVersion,
+      afterToolVersion: alignedDiffs[0]?.afterToolVersion ?? coreVersion,
+      hashesComparable: alignedDiffs.every((diff) => diff.hashesComparable),
+      summary: EMPTY_SUMMARY,
+      diffs: alignedDiffs,
+      guardrails: coreGuardrails,
+      warnings: []
+    };
+    const log2 = formatDiffSarif(workspaceDiff);
+    rules = [...log2.runs[0].tool.driver.rules];
     results.push(...log2.runs[0].results);
+    const hasTestLevelRetries = results.some((result) => result.ruleId === "test-inventory/diff-retries-raised");
+    if (!hasTestLevelRetries) {
+      for (const item of configRetries) {
+        results.push({
+          ruleId: "test-inventory/diff-retries-raised",
+          level: "note",
+          message: { text: `${item.reason}: ${item.file}` },
+          locations: [
+            {
+              physicalLocation: {
+                artifactLocation: { uri: item.file },
+                region: { startLine: item.line }
+              }
+            }
+          ]
+        });
+      }
+    }
   }
   for (const entry of sections.wontRun) {
     const prefix2 = entry.change === "new" ? "New" : "Previously collected";
@@ -47270,7 +47882,7 @@ function buildSarif(base, head, sections, coreVersion, diffs = diffRevisions(bas
     ]
   };
 }
-var FILE_NOT_RUN_RULE;
+var FILE_NOT_RUN_RULE, EMPTY_SUMMARY;
 var init_sarif2 = __esm({
   async "src/sarif.ts"() {
     "use strict";
@@ -47282,6 +47894,22 @@ var init_sarif2 = __esm({
       id: "test-inventory/file-not-run",
       shortDescription: { text: "Test file is not collected by any runner configuration." },
       defaultConfiguration: { level: "warning" }
+    };
+    EMPTY_SUMMARY = {
+      added: 0,
+      removed: 0,
+      moved: 0,
+      renamed: 0,
+      bodyChanged: 0,
+      dependenciesChanged: 0,
+      newlySkipped: 0,
+      reEnabled: 0,
+      stateChanged: 0,
+      tagsChanged: 0,
+      assertionsWeakened: 0,
+      metadataChanged: 0,
+      changed: 0,
+      unchanged: 0
     };
   }
 });
@@ -47324,23 +47952,66 @@ function summarizeInventory(fileCount, suites, tests, diagnostics) {
     annotationCounts: countBy2(tests.flatMap((test) => [...new Set(test.annotations.map((a) => a.type))]))
   };
 }
-async function scanRevision(root, discovery, signal, assertionHelpers, testPackages) {
-  const patterns2 = discovery.files.map(literalPattern);
-  const scans = [];
-  if (patterns2.length > 0) {
-    for (const framework of discovery.runners)
-      scans.push([framework, await scan({ root, framework, patterns: patterns2, assertionHelpers, testPackages, signal })]);
+function withLeftover(collected, leftover) {
+  if (!collected) return leftover;
+  const again = new Set(leftover.files.map((file) => file.relativeFilePath));
+  const imported = new Set(collected.tests.flatMap((test) => test.dependencies));
+  const merge = (before, after) => [...before.filter((item) => !again.has(item.relativeFilePath)), ...after].sort(
+    (a, b) => a.relativeFilePath < b.relativeFilePath ? -1 : a.relativeFilePath > b.relativeFilePath ? 1 : 0
+  );
+  const known = new Set(collected.configs.map((config) => config.relativeFilePath));
+  const configs = merge(
+    collected.configs,
+    leftover.configs.filter((config) => !known.has(config.relativeFilePath))
+  );
+  const files = merge(collected.files, leftover.files);
+  const suites = merge(collected.suites, leftover.suites);
+  const tests = merge(collected.tests, leftover.tests);
+  const diagnostics = merge(
+    collected.diagnostics,
+    leftover.diagnostics.filter(
+      (d) => again.has(d.relativeFilePath) && !(d.code === "file-not-run" && imported.has(d.relativeFilePath))
+    )
+  );
+  const summary = summarizeInventory(files.length, suites, tests, diagnostics);
+  return { ...collected, summary, configs, files, suites, tests, diagnostics };
+}
+async function scanRevision(root, discovery, signal, assertionHelpers, testPackages, ignore) {
+  const { runners, importedOnly } = discovery;
+  const options = { root, ignore: ignoredGlobs(ignore), assertionHelpers, testPackages, signal };
+  const found = /* @__PURE__ */ new Map();
+  const placed = /* @__PURE__ */ new Set();
+  const configured = runners.filter((framework) => !BUILT_IN.has(framework));
+  if (configured.length > 0) {
+    const { inventories: inventories2 } = await scanWorkspace({ ...options, frameworks: configured });
+    for (const inventory of inventories2) {
+      found.set(inventory.framework, inventory);
+      const mismatched = filesWith(inventory, "framework-mismatch");
+      for (const { config, relativeFilePath, testCount } of inventory.files)
+        if (config !== null && testCount > 0 && !mismatched.has(relativeFilePath)) placed.add(relativeFilePath);
+    }
   }
-  const statuses = fileStatuses(Object.fromEntries(scans));
+  const leftover = discovery.files.filter((file) => !placed.has(file)).map(literalPattern);
+  if (leftover.length > 0) {
+    for (const framework of runners) {
+      const inventory = await scan({ ...options, framework, patterns: leftover });
+      found.set(framework, withLeftover(found.get(framework), inventory));
+    }
+  }
+  const scans = runners.flatMap((framework) => {
+    const inventory = found.get(framework);
+    return inventory ? [[framework, inventory]] : [];
+  });
+  if (discovery.files.length === 0 && scans.every(([, inventory]) => inventory.tests.length === 0)) scans.length = 0;
+  const statuses = fileStatuses(Object.fromEntries(scans), importedOnly);
   const owners = /* @__PURE__ */ new Map();
   for (const [framework, inventory] of scans) {
-    const about = (code2) => new Set(inventory.diagnostics.filter((d) => d.code === code2).map((d) => d.relativeFilePath));
-    const refused2 = about("file-not-run");
-    const mismatched = about("framework-mismatch");
+    const refused2 = filesWith(inventory, "file-not-run");
+    const mismatched = filesWith(inventory, "framework-mismatch");
     for (const file of inventory.files) {
       if (file.testCount === 0) continue;
       const { relativeFilePath } = file;
-      const rank = mismatched.has(relativeFilePath) ? 0 : refused2.has(relativeFilePath) ? 1 : file.config === null ? 2 : 3;
+      const rank = mismatched.has(relativeFilePath) ? 0 : importedOnly.includes(framework) ? 1 : refused2.has(relativeFilePath) ? 2 : file.config === null ? 3 : 4;
       const current = owners.get(relativeFilePath);
       if (!current || rank > current.rank) owners.set(relativeFilePath, { framework, rank });
     }
@@ -47367,18 +48038,22 @@ async function scanRevision(root, discovery, signal, assertionHelpers, testPacka
 function literalPattern(file) {
   return file.replace(/[\\()[\]{}*?!+@]/g, (character) => `[${character === "\\" ? "\\\\" : character}]`);
 }
+var BUILT_IN, filesWith;
 var init_scan2 = __esm({
   async "src/scan.ts"() {
     "use strict";
     await init_dist3();
+    await init_discover();
     init_statuses();
+    BUILT_IN = /* @__PURE__ */ new Set(["node", "bun"]);
+    filesWith = (inventory, code2) => new Set(inventory.diagnostics.filter((d) => d.code === code2).map((d) => d.relativeFilePath));
   }
 });
 
 // src/main.ts
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync as existsSync8, mkdirSync, readFileSync as readFileSync9, writeFileSync } from "node:fs";
-import path19 from "node:path";
+import { appendFileSync, existsSync as existsSync10, mkdirSync, readFileSync as readFileSync11, realpathSync as realpathSync7, statSync as statSync7, writeFileSync } from "node:fs";
+import path21 from "node:path";
 
 // node_modules/test-inventory/package.json
 var package_default = { version: "0.20.0" };
@@ -47394,8 +48069,8 @@ function escapeProperty(value) {
 function formatCommand(item) {
   const properties = [
     `file=${escapeProperty(item.file)}`,
-    `line=${item.line}`,
-    `endLine=${item.endLine}`,
+    ...item.line !== void 0 ? [`line=${item.line}`] : [],
+    ...item.endLine !== void 0 ? [`endLine=${item.endLine}`] : [],
     `title=${escapeProperty(item.title)}`
   ].join(",");
   return `::${item.level} ${properties}::${escapeData(item.message)}`;
@@ -47458,6 +48133,17 @@ function buildAnnotations(sections, head, failedOn = []) {
       message: `${item.name} has ${item.count} vacuous ${noun} that always pass.`
     });
   }
+  for (const item of sections.ineffectiveAssertions) {
+    const noun = item.count === 1 ? "assertion" : "assertions";
+    candidates.push({
+      level: levelOf("ineffective-assertions"),
+      file: item.file,
+      line: item.line,
+      endLine: endOf(item.file, item.line),
+      title: "Assertion can't fail",
+      message: `${item.name} has ${item.count} ${noun} that cannot fail the test.`
+    });
+  }
   for (const item of sections.weakenedAssertions) {
     candidates.push({
       level: levelOf("weakened-assertions"),
@@ -47504,6 +48190,15 @@ function buildAnnotations(sections, head, failedOn = []) {
       message: `${item.name} introduces or increases a fixed wait (${wait}).`
     });
   }
+  for (const item of sections.guardrails) {
+    candidates.push({
+      level: levelOf("guardrails"),
+      file: item.file,
+      ...item.line > 0 ? { line: item.line, endLine: item.line } : {},
+      title: "Guardrail weakened",
+      message: `${item.reason}.`
+    });
+  }
   for (const pair2 of sections.copiedBodies) {
     candidates.push({
       level: levelOf("copied-bodies"),
@@ -47528,8 +48223,6 @@ function buildAnnotations(sections, head, failedOn = []) {
     candidates.push({
       level: levelOf("removed"),
       file: item.file,
-      line: item.line,
-      endLine: item.line,
       title: "Removed test",
       message: `${item.name} was removed.`
     });
@@ -47592,6 +48285,13 @@ var STATE_WORDS = {
   expectedToFail: "Expected to fail",
   notLoaded: "Not loaded"
 };
+var GUARDRAIL_LABELS = {
+  "retries-raised": "Retries raised",
+  "coverage-lowered": "Coverage threshold",
+  "forbid-only-disabled": "forbidOnly guard",
+  "script-weakened": "Test script",
+  "workflow-weakened": "CI workflow"
+};
 var SHOWN = 10;
 function table(header, rows, align = header.map(() => "---")) {
   const line = (cells) => `| ${cells.map((cell) => cell.replace(/\\*\|/g, (pipe) => `${"\\".repeat((pipe.length - 1) * 2)}\\|`)).join(" | ")} |`;
@@ -47637,6 +48337,11 @@ function renderReport(sections, facts, limit2, source, failedOn = []) {
       sections.assertsNothing.length > 0 && agree(sections.assertsNothing.length, "has no assertions left", "have no assertions left"),
       sections.focused.length > 0 && agree(sections.focused.length, "is focused with `.only`", "are focused with `.only`"),
       sections.vacuousAssertions.length > 0 && agree(sections.vacuousAssertions.length, "has a vacuous assertion", "have vacuous assertions"),
+      sections.ineffectiveAssertions.length > 0 && agree(
+        sections.ineffectiveAssertions.length,
+        "has an assertion that can't fail",
+        "have assertions that can't fail"
+      ),
       sections.weakenedAssertions.length > 0 && agree(sections.weakenedAssertions.length, "has weakened assertions", "have weakened assertions"),
       sections.unawaitedAssertions.length > 0 && agree(
         sections.unawaitedAssertions.length,
@@ -47644,11 +48349,12 @@ function renderReport(sections, facts, limit2, source, failedOn = []) {
         "have unawaited async assertions"
       ),
       sections.fixedWaits.length > 0 && agree(sections.fixedWaits.length, "adds fixed waits", "add fixed waits"),
+      sections.guardrails.length > 0 && agree(sections.guardrails.length, "guardrail was weakened", "guardrails were weakened"),
       sections.copiedBodies.length > 0 && agree(sections.copiedBodies.length, "matches an existing body", "match existing bodies"),
       sections.addedEmpty.length > 0 && agree(sections.addedEmpty.length, "has an empty callback", "have empty callbacks"),
       sections.addedWithoutAssertions.length > 0 && runtimeAssertions
     ].filter((part2) => part2 !== false);
-    const total = wontRun + turnedOff + sections.removed.length + deleted + sections.assertsNothing.length + sections.focused.length + sections.vacuousAssertions.length + sections.weakenedAssertions.length + sections.unawaitedAssertions.length + sections.fixedWaits.length + sections.copiedBodies.length + sections.addedWithoutAssertions.length + sections.addedEmpty.length;
+    const total = wontRun + turnedOff + sections.removed.length + deleted + sections.assertsNothing.length + sections.focused.length + sections.vacuousAssertions.length + sections.ineffectiveAssertions.length + sections.weakenedAssertions.length + sections.unawaitedAssertions.length + sections.fixedWaits.length + sections.guardrails.length + sections.copiedBodies.length + sections.addedWithoutAssertions.length + sections.addedEmpty.length;
     if (total === sections.addedWithoutAssertions.length && failedOn.length === 0) {
       lines.push("> [!NOTE]", `> ${runtimeAssertions}. TypeScript may check the types at compile time.`, "");
     } else {
@@ -47696,7 +48402,7 @@ function renderReport(sections, facts, limit2, source, failedOn = []) {
     section(
       "Turned off",
       plural(turnedOff, "test"),
-      "Tests that ran before and now don't, grouped by what turns them off. Check each should stay off; a reason in the skip call shows here.",
+      "Tests that ran before and now don't, or are now expected to fail, grouped by what turns them off. Check each should stay off; a reason in the call shows here.",
       "reference/output#how-the-state-is-chosen"
     );
     for (const group of sections.turnedOff) {
@@ -47777,11 +48483,24 @@ function renderReport(sections, facts, limit2, source, failedOn = []) {
       ["---", "---", "--:"]
     );
   }
+  if (sections.ineffectiveAssertions.length > 0) {
+    section(
+      "Assertions can't fail",
+      plural(sections.ineffectiveAssertions.length, "test"),
+      "Tests containing assertions after a `return` or `throw`, in a branch such as `if (false)`, or inside a `try` block whose `catch` ignores the error.",
+      "reference/output#what-the-body-does"
+    );
+    rowsOf2(
+      ["Test", "Location", "Can't fail"],
+      sections.ineffectiveAssertions.map((item) => [text(item.name), atHead(item), String(item.count)]),
+      ["---", "---", "--:"]
+    );
+  }
   if (sections.weakenedAssertions.length > 0) {
     section(
       "Weakened assertions",
       plural(sections.weakenedAssertions.length, "test"),
-      "Tests that check less than before: specific assertions were deleted, replaced with broad checks such as `toBeDefined()`, or can no longer fail the test.",
+      "Tests that check less than before: specific assertions were deleted or replaced with broad checks such as `toBeDefined()`.",
       "guide/diff#matches-and-changes"
     );
     rowsOf2(
@@ -47820,6 +48539,22 @@ function renderReport(sections, facts, limit2, source, failedOn = []) {
       ["Test", "Location", "Wait"],
       sections.fixedWaits.map((item) => [text(item.name), atHead(item), waitLabel(item)]),
       ["---", "---", "--:"]
+    );
+  }
+  if (sections.guardrails.length > 0) {
+    section(
+      "Guardrails weakened",
+      plural(sections.guardrails.length, "change"),
+      "Test runner configs, `package.json` test scripts or GitHub Actions workflows that loosened test execution or enforcement.",
+      "guide/diff"
+    );
+    rowsOf2(
+      ["Guardrail", "Location", "What changed"],
+      sections.guardrails.map((item) => [
+        GUARDRAIL_LABELS[item.kind],
+        item.line === 0 ? link(facts.base, item.file) : link(facts.head, item.file, item.line),
+        text(item.reason)
+      ])
     );
   }
   if (sections.copiedBodies.length > 0) {
@@ -48129,6 +48864,13 @@ var GitHub = class {
 // src/report.ts
 init_section_utils();
 var STATES = /* @__PURE__ */ new Set(["active", "skip", "fixme", "todo", "expectedToFail", "notLoaded"]);
+var GUARDRAIL_KINDS = /* @__PURE__ */ new Set([
+  "retries-raised",
+  "coverage-lowered",
+  "forbid-only-disabled",
+  "script-weakened",
+  "workflow-weakened"
+]);
 function invalid(where) {
   throw new Error(`The scan's report.json isn't one this version of the action writes: ${where} is not valid.`);
 }
@@ -48216,6 +48958,14 @@ function parseReport(value) {
           count: count(object(entry, at).count, `${at}.count`)
         })
       ),
+      ineffectiveAssertions: array(
+        sections.ineffectiveAssertions === void 0 ? [] : sections.ineffectiveAssertions,
+        "ineffectiveAssertions",
+        (entry, at) => ({
+          ...testRef(entry, at),
+          count: count(object(entry, at).count, `${at}.count`)
+        })
+      ),
       weakenedAssertions: array(
         sections.weakenedAssertions === void 0 ? [] : sections.weakenedAssertions,
         "weakenedAssertions",
@@ -48238,6 +48988,16 @@ function parseReport(value) {
         const item = object(entry, at);
         const hasNonLiteral = typeof item.hasNonLiteral === "boolean" ? item.hasNonLiteral : invalid(`${at}.hasNonLiteral`);
         return { ...testRef(entry, at), perTestMs: count(item.perTestMs, `${at}.perTestMs`), hasNonLiteral };
+      }),
+      guardrails: array(sections.guardrails === void 0 ? [] : sections.guardrails, "guardrails", (entry, at) => {
+        const item = object(entry, at);
+        const kind = GUARDRAIL_KINDS.has(item.kind) ? item.kind : invalid(`${at}.kind`);
+        return {
+          kind,
+          file: path(item.file, `${at}.file`),
+          line: count(item.line, `${at}.line`),
+          reason: str(item.reason, `${at}.reason`)
+        };
       }),
       copiedBodies: array(
         sections.copiedBodies === void 0 ? [] : sections.copiedBodies,
@@ -48331,8 +49091,11 @@ async function baseOf(context, pull, workspace) {
   const github = context.github(required(env, "GITHUB_TOKEN"), env.GITHUB_API_URL ?? "https://api.github.com");
   return github.mergeBase(required(env, "GITHUB_REPOSITORY"), pull.base.ref, pull.head.sha);
 }
+function parseFailOnTokens(failOn) {
+  return (failOn ?? "").split(",").map((item) => item.trim()).filter(Boolean);
+}
 function evaluateFailOn(failOn, counts) {
-  const tokens = (failOn ?? "").split(",").map((item) => item.trim()).filter(Boolean);
+  const tokens = parseFailOnTokens(failOn);
   if (tokens.length === 0) return [];
   const selected = /* @__PURE__ */ new Set();
   for (const token of tokens) {
@@ -48350,9 +49113,90 @@ function parseAssertionHelpers(value) {
   const helpers = (value ?? "").split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
   return helpers.length > 0 ? helpers : void 0;
 }
+function parseIgnoreGlobs(value) {
+  const raw = value ?? "";
+  const patterns2 = [];
+  let current = "";
+  let braceDepth = 0;
+  for (const ch of raw) {
+    if (ch === "{") braceDepth++;
+    else if (ch === "}" && braceDepth > 0) braceDepth--;
+    if (ch === "\n" || ch === "," && braceDepth === 0) {
+      const trimmed = current.trim();
+      if (trimmed !== "") patterns2.push(trimmed);
+      current = "";
+      if (ch === "\n") braceDepth = 0;
+    } else {
+      current += ch;
+    }
+  }
+  const last = current.trim();
+  if (last !== "") patterns2.push(last);
+  return patterns2.length > 0 ? patterns2 : void 0;
+}
+function assertContainedDirectory(root, subdir, label) {
+  const target = path21.resolve(root, subdir);
+  if (!existsSync10(target)) return;
+  if (!statSync7(target).isDirectory()) {
+    throw new Error(`Invalid working-directory "${label}": "${subdir}" is not a directory.`);
+  }
+  const realRoot = realpathSync7(root);
+  const realTarget = realpathSync7(target);
+  const rel = path21.relative(realRoot, realTarget);
+  if (rel.startsWith("..") || path21.isAbsolute(rel)) {
+    throw new Error(`Invalid working-directory "${label}": path escapes GITHUB_WORKSPACE.`);
+  }
+}
+function resolveWorkingDirectory(workspace, raw) {
+  const trimmed = raw?.trim() ?? "";
+  if (trimmed === "" || trimmed === ".") return "";
+  if (path21.isAbsolute(trimmed) || trimmed.startsWith("/") || trimmed.startsWith("\\") || /^[A-Za-z]:/.test(trimmed) || /[\0\r\n]/.test(trimmed)) {
+    throw new Error(`Invalid working-directory "${trimmed}": must be a relative path inside GITHUB_WORKSPACE.`);
+  }
+  const absWorkspace = path21.resolve(workspace);
+  const absTarget = path21.resolve(absWorkspace, trimmed);
+  const rel = path21.relative(absWorkspace, absTarget);
+  if (rel === "") return "";
+  if (rel.startsWith("..") || path21.isAbsolute(rel)) {
+    throw new Error(`Invalid working-directory "${trimmed}": path escapes GITHUB_WORKSPACE.`);
+  }
+  const posixSubdir = rel.split(path21.sep).join("/");
+  assertContainedDirectory(absWorkspace, posixSubdir, trimmed);
+  return posixSubdir;
+}
+function prefixRevisionScan(scanResult, subdir, repoRoot) {
+  if (subdir === "") return scanResult;
+  const at = (file) => path21.posix.join(subdir, file);
+  const statuses = new Map([...scanResult.statuses].map(([file, status]) => [at(file), status]));
+  const inventories = {};
+  for (const [framework, inventory] of Object.entries(scanResult.inventories)) {
+    inventories[framework] = {
+      ...inventory,
+      // The report names a file's config but reads nothing else about configs, nor suites.
+      configs: [],
+      suites: [],
+      files: inventory.files.map((file) => ({
+        ...file,
+        relativeFilePath: at(file.relativeFilePath),
+        config: file.config === null ? null : at(file.config)
+      })),
+      tests: inventory.tests.map((test) => ({
+        ...test,
+        relativeFilePath: at(test.relativeFilePath),
+        dependencies: test.dependencies.map(at),
+        declaredAt: test.declaredAt === null ? null : { ...test.declaredAt, relativeFilePath: at(test.declaredAt.relativeFilePath) }
+      })),
+      diagnostics: inventory.diagnostics.map((diag) => ({
+        ...diag,
+        relativeFilePath: at(diag.relativeFilePath)
+      }))
+    };
+  }
+  return { root: repoRoot, inventories, statuses };
+}
 async function scanPullRequest(context) {
   const { env, git, scan: scan2 } = context;
-  const event = JSON.parse(readFileSync9(required(env, "GITHUB_EVENT_PATH"), "utf8"));
+  const event = JSON.parse(readFileSync11(required(env, "GITHUB_EVENT_PATH"), "utf8"));
   const summary = required(env, "GITHUB_STEP_SUMMARY");
   const pull = event.pull_request;
   if (!pull) {
@@ -48363,6 +49207,8 @@ async function scanPullRequest(context) {
   const started = performance.now();
   evaluateFailOn(env.FAIL_ON, ZERO_COUNTS);
   const workspace = required(env, "GITHUB_WORKSPACE");
+  const subdir = resolveWorkingDirectory(workspace, env.WORKING_DIRECTORY);
+  const ignore = parseIgnoreGlobs(env.IGNORE);
   const reportDir = required(env, "REPORT_DIR");
   const [{ discover: discover2 }, { compareRevisions: compareRevisions2 }, { buildSarif: buildSarif2 }] = await Promise.all([
     init_discover().then(() => discover_exports),
@@ -48376,29 +49222,55 @@ async function scanPullRequest(context) {
   } catch {
     git(["fetch", "--no-tags", "--depth=1", "origin", base], workspace, withToken(env));
   }
-  const baseRoot = path19.join(required(env, "RUNNER_TEMP"), "test-inventory-base");
+  const baseRoot = path21.join(required(env, "RUNNER_TEMP"), "test-inventory-base");
   git(["worktree", "add", "--force", "--detach", baseRoot, base], workspace);
   try {
+    if (subdir !== "") {
+      assertContainedDirectory(baseRoot, subdir, subdir);
+      const baseTarget = path21.join(baseRoot, subdir);
+      const headTarget = path21.join(workspace, subdir);
+      if (!existsSync10(baseTarget) && !existsSync10(headTarget)) {
+        throw new Error(`Invalid working-directory "${subdir}": directory does not exist in base or head.`);
+      }
+    }
+    const baseScanRoot = subdir === "" ? baseRoot : path21.join(baseRoot, subdir);
+    const headScanRoot = subdir === "" ? workspace : path21.join(workspace, subdir);
     const changed2 = git(["diff", "--name-only", "--no-renames", base, "HEAD"], workspace).split("\n").filter(Boolean);
     const minutes = Number(env.TIMEOUT_MINUTES ?? "10");
     const signal = AbortSignal.timeout(minutes * 6e4);
     const assertionHelpers = parseAssertionHelpers(env.ASSERTION_HELPERS);
     const testPackages = parseAssertionHelpers(env.TEST_PACKAGES);
+    const scanAt = async (targetRoot, repoRoot) => {
+      signal.throwIfAborted();
+      if (!existsSync10(targetRoot)) return { root: repoRoot, inventories: {}, statuses: /* @__PURE__ */ new Map() };
+      const rawScan = await scan2(
+        targetRoot,
+        discover2(targetRoot, testPackages, ignore),
+        signal,
+        assertionHelpers,
+        testPackages,
+        ignore
+      );
+      return prefixRevisionScan(rawScan, subdir, repoRoot);
+    };
     let scans;
     try {
-      scans = [
-        await scan2(baseRoot, discover2(baseRoot, testPackages), signal, assertionHelpers, testPackages),
-        await scan2(workspace, discover2(workspace, testPackages), signal, assertionHelpers, testPackages)
-      ];
+      scans = [await scanAt(baseScanRoot, baseRoot), await scanAt(headScanRoot, workspace)];
     } catch (error) {
       if (!signal.aborted) throw error;
       appendFileSync(summary, `test-inventory stopped scanning after ${minutes} minutes, the time limit; no report.
 `);
       setOutputs(env, { ...ZERO_COUNTS, "report-dir": "", "sarif-file": "" });
+      if (parseFailOnTokens(env.FAIL_ON).length > 0) {
+        throw new Error(
+          `test-inventory stopped scanning after ${minutes} minutes, the time limit, while fail-on is configured.`,
+          { cause: error }
+        );
+      }
       return null;
     }
     const [baseScan, headScan] = scans;
-    const { sections, diffs } = compareRevisions2(baseScan, headScan, changed2);
+    const { sections, diffs, weakened } = compareRevisions2(baseScan, headScan, changed2, { scopeDir: subdir, ignore });
     const counts = {
       "wont-run": sections.wontRun.reduce((sum, file) => sum + file.tests, 0),
       "turned-off": turnedOffCount(sections),
@@ -48406,9 +49278,11 @@ async function scanPullRequest(context) {
       "asserts-nothing": sections.assertsNothing.length,
       focused: sections.focused.length,
       "vacuous-assertions": sections.vacuousAssertions.length,
-      "weakened-assertions": sections.weakenedAssertions.length,
+      "ineffective-assertions": sections.ineffectiveAssertions.length,
+      "weakened-assertions": weakened,
       "unawaited-assertions": sections.unawaitedAssertions.length,
       "fixed-waits": sections.fixedWaits.length,
+      guardrails: sections.guardrails.length,
       "copied-bodies": sections.copiedBodies.length,
       "added-without-assertions": sections.addedWithoutAssertions.length,
       "added-empty": sections.addedEmpty.length
@@ -48434,9 +49308,9 @@ async function scanPullRequest(context) {
       facts
     };
     mkdirSync(reportDir, { recursive: true });
-    writeFileSync(path19.join(reportDir, "report.json"), `${JSON.stringify(report2, null, 2)}
+    writeFileSync(path21.join(reportDir, "report.json"), `${JSON.stringify(report2, null, 2)}
 `);
-    const sarifFile = path19.join(reportDir, "test-inventory.sarif");
+    const sarifFile = path21.join(reportDir, "test-inventory.sarif");
     writeFileSync(sarifFile, `${JSON.stringify(buildSarif2(baseScan, headScan, sections, core, diffs), null, 2)}
 `);
     appendFileSync(summary, renderReport(sections, facts, SUMMARY_LIMIT, sourceOf2(env), failedOn));
@@ -48476,19 +49350,19 @@ function enforceFailOn(triggered, counts) {
 }
 async function commentOnPullRequest(context) {
   const { env } = context;
-  const event = JSON.parse(readFileSync9(required(env, "GITHUB_EVENT_PATH"), "utf8"));
+  const event = JSON.parse(readFileSync11(required(env, "GITHUB_EVENT_PATH"), "utf8"));
   const run = event.workflow_run;
   if (!run) throw new Error("Comment mode runs in a workflow_run workflow, after the workflow that scans.");
   const repository = required(env, "GITHUB_REPOSITORY");
-  const file = path19.join(required(env, "REPORT_DIR"), "report.json");
+  const file = path21.join(required(env, "REPORT_DIR"), "report.json");
   let github;
   const client = () => {
     github ??= context.github(required(env, "GITHUB_TOKEN"), env.GITHUB_API_URL ?? "https://api.github.com");
     return github;
   };
   let rawReport;
-  if (existsSync8(file)) {
-    rawReport = readFileSync9(file, "utf8");
+  if (existsSync10(file)) {
+    rawReport = readFileSync11(file, "utf8");
   } else {
     const runId = Number(optional(env, "RUN_ID") ?? run.id);
     if (!Number.isSafeInteger(runId) || runId <= 0) {

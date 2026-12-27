@@ -1,13 +1,21 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { GitHub } from '../src/github.ts';
-import { commentOnPullRequest, main, scanAndComment, scanPullRequest, type Context } from '../src/main.ts';
+import {
+  commentOnPullRequest,
+  main,
+  parseIgnoreGlobs,
+  resolveWorkingDirectory,
+  scanAndComment,
+  scanPullRequest,
+  type Context,
+} from '../src/main.ts';
 import { MARKER } from '../src/render.ts';
 import { scanRevision } from '../src/scan.ts';
-import { folder, git as commit, pullRequest, VITEST_PACKAGE } from './project.ts';
+import { folder, git as commit, pullRequest, VITEST_PACKAGE, write } from './project.ts';
 import { buildTestZip } from './zip.test.ts';
 
 let stdoutLines: string[] = [];
@@ -89,7 +97,7 @@ describe('scan mode, in a pull_request workflow', () => {
       "> **3 findings need a look before this merges:** 1 won't run, 1 is turned off and 1 was in a deleted file.",
     );
     expect(read(files.output)).toBe(
-      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\nfixed-waits=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=${files.reportDir}\nsarif-file=${path.join(files.reportDir, 'test-inventory.sarif')}\n`,
+      `wont-run=1\nturned-off=1\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nineffective-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\nfixed-waits=0\nguardrails=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=${files.reportDir}\nsarif-file=${path.join(files.reportDir, 'test-inventory.sarif')}\n`,
     );
     const sarif = JSON.parse(read(path.join(files.reportDir, 'test-inventory.sarif'))) as {
       version: string;
@@ -201,7 +209,7 @@ describe('scan mode, in a pull_request workflow', () => {
     ]);
   });
 
-  it('writes no report when the scan passes its time limit, and fails the step on any other scan error', async () => {
+  it('writes no report on timeout (exiting 0 without fail-on, failing closed when fail-on is set) and propagates non-timeout errors', async () => {
     const pr = strategyPullRequest();
     const { env, files, read } = runner({
       pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
@@ -209,6 +217,25 @@ describe('scan mode, in a pull_request workflow', () => {
     await scanPullRequest(context({ ...env, GITHUB_WORKSPACE: pr.root, TIMEOUT_MINUTES: '0' }));
     expect(read(files.summary)).toBe('test-inventory stopped scanning after 0 minutes, the time limit; no report.\n');
     expect(read(files.output)).toContain('wont-run=0\n');
+
+    // A gate that never got its findings must not pass.
+    const gatedTimeout = runner({
+      pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } },
+    });
+    await expect(
+      main({
+        ...gatedTimeout.env,
+        GITHUB_WORKSPACE: pr.root,
+        MODE: 'scan',
+        TIMEOUT_MINUTES: '0',
+        FAIL_ON: 'focused',
+      }),
+    ).rejects.toThrow('test-inventory stopped scanning after 0 minutes, the time limit, while fail-on is configured.');
+    expect(gatedTimeout.read(gatedTimeout.files.summary)).toBe(
+      'test-inventory stopped scanning after 0 minutes, the time limit; no report.\n',
+    );
+    expect(gatedTimeout.read(gatedTimeout.files.output)).toContain('focused=0\n');
+
     const broken = () => Promise.reject(new Error('EIO: i/o error, read'));
     await expect(scanPullRequest(context({ ...env, GITHUB_WORKSPACE: pr.root }, { scan: broken }))).rejects.toThrow(
       'EIO',
@@ -223,7 +250,7 @@ describe('scan mode, in a pull_request workflow', () => {
       'test-inventory reports on `pull_request` events; this run had none to compare.\n',
     );
     expect(read(files.output)).toBe(
-      'wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\nfixed-waits=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=\nsarif-file=\n',
+      'wont-run=0\nturned-off=0\nremoved=0\nasserts-nothing=0\nfocused=0\nvacuous-assertions=0\nineffective-assertions=0\nweakened-assertions=0\nunawaited-assertions=0\nfixed-waits=0\nguardrails=0\ncopied-bodies=0\nadded-without-assertions=0\nadded-empty=0\nreport-dir=\nsarif-file=\n',
     );
   });
 
@@ -490,7 +517,7 @@ describe('scan-and-comment mode and fail-on gating', () => {
   });
 });
 
-describe('assertion-helpers input', () => {
+describe('assertion-helpers, test-packages, working-directory, ignore and guardrail gates', () => {
   it('avoids false positives on unlisted helpers and counts configured custom assertion helpers across base and head', async () => {
     const refactoredToHelper = pullRequest(
       {
@@ -572,6 +599,164 @@ describe('assertion-helpers input', () => {
       }),
     ).rejects.toThrow('test-inventory fail-on gate triggered: fixed-waits=1.');
     expect(withPkg.read(withPkg.files.output)).toContain('fixed-waits=1\n');
+  });
+
+  it("gates on assertions that can't fail, as weakened ones too, and on guardrails", async () => {
+    const suite = (body: string) => `import { expect, it } from 'vitest';\nit('fills an order', () => { ${body} });\n`;
+    const manifest = (test: string) => JSON.stringify({ devDependencies: { vitest: '5.0.5' }, scripts: { test } });
+    const pr = pullRequest(
+      {
+        'package.json': manifest('vitest run'),
+        'vitest.config.ts': CONFIG,
+        'tests/fills.test.ts': suite("expect(order.status).toBe('filled');"),
+      },
+      {
+        'package.json': manifest('vitest run --passWithNoTests'),
+        'tests/fills.test.ts': suite("return; expect(order.status).toBe('filled');"),
+      },
+    );
+    const gated = async (failOn: string) => {
+      const { env } = runner({ pull_request: { number: 42, base: { sha: pr.base }, head: { sha: pr.head } } });
+      return main({ ...env, GITHUB_WORKSPACE: pr.root, MODE: 'scan', FAIL_ON: failOn });
+    };
+    await expect(gated('ineffective-assertions, guardrails')).rejects.toThrow(
+      'test-inventory fail-on gate triggered: ineffective-assertions=1, guardrails=1.',
+    );
+    // The gate that caught such a test before it had a section of its own still does.
+    await expect(gated('weakened-assertions')).rejects.toThrow('gate triggered: weakened-assertions=1.');
+    await expect(gated('fixed-waits')).resolves.toBe('Scanned the pull request.');
+  });
+
+  it('scopes monorepo scans via working-directory and ignore globs, rebasing report links onto the repository root', async () => {
+    const monorepo = pullRequest(
+      {
+        'packages/engine/package.json': VITEST_PACKAGE,
+        'packages/engine/vitest.base.ts': 'export default { test: {} };\n',
+        'packages/engine/vitest.config.ts':
+          "import base from './vitest.base.ts';\nexport default { ...base, test: { include: ['tests/**/*.test.ts'] } };\n",
+        'packages/engine/src/fees.ts': 'export const fee = 1;\n',
+        'packages/engine/scripts/settle.test.mjs':
+          "import { it } from 'node:test';\nit('settles a trade', () => {});\n",
+        'packages/engine/tests/shared.ts':
+          "import { describe, expect, it } from 'vitest';\nexport function registerShared() {\n  describe('shared contract', () => {\n    it('checks tick size', () => { expect(1).toBe(1); });\n  });\n}\n",
+        'packages/engine/tests/fees.test.ts':
+          "import { describe, expect, it } from 'vitest';\nimport { fee } from '../src/fees.ts';\nimport { registerShared } from './shared.ts';\nregisterShared();\ndescribe('fees', () => {\n  it('applies maker fee', () => { expect(fee).toBe(1); });\n});\n",
+        'packages/other/package.json': VITEST_PACKAGE,
+        'packages/other/vitest.config.ts': CONFIG,
+        'packages/other/tests/uncollected.spec.ts': MEAN_REVERSION,
+      },
+      {
+        'packages/engine/src/fees.ts': 'export const fee = 2;\n',
+        'packages/engine/tests/uncollected.spec.ts': MEAN_REVERSION,
+        'packages/engine/tests/legacy.manual.spec.ts': MEAN_REVERSION,
+        'packages/added-desk/package.json': VITEST_PACKAGE,
+        'packages/added-desk/vitest.config.ts': "export default { test: { projects: [{ test: { dir: '' } }] } };\n",
+        'packages/added-desk/orders.test.ts':
+          "import { expect, it } from 'vitest';\nit('routes new desk order', () => { expect(2).toBe(2); });\n",
+      },
+    );
+
+    const engineRun = runner({
+      pull_request: { number: 42, base: { sha: monorepo.base }, head: { sha: monorepo.head } },
+    });
+    await main({
+      ...engineRun.env,
+      GITHUB_WORKSPACE: monorepo.root,
+      WORKING_DIRECTORY: 'packages/engine',
+      IGNORE: 'tests/{*.manual.spec.ts,*.snap.ts},\nlegacy/**',
+      MODE: 'scan',
+    });
+    expect(engineRun.read(engineRun.files.output)).toContain('wont-run=1\n');
+    expect(engineRun.read(engineRun.files.summary)).toContain('packages/engine/tests/uncollected.spec.ts');
+    expect(engineRun.read(engineRun.files.summary)).toContain('packages/engine/vitest.config.ts');
+    expect(engineRun.read(engineRun.files.summary)).toContain('packages/engine/src/fees.ts');
+    expect(engineRun.read(engineRun.files.summary)).not.toContain('legacy.manual.spec.ts');
+    expect(engineRun.read(engineRun.files.summary)).not.toContain('packages/other');
+
+    // Newly added package directory (did not exist on base) scans cleanly without crashing
+    const addedDeskRun = runner({
+      pull_request: { number: 42, base: { sha: monorepo.base }, head: { sha: monorepo.head } },
+    });
+    await main({
+      ...addedDeskRun.env,
+      GITHUB_WORKSPACE: monorepo.root,
+      WORKING_DIRECTORY: 'packages/added-desk',
+      MODE: 'scan',
+    });
+    expect(addedDeskRun.read(addedDeskRun.files.output)).toContain('wont-run=0\n');
+
+    // Missing working-directory in both base and head throws a clear error
+    const missingDirRun = runner({
+      pull_request: { number: 42, base: { sha: monorepo.base }, head: { sha: monorepo.head } },
+    });
+    await expect(
+      main({
+        ...missingDirRun.env,
+        GITHUB_WORKSPACE: monorepo.root,
+        WORKING_DIRECTORY: 'packages/nonexistent-desk',
+        MODE: 'scan',
+      }),
+    ).rejects.toThrow('directory does not exist in base or head');
+
+    // Empty / dot working-directory resolves to repo root
+    expect(resolveWorkingDirectory(monorepo.root, undefined)).toBe('');
+    expect(resolveWorkingDirectory(monorepo.root, ' . ')).toBe('');
+    expect(resolveWorkingDirectory(monorepo.root, 'packages/..')).toBe('');
+  });
+
+  // Git on Windows checks a link out as a text file unless core.symlinks is on, so there is none to follow.
+  it.skipIf(process.platform === 'win32')(
+    'refuses a working-directory that the base has as a link out of the repository',
+    async () => {
+      const linked = folder();
+      commit(linked, 'init', '-q', '-b', 'main');
+      mkdirSync(path.join(linked, 'packages'));
+      symlinkSync(folder(), path.join(linked, 'packages/desk'), 'junction');
+      commit(linked, 'add', '-A');
+      commit(linked, 'commit', '-q', '-m', 'base');
+      const linkedBase = commit(linked, 'rev-parse', 'HEAD');
+      commit(linked, 'rm', '-q', 'packages/desk');
+      write(linked, { 'packages/desk/package.json': VITEST_PACKAGE });
+      commit(linked, 'add', '-A');
+      commit(linked, 'commit', '-q', '-m', 'head');
+      const linkedHead = commit(linked, 'rev-parse', 'HEAD');
+      const linkedRun = runner({ pull_request: { number: 42, base: { sha: linkedBase }, head: { sha: linkedHead } } });
+      await expect(
+        scanPullRequest(
+          context(
+            {
+              ...linkedRun.env,
+              GITHUB_TOKEN: 'job-token',
+              GITHUB_WORKSPACE: linked,
+              WORKING_DIRECTORY: 'packages/desk',
+            },
+            { github: () => ({ mergeBase: () => Promise.resolve(linkedBase) }) as unknown as GitHub },
+          ),
+        ),
+      ).rejects.toThrow('path escapes GITHUB_WORKSPACE');
+    },
+  );
+
+  it('rejects unsafe working-directory inputs and parses brace-aware ignore globs', () => {
+    const ws = folder();
+    const outside = folder();
+    write(ws, { 'README.md': '# Strategy Engine\n', 'packages/desk/index.ts': 'export {};\n' });
+    symlinkSync(outside, path.join(ws, 'packages/escaped-link'));
+
+    expect(() => resolveWorkingDirectory(ws, '/etc')).toThrow('must be a relative path');
+    expect(() => resolveWorkingDirectory(ws, 'C:/Windows')).toThrow('must be a relative path');
+    expect(() => resolveWorkingDirectory(ws, '..\\outside')).toThrow('path escapes GITHUB_WORKSPACE');
+    expect(() => resolveWorkingDirectory(ws, '../outside')).toThrow('path escapes GITHUB_WORKSPACE');
+    expect(() => resolveWorkingDirectory(ws, 'README.md')).toThrow('is not a directory');
+    expect(() => resolveWorkingDirectory(ws, 'packages/escaped-link')).toThrow('path escapes GITHUB_WORKSPACE');
+
+    expect(parseIgnoreGlobs(undefined)).toBeUndefined();
+    expect(parseIgnoreGlobs('  , \n ')).toBeUndefined();
+    expect(parseIgnoreGlobs('packages/{legacy,sandbox}/**, **/*.manual.spec.ts\nfixtures/**')).toEqual([
+      'packages/{legacy,sandbox}/**',
+      '**/*.manual.spec.ts',
+      'fixtures/**',
+    ]);
   });
 });
 

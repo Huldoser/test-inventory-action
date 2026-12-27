@@ -1,13 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Framework } from 'test-inventory';
+import type { Framework, Inventory } from 'test-inventory';
 import corePackage from 'test-inventory/package.json' with { type: 'json' };
 import { buildAnnotations } from './annotations.ts';
 import { GitHub } from './github.ts';
 import { COMMENT_LIMIT, renderReport, SUMMARY_LIMIT, type ScanFacts, type Source } from './render.ts';
 import { parseReport, type Report } from './report.ts';
-import type { scanRevision } from './scan.ts';
+import type { RevisionScan, scanRevision } from './scan.ts';
 import { GATE_KEYS, isGateKey, isQuiet, turnedOffCount, ZERO_COUNTS, type GateKey } from './section-utils.ts';
 
 export type { GateKey } from './section-utils.ts';
@@ -87,12 +87,16 @@ async function baseOf(context: Context, pull: PullRequestEvent, workspace: strin
   return github.mergeBase(required(env, 'GITHUB_REPOSITORY'), pull.base.ref, pull.head.sha);
 }
 
-/** Parses `fail-on` and returns any configured finding gates with nonzero counts. */
-export function evaluateFailOn(failOn: string | undefined, counts: Record<GateKey, number>): GateKey[] {
-  const tokens = (failOn ?? '')
+function parseFailOnTokens(failOn: string | undefined): string[] {
+  return (failOn ?? '')
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
+}
+
+/** Parses `fail-on` and returns any configured finding gates with nonzero counts. */
+export function evaluateFailOn(failOn: string | undefined, counts: Record<GateKey, number>): GateKey[] {
+  const tokens = parseFailOnTokens(failOn);
   if (tokens.length === 0) return [];
   const selected = new Set<GateKey>();
   for (const token of tokens) {
@@ -114,6 +118,109 @@ export function parseAssertionHelpers(value: string | undefined): string[] | und
     .map((item) => item.trim())
     .filter(Boolean);
   return helpers.length > 0 ? helpers : undefined;
+}
+
+/**
+ * Parses `ignore` (comma- or newline-separated glob patterns, preserving commas inside `{a,b}` brace expansions) into
+ * an array, or `undefined` when empty.
+ */
+export function parseIgnoreGlobs(value: string | undefined): string[] | undefined {
+  const raw = value ?? '';
+  const patterns: string[] = [];
+  let current = '';
+  let braceDepth = 0;
+  for (const ch of raw) {
+    if (ch === '{') braceDepth++;
+    else if (ch === '}' && braceDepth > 0) braceDepth--;
+    if (ch === '\n' || (ch === ',' && braceDepth === 0)) {
+      const trimmed = current.trim();
+      if (trimmed !== '') patterns.push(trimmed);
+      current = '';
+      if (ch === '\n') braceDepth = 0;
+    } else {
+      current += ch;
+    }
+  }
+  const last = current.trim();
+  if (last !== '') patterns.push(last);
+  return patterns.length > 0 ? patterns : undefined;
+}
+
+function assertContainedDirectory(root: string, subdir: string, label: string): void {
+  const target = path.resolve(root, subdir);
+  if (!existsSync(target)) return;
+  if (!statSync(target).isDirectory()) {
+    throw new Error(`Invalid working-directory "${label}": "${subdir}" is not a directory.`);
+  }
+  const realRoot = realpathSync(root);
+  const realTarget = realpathSync(target);
+  const rel = path.relative(realRoot, realTarget);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw new Error(`Invalid working-directory "${label}": path escapes GITHUB_WORKSPACE.`);
+  }
+}
+
+/**
+ * Validates `working-directory` as a clean POSIX relative path inside `workspace` (`''` when empty or `.`). Rejects
+ * absolute paths, `..` escapes, non-directories, and symlinks pointing outside `workspace`.
+ */
+export function resolveWorkingDirectory(workspace: string, raw: string | undefined): string {
+  const trimmed = raw?.trim() ?? '';
+  if (trimmed === '' || trimmed === '.') return '';
+  if (
+    path.isAbsolute(trimmed) ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('\\') ||
+    /^[A-Za-z]:/.test(trimmed) ||
+    /[\0\r\n]/.test(trimmed)
+  ) {
+    throw new Error(`Invalid working-directory "${trimmed}": must be a relative path inside GITHUB_WORKSPACE.`);
+  }
+  const absWorkspace = path.resolve(workspace);
+  const absTarget = path.resolve(absWorkspace, trimmed);
+  const rel = path.relative(absWorkspace, absTarget);
+  if (rel === '') return '';
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw new Error(`Invalid working-directory "${trimmed}": path escapes GITHUB_WORKSPACE.`);
+  }
+  const posixSubdir = rel.split(path.sep).join('/');
+  assertContainedDirectory(absWorkspace, posixSubdir, trimmed);
+  return posixSubdir;
+}
+
+/** A scan of the `working-directory` folder with its paths from the repository root, as links and SARIF need them. */
+function prefixRevisionScan(scanResult: RevisionScan, subdir: string, repoRoot: string): RevisionScan {
+  if (subdir === '') return scanResult;
+  const at = (file: string) => path.posix.join(subdir, file);
+  const statuses = new Map([...scanResult.statuses].map(([file, status]) => [at(file), status]));
+  const inventories: Partial<Record<Framework, Inventory>> = {};
+  for (const [framework, inventory] of Object.entries(scanResult.inventories) as [Framework, Inventory][]) {
+    inventories[framework] = {
+      ...inventory,
+      // The report names a file's config but reads nothing else about configs, nor suites.
+      configs: [],
+      suites: [],
+      files: inventory.files.map((file) => ({
+        ...file,
+        relativeFilePath: at(file.relativeFilePath),
+        config: file.config === null ? null : at(file.config),
+      })),
+      tests: inventory.tests.map((test) => ({
+        ...test,
+        relativeFilePath: at(test.relativeFilePath),
+        dependencies: test.dependencies.map(at),
+        declaredAt:
+          test.declaredAt === null
+            ? null
+            : { ...test.declaredAt, relativeFilePath: at(test.declaredAt.relativeFilePath) },
+      })),
+      diagnostics: inventory.diagnostics.map((diag) => ({
+        ...diag,
+        relativeFilePath: at(diag.relativeFilePath),
+      })),
+    };
+  }
+  return { root: repoRoot, inventories, statuses };
 }
 
 export interface ScanResult {
@@ -141,6 +248,8 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
   const started = performance.now();
   evaluateFailOn(env.FAIL_ON, ZERO_COUNTS);
   const workspace = required(env, 'GITHUB_WORKSPACE');
+  const subdir = resolveWorkingDirectory(workspace, env.WORKING_DIRECTORY);
+  const ignore = parseIgnoreGlobs(env.IGNORE);
   const reportDir = required(env, 'REPORT_DIR');
   const [{ discover }, { compareRevisions }, { buildSarif }] = await Promise.all([
     import('./discover.ts'),
@@ -157,25 +266,51 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
   const baseRoot = path.join(required(env, 'RUNNER_TEMP'), 'test-inventory-base');
   git(['worktree', 'add', '--force', '--detach', baseRoot, base], workspace);
   try {
+    if (subdir !== '') {
+      assertContainedDirectory(baseRoot, subdir, subdir);
+      const baseTarget = path.join(baseRoot, subdir);
+      const headTarget = path.join(workspace, subdir);
+      if (!existsSync(baseTarget) && !existsSync(headTarget)) {
+        throw new Error(`Invalid working-directory "${subdir}": directory does not exist in base or head.`);
+      }
+    }
+    const baseScanRoot = subdir === '' ? baseRoot : path.join(baseRoot, subdir);
+    const headScanRoot = subdir === '' ? workspace : path.join(workspace, subdir);
     const changed = git(['diff', '--name-only', '--no-renames', base, 'HEAD'], workspace).split('\n').filter(Boolean);
     const minutes = Number(env.TIMEOUT_MINUTES ?? '10');
     const signal = AbortSignal.timeout(minutes * 60_000);
     const assertionHelpers = parseAssertionHelpers(env.ASSERTION_HELPERS);
     const testPackages = parseAssertionHelpers(env.TEST_PACKAGES);
-    let scans;
+    const scanAt = async (targetRoot: string, repoRoot: string): Promise<RevisionScan> => {
+      signal.throwIfAborted();
+      if (!existsSync(targetRoot)) return { root: repoRoot, inventories: {}, statuses: new Map() };
+      const rawScan = await scan(
+        targetRoot,
+        discover(targetRoot, testPackages, ignore),
+        signal,
+        assertionHelpers,
+        testPackages,
+        ignore,
+      );
+      return prefixRevisionScan(rawScan, subdir, repoRoot);
+    };
+    let scans: [RevisionScan, RevisionScan];
     try {
-      scans = [
-        await scan(baseRoot, discover(baseRoot, testPackages), signal, assertionHelpers, testPackages),
-        await scan(workspace, discover(workspace, testPackages), signal, assertionHelpers, testPackages),
-      ];
+      scans = [await scanAt(baseScanRoot, baseRoot), await scanAt(headScanRoot, workspace)];
     } catch (error) {
       if (!signal.aborted) throw error;
       appendFileSync(summary, `test-inventory stopped scanning after ${minutes} minutes, the time limit; no report.\n`);
       setOutputs(env, { ...ZERO_COUNTS, 'report-dir': '', 'sarif-file': '' });
+      if (parseFailOnTokens(env.FAIL_ON).length > 0) {
+        throw new Error(
+          `test-inventory stopped scanning after ${minutes} minutes, the time limit, while fail-on is configured.`,
+          { cause: error },
+        );
+      }
       return null;
     }
     const [baseScan, headScan] = scans;
-    const { sections, diffs } = compareRevisions(baseScan, headScan, changed);
+    const { sections, diffs, weakened } = compareRevisions(baseScan, headScan, changed, { scopeDir: subdir, ignore });
     const counts: Record<GateKey, number> = {
       'wont-run': sections.wontRun.reduce((sum, file) => sum + file.tests, 0),
       'turned-off': turnedOffCount(sections),
@@ -183,9 +318,11 @@ export async function scanPullRequest(context: Context): Promise<ScanResult | nu
       'asserts-nothing': sections.assertsNothing.length,
       focused: sections.focused.length,
       'vacuous-assertions': sections.vacuousAssertions.length,
-      'weakened-assertions': sections.weakenedAssertions.length,
+      'ineffective-assertions': sections.ineffectiveAssertions.length,
+      'weakened-assertions': weakened,
       'unawaited-assertions': sections.unawaitedAssertions.length,
       'fixed-waits': sections.fixedWaits.length,
+      guardrails: sections.guardrails.length,
       'copied-bodies': sections.copiedBodies.length,
       'added-without-assertions': sections.addedWithoutAssertions.length,
       'added-empty': sections.addedEmpty.length,

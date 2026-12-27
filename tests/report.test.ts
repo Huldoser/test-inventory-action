@@ -7,7 +7,7 @@ const REPORT: Report = {
   repository: 'trading-desk/strategy-engine',
   number: 42,
   head: HEAD,
-  failedOn: ['wont-run', 'focused'],
+  failedOn: ['wont-run', 'focused', 'ineffective-assertions', 'guardrails'],
   sections: {
     wontRun: [{ file: 'tests/strategies/mean-reversion.spec.ts', tests: 3, change: 'new', config: 'vitest.config.ts' }],
     turnedOff: [
@@ -21,9 +21,18 @@ const REPORT: Report = {
     assertsNothing: [{ ...test, from: 1 }],
     focused: [test],
     vacuousAssertions: [{ ...test, count: 1 }],
+    ineffectiveAssertions: [{ ...test, count: 1 }],
     weakenedAssertions: [{ ...test, weak: 1, specificFrom: 2, specificTo: 1 }],
     unawaitedAssertions: [{ ...test, count: 1 }],
     fixedWaits: [{ ...test, perTestMs: 250, hasNonLiteral: false }],
+    guardrails: [
+      {
+        kind: 'coverage-lowered',
+        file: 'vitest.config.ts',
+        line: 12,
+        reason: 'Lowered lines coverage threshold from 100% to 85%',
+      },
+    ],
     rewritten: [{ file: 'tests/strategies/crossover.test.ts', removed: 1, added: 2 }],
     renamed: [{ from: test, to: { ...test, name: 'orders > fills a market order at the last trade' } }],
     helpersChanged: [{ file: 'src/pnl/fees.ts', tests: [test] }],
@@ -53,16 +62,18 @@ describe("the scan's report, as the comment step reads it", () => {
     expect(parseReport(JSON.parse(JSON.stringify(outsideConfigs)))).toEqual(outsideConfigs);
   });
 
-  it('reads reports written before added-body and assertion-quality checks', () => {
+  it('reads reports written before added-body, assertion-quality and guardrail checks', () => {
     const {
       copiedBodies,
       addedEmpty,
       addedWithoutAssertions,
       focused,
       vacuousAssertions,
+      ineffectiveAssertions,
       weakenedAssertions,
       unawaitedAssertions,
       fixedWaits,
+      guardrails,
       ...older
     } = REPORT.sections;
     expect(copiedBodies).toHaveLength(1);
@@ -70,11 +81,13 @@ describe("the scan's report, as the comment step reads it", () => {
     expect(addedWithoutAssertions).toHaveLength(1);
     expect(focused).toHaveLength(1);
     expect(vacuousAssertions).toHaveLength(1);
+    expect(ineffectiveAssertions).toHaveLength(1);
     expect(weakenedAssertions).toHaveLength(1);
     expect(unawaitedAssertions).toHaveLength(1);
     expect(fixedWaits).toHaveLength(1);
+    expect(guardrails).toHaveLength(1);
     const { failedOn, ...withoutFailedOn } = REPORT;
-    expect(failedOn).toEqual(['wont-run', 'focused']);
+    expect(failedOn).toEqual(['wont-run', 'focused', 'ineffective-assertions', 'guardrails']);
     expect(parseReport({ ...withoutFailedOn, sections: older })).toMatchObject({
       failedOn: [],
       sections: {
@@ -84,9 +97,11 @@ describe("the scan's report, as the comment step reads it", () => {
         addedWithoutAssertions: [],
         focused: [],
         vacuousAssertions: [],
+        ineffectiveAssertions: [],
         weakenedAssertions: [],
         unawaitedAssertions: [],
         fixedWaits: [],
+        guardrails: [],
       },
     });
   });
@@ -117,10 +132,47 @@ describe("the scan's report, as the comment step reads it", () => {
       { ...REPORT, sections: { ...REPORT.sections, wontRun: [{ file: 'a.spec.ts', tests: 1, change: '**now**' }] } },
     ],
     [
+      'ineffectiveAssertions[0].count',
+      {
+        ...REPORT,
+        sections: { ...REPORT.sections, ineffectiveAssertions: [{ ...test, count: 'one' }] },
+      },
+    ],
+    [
       'fixedWaits[0].hasNonLiteral',
       {
         ...REPORT,
         sections: { ...REPORT.sections, fixedWaits: [{ ...test, perTestMs: 100, hasNonLiteral: 'yes' }] },
+      },
+    ],
+    [
+      'guardrails[0].kind',
+      {
+        ...REPORT,
+        sections: {
+          ...REPORT.sections,
+          guardrails: [{ kind: 'custom-kind', file: 'vitest.config.ts', line: 1, reason: 'custom' }],
+        },
+      },
+    ],
+    [
+      'guardrails[0].file',
+      {
+        ...REPORT,
+        sections: {
+          ...REPORT.sections,
+          guardrails: [{ kind: 'coverage-lowered', file: '../vitest.config.ts', line: 1, reason: 'lowered' }],
+        },
+      },
+    ],
+    [
+      'guardrails[0].reason',
+      {
+        ...REPORT,
+        sections: {
+          ...REPORT.sections,
+          guardrails: [{ kind: 'coverage-lowered', file: 'vitest.config.ts', line: 1, reason: 42 }],
+        },
       },
     ],
     [

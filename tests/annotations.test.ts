@@ -12,9 +12,11 @@ const EMPTY: Sections = {
   assertsNothing: [],
   focused: [],
   vacuousAssertions: [],
+  ineffectiveAssertions: [],
   weakenedAssertions: [],
   unawaitedAssertions: [],
   fixedWaits: [],
+  guardrails: [],
   copiedBodies: [],
   addedEmpty: [],
   addedWithoutAssertions: [],
@@ -47,7 +49,7 @@ function headWithLines(entries: { file: string; start: number; end: number }[]):
 }
 
 describe('buildAnnotations', () => {
-  it('emits ::error for focused and triggered fail-on gates, ::warning for other findings, and escapes command syntax', () => {
+  it('emits ::error for focused and triggered fail-on gates, file-level removed annotations, and escapes command syntax', () => {
     const sections: Sections = {
       ...EMPTY,
       wontRun: [
@@ -70,7 +72,7 @@ describe('buildAnnotations', () => {
           tests: [{ ...ref('orders › cancels stop order', 'tests/orders.test.ts', 22), count: 1 }],
         },
       ],
-      removed: [ref('risk › rejects negative margin', 'tests/risk.test.ts', 14)],
+      removed: [ref('risk › rejects negative margin', 'tests/risk.test.ts', 140)],
       assertsNothing: [
         { ...ref('pnl › calculates realised gain', 'tests/pnl.test.ts', 5), from: 1 },
         { ...ref('pnl › calculates fee rebate', 'tests/pnl.test.ts', 18), from: 3 },
@@ -79,6 +81,10 @@ describe('buildAnnotations', () => {
       vacuousAssertions: [
         { ...ref('orders › validates price tick', 'tests/orders.test.ts', 30), count: 1 },
         { ...ref('orders › validates lot size', 'tests/orders.test.ts', 40), count: 2 },
+      ],
+      ineffectiveAssertions: [
+        { ...ref('orders › returns before fill check', 'tests/orders.test.ts', 45), count: 1 },
+        { ...ref('orders › swallows margin assertions', 'tests/orders.test.ts', 50), count: 2 },
       ],
       weakenedAssertions: [
         { ...ref('pricing › quotes spread', 'tests/pricing.test.ts', 12), weak: 1, specificFrom: 2, specificTo: 1 },
@@ -91,6 +97,20 @@ describe('buildAnnotations', () => {
         { ...ref('ui › sleeps 250ms', 'tests/ui.spec.ts', 4), perTestMs: 250, hasNonLiteral: false },
         { ...ref('ui › sleeps dynamically', 'tests/ui.spec.ts', 9), perTestMs: 0, hasNonLiteral: true },
         { ...ref('ui › sleeps both ways', 'tests/ui.spec.ts', 14), perTestMs: 500, hasNonLiteral: true },
+      ],
+      guardrails: [
+        {
+          kind: 'coverage-lowered',
+          file: 'vitest.config.ts',
+          line: 14,
+          reason: 'Lowered lines coverage threshold from 100% to 80%',
+        },
+        {
+          kind: 'workflow-weakened',
+          file: '.github/workflows/ci.yml',
+          line: 0,
+          reason: 'Deleted CI workflow that ran tests',
+        },
       ],
       copiedBodies: [
         {
@@ -118,14 +138,36 @@ describe('buildAnnotations', () => {
       "::warning file=scripts/orphaned.spec.ts,line=1,endLine=1,title=Tests won't run::Previously collected test file (2 tests) is not collected by any runner configuration.",
     );
     expect(defaultCommands).toContain(
+      "::warning file=tests/orders.test.ts,line=45,endLine=45,title=Assertion can't fail::orders › returns before fill check has 1 assertion that cannot fail the test.",
+    );
+    expect(defaultCommands).toContain(
+      "::warning file=tests/orders.test.ts,line=50,endLine=50,title=Assertion can't fail::orders › swallows margin assertions has 2 assertions that cannot fail the test.",
+    );
+    expect(defaultCommands).toContain(
+      '::warning file=vitest.config.ts,line=14,endLine=14,title=Guardrail weakened::Lowered lines coverage threshold from 100%25 to 80%25.',
+    );
+    expect(defaultCommands).toContain(
+      '::warning file=.github/workflows/ci.yml,title=Guardrail weakened::Deleted CI workflow that ran tests.',
+    );
+    expect(defaultCommands).toContain(
       '::warning file=tests/quotes.test.ts,line=10,endLine=10,title=Test turned off::quotes › streams L2 book (2 tests) is now skip: Broker feed 100%25%0D%0Amaintenance.',
     );
+    // Removed tests omit `line=` and `endLine=` so shortened HEAD files never misplace or drop the annotation.
+    const removedOnly = buildAnnotations({ ...EMPTY, removed: sections.removed }, head);
+    expect(removedOnly).toEqual([
+      '::warning file=tests/risk.test.ts,title=Removed test::risk › rejects negative margin was removed.',
+    ]);
     expect(defaultCommands.some((line) => line.includes('Callback without runtime assertions'))).toBe(false);
 
     // With fail-on gates triggered: gated findings escalate to ::error and sort ahead of warnings.
-    const gatedCommands = buildAnnotations(sections, head, ['wont-run', 'added-without-assertions']);
+    const gatedCommands = buildAnnotations(sections, head, [
+      'wont-run',
+      'ineffective-assertions',
+      'guardrails',
+      'added-without-assertions',
+    ]);
     const errors = gatedCommands.filter((line) => line.startsWith('::error '));
-    expect(errors).toHaveLength(4);
+    expect(errors).toHaveLength(8);
     expect(errors.at(-1)).toBe(
       '::error file=tests/types.test.ts,line=3,endLine=3,title=Callback without runtime assertions::types › checks order union has no recognized runtime assertion calls.',
     );
@@ -141,6 +183,10 @@ describe('buildAnnotations', () => {
     const commands = buildAnnotations({ ...EMPTY, removed, fixedWaits }, headWithLines([]), ['fixed-waits']);
     expect(commands).toHaveLength(ANNOTATION_LIMIT);
     expect(commands[0]).toContain('::error file=tests/orders/submit.spec.ts,line=12,endLine=12,title=Fixed wait::');
-    expect(commands.slice(1).every((line) => line.startsWith('::warning '))).toBe(true);
+    expect(
+      commands
+        .slice(1)
+        .every((line) => line.startsWith('::warning file=tests/orders/ticks.test.ts,title=Removed test::')),
+    ).toBe(true);
   });
 });

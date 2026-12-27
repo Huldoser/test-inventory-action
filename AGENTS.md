@@ -16,8 +16,11 @@ Notes for coding agents working in this repository.
   by `scripts/build.ts` alongside `dist/parser.wasm32-wasip1.wasm`), with no runtime `npm ci`, no `gh` CLI and no
   `uses:` of other actions.
 - `src/discover.ts` finds a repository's runners and possible test files (including configured `test-packages`);
-  `src/scan.ts` scans one revision with each runner and reconciles ownership; `src/statuses.ts` decides which refused
-  files are reported as won't run.
+  `src/scan.ts` scans one revision in two passes and reconciles ownership: first what the runner configs collect, then
+  the candidate files that none of them collected; `src/statuses.ts` decides which refused files are reported as won't
+  run.
+- `src/guardrails.ts` compares runner configs and `package.json` scripts, and `src/workflow-guardrails.ts` GitHub Actions
+  steps, for settings that let a test run pass with less.
 - `src/sections.ts` compares base and head in a single diff pass per runner and sorts findings into sections;
   `src/render.ts` writes the Markdown; `src/annotations.ts` formats escaped inline GitHub Actions workflow annotations;
   `src/sarif.ts` formats aligned diff findings and uncollected files as SARIF 2.1.0.
@@ -35,5 +38,12 @@ Notes for coding agents working in this repository.
   end a cell.
 - The comment step treats `report.json` as untrusted: a fork's workflow writes it. `parseReport` checks every field,
   and the comment is posted only when the pull request is at the commit the scan ran on.
+- A guardrail is reported only when the source shows it got weaker. When a setting may have moved, been renamed, or come
+  from a preset or variable, say nothing: a false alarm costs more than a miss.
+- `discover.ts` skips example, fixture, template, mock and benchmark folders only when it looks for candidate files.
+  Tests there that a runner config collects are still scanned.
+- `working-directory` comes from the workflow, but the folder it names comes from the pull request: check its real path in
+  both head and base. Ignore globs go to every scan.
+- When the scan times out it writes zero outputs, so with `fail-on` set it must fail the step.
 - Inputs reach scripts through `env:`, never `${{ }}` inside `run:`.
 - Test examples use the made-up trading app. No toy titles.

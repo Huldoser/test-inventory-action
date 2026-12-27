@@ -1,7 +1,7 @@
 import { symlinkSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { discover } from '../src/discover.ts';
+import { discover, ignoreMatcher } from '../src/discover.ts';
 import { folder, write } from './project.ts';
 
 describe('the runners and possible test files of a repository', () => {
@@ -27,6 +27,7 @@ describe('the runners and possible test files of a repository', () => {
     symlinkSync(path.join(root, 'tests/fees.test.ts'), path.join(root, 'tests/fees-link.test.ts'));
     expect(discover(root)).toEqual({
       runners: ['bun', 'mocha', 'node', 'playwright', 'vitest', 'webdriverio'],
+      importedOnly: ['bun', 'node'],
       files: ['scripts/replay.ts', 'src/fees.unit.ts', 'tests/fees.test.ts'],
     });
   });
@@ -90,5 +91,53 @@ describe('the runners and possible test files of a repository', () => {
     });
     expect(discover(root).files).toEqual([]);
     expect(discover(root, ['@trading/test-kit']).files).toEqual(['packages/orders/verify-fill.ts']);
+  });
+
+  it('leaves out test files in example, fixture, template, mock and benchmark folders, unless it starts in one', () => {
+    const root = folder();
+    const test = "it('routes an order', () => {});\n";
+    write(root, {
+      'package.json': JSON.stringify({ devDependencies: { mocha: '11.7.0' } }),
+      'test/route.test.js': test,
+      'examples/router/test/route.test.js': test,
+      'fixtures/fills/market.test.js': test,
+      '__fixtures__/quotes/book.test.js': test,
+      'packages/desk/templates/strategy/entry.test.js': test,
+      '__mocks__/gateway.test.js': test,
+      'benchmarks/matching.test.js': test,
+    });
+    expect(discover(root).files).toEqual(['test/route.test.js']);
+    expect(discover(path.join(root, 'examples/router')).files).toEqual(['test/route.test.js']);
+  });
+
+  it('leaves out what the ignore globs name, runners included', () => {
+    const root = folder();
+    const test = "it('routes an order', () => {});\n";
+    write(root, {
+      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5' } }),
+      'packages/legacy/playwright.config.ts': 'export default {};\n',
+      'packages/legacy/orders.test.ts': test,
+      'packages/orders/orders.test.ts': test,
+      'packages/orders/orders.manual.spec.ts': test,
+      'packages/orders/.sandbox/orders.manual.spec.ts': test,
+    });
+    expect(discover(root, [], ['./packages/legacy/', '**/*.manual.spec.ts'])).toEqual({
+      runners: ['vitest'],
+      importedOnly: [],
+      files: ['packages/orders/orders.test.ts'],
+    });
+  });
+
+  it.each([
+    ['packages/legacy', 'packages/legacy/tests/a.test.ts', true],
+    ['packages/legacy/**', 'packages/legacy', true],
+    ['packages/legacy', 'packages/legacy-orders/a.test.ts', false],
+    ['**/*.spec.ts', 'e2e/.auth/login.spec.ts', true],
+    ['.github/**', '.github/workflows/ci.yml', true],
+    ['{.github,docs}/**', '.github/workflows/ci.yml', true],
+    ['*.ts', 'tests/a.ts', false],
+  ])('matches the ignore glob %s against %s: %s', (glob, file, matches) => {
+    expect(ignoreMatcher([glob])(file)).toBe(matches);
+    expect(ignoreMatcher()(file)).toBe(false);
   });
 });

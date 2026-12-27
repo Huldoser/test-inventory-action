@@ -7,15 +7,27 @@ export interface TestRef {
   line: number;
 }
 
+/** Categories of test runner config, manifest script, or CI workflow guardrail weakenings. */
+export type GuardrailSectionKind =
+  'retries-raised' | 'coverage-lowered' | 'forbid-only-disabled' | 'script-weakened' | 'workflow-weakened';
+
+/** One weakened test or CI guardrail (`line` is `0` when the file itself was deleted at head). */
+export interface SectionGuardrail {
+  kind: GuardrailSectionKind;
+  file: string;
+  line: number;
+  reason: string;
+}
+
 /** What a pull request does to the tests, sorted into the comment's sections. */
 export interface Sections {
   /** Test files no runner collects, new ones and ones a change stopped collecting, with the nearest config. */
   wontRun: { file: string; tests: number; change: 'new' | 'stopped'; config: string | null }[];
   /**
-   * Existing tests that now skip, grouped by what turns them off. Tests a describe turns off together are one entry,
-   * named by the suites they share and placed where the describe sets the state, with `count` tests; a test on its own
-   * counts 1. `was` is the condition they skipped on before, for tests that skipped only sometimes and now always do;
-   * null for tests that ran before.
+   * Existing tests that now skip or are expected to fail, grouped by what turns them off. Tests a describe turns off
+   * together are one entry, named by the suites they share and placed where the describe sets the state, with `count`
+   * tests; a test on its own counts 1. `was` is the condition they skipped on before, for tests that skipped only
+   * sometimes and now always do; null for tests that ran before.
    */
   turnedOff: {
     state: TestState;
@@ -34,12 +46,16 @@ export interface Sections {
   focused: TestRef[];
   /** Tests that added or introduced assertions that always pass regardless of runtime behavior. */
   vacuousAssertions: (TestRef & { count: number })[];
-  /** Tests that check less than they did: assertions deleted, made broad, or no longer able to fail the test. */
+  /** Tests that added or introduced assertions that can't fail the test (after return/throw, in if (false), or swallowed by try/catch). */
+  ineffectiveAssertions: (TestRef & { count: number })[];
+  /** Tests that check less than they did: specific assertions deleted or replaced with broad checks. */
   weakenedAssertions: (TestRef & { weak: number; specificFrom: number; specificTo: number })[];
   /** Tests that added or introduced unawaited async assertions. */
   unawaitedAssertions: (TestRef & { count: number })[];
   /** Tests that added or increased fixed waits or sleeps. */
   fixedWaits: (TestRef & { perTestMs: number; hasNonLiteral: boolean })[];
+  /** Runner config, package.json test script, or CI workflow test guardrails weakened in this pull request. */
+  guardrails: SectionGuardrail[];
   copiedBodies: { added: TestRef; existing: TestRef }[];
   addedEmpty: TestRef[];
   addedWithoutAssertions: TestRef[];
@@ -76,9 +92,11 @@ export const VISIBLE = [
   'assertsNothing',
   'focused',
   'vacuousAssertions',
+  'ineffectiveAssertions',
   'weakenedAssertions',
   'unawaitedAssertions',
   'fixedWaits',
+  'guardrails',
   'copiedBodies',
   'addedEmpty',
   'addedWithoutAssertions',
@@ -91,9 +109,11 @@ export const ZERO_COUNTS = {
   'asserts-nothing': 0,
   focused: 0,
   'vacuous-assertions': 0,
+  'ineffective-assertions': 0,
   'weakened-assertions': 0,
   'unawaited-assertions': 0,
   'fixed-waits': 0,
+  guardrails: 0,
   'copied-bodies': 0,
   'added-without-assertions': 0,
   'added-empty': 0,

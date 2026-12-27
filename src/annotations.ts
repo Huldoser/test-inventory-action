@@ -7,8 +7,8 @@ export const ANNOTATION_LIMIT = 25;
 interface Candidate {
   level: 'error' | 'warning';
   file: string;
-  line: number;
-  endLine: number;
+  line?: number;
+  endLine?: number;
   title: string;
   message: string;
 }
@@ -24,8 +24,8 @@ function escapeProperty(value: string): string {
 function formatCommand(item: Candidate): string {
   const properties = [
     `file=${escapeProperty(item.file)}`,
-    `line=${item.line}`,
-    `endLine=${item.endLine}`,
+    ...(item.line !== undefined ? [`line=${item.line}`] : []),
+    ...(item.endLine !== undefined ? [`endLine=${item.endLine}`] : []),
     `title=${escapeProperty(item.title)}`,
   ].join(',');
   return `::${item.level} ${properties}::${escapeData(item.message)}`;
@@ -95,6 +95,17 @@ export function buildAnnotations(sections: Sections, head: RevisionScan, failedO
       message: `${item.name} has ${item.count} vacuous ${noun} that always pass.`,
     });
   }
+  for (const item of sections.ineffectiveAssertions) {
+    const noun = item.count === 1 ? 'assertion' : 'assertions';
+    candidates.push({
+      level: levelOf('ineffective-assertions'),
+      file: item.file,
+      line: item.line,
+      endLine: endOf(item.file, item.line),
+      title: "Assertion can't fail",
+      message: `${item.name} has ${item.count} ${noun} that cannot fail the test.`,
+    });
+  }
   for (const item of sections.weakenedAssertions) {
     candidates.push({
       level: levelOf('weakened-assertions'),
@@ -146,6 +157,15 @@ export function buildAnnotations(sections: Sections, head: RevisionScan, failedO
       message: `${item.name} introduces or increases a fixed wait (${wait}).`,
     });
   }
+  for (const item of sections.guardrails) {
+    candidates.push({
+      level: levelOf('guardrails'),
+      file: item.file,
+      ...(item.line > 0 ? { line: item.line, endLine: item.line } : {}),
+      title: 'Guardrail weakened',
+      message: `${item.reason}.`,
+    });
+  }
   for (const pair of sections.copiedBodies) {
     candidates.push({
       level: levelOf('copied-bodies'),
@@ -166,12 +186,12 @@ export function buildAnnotations(sections: Sections, head: RevisionScan, failedO
       message: `${item.name} has an empty callback.`,
     });
   }
+  // `removed` line numbers come from the base file and can point to a different test or past EOF on a shortened HEAD
+  // file, so emit a file-level annotation without `line=` / `endLine=`.
   for (const item of sections.removed) {
     candidates.push({
       level: levelOf('removed'),
       file: item.file,
-      line: item.line,
-      endLine: item.line,
       title: 'Removed test',
       message: `${item.name} was removed.`,
     });

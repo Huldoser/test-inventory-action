@@ -1,5 +1,12 @@
 import type { Framework, TestState } from 'test-inventory';
-import { isQuiet, turnedOffCount, type GateKey, type Sections, type TestRef } from './section-utils.ts';
+import {
+  isQuiet,
+  turnedOffCount,
+  type GateKey,
+  type GuardrailSectionKind,
+  type Sections,
+  type TestRef,
+} from './section-utils.ts';
 
 /** The marker that finds the action's comment again on the next push. */
 export const MARKER = '<!-- test-inventory-action -->';
@@ -87,6 +94,15 @@ const STATE_WORDS: Record<TestState, string> = {
   expectedToFail: 'Expected to fail',
   notLoaded: 'Not loaded',
 };
+
+const GUARDRAIL_LABELS: Record<GuardrailSectionKind, string> = {
+  'retries-raised': 'Retries raised',
+  'coverage-lowered': 'Coverage threshold',
+  'forbid-only-disabled': 'forbidOnly guard',
+  'script-weakened': 'Test script',
+  'workflow-weakened': 'CI workflow',
+};
+
 /** How many rows a visible section shows before the rest fold away. */
 const SHOWN = 10;
 
@@ -163,6 +179,12 @@ export function renderReport(
         agree(sections.focused.length, 'is focused with `.only`', 'are focused with `.only`'),
       sections.vacuousAssertions.length > 0 &&
         agree(sections.vacuousAssertions.length, 'has a vacuous assertion', 'have vacuous assertions'),
+      sections.ineffectiveAssertions.length > 0 &&
+        agree(
+          sections.ineffectiveAssertions.length,
+          "has an assertion that can't fail",
+          "have assertions that can't fail",
+        ),
       sections.weakenedAssertions.length > 0 &&
         agree(sections.weakenedAssertions.length, 'has weakened assertions', 'have weakened assertions'),
       sections.unawaitedAssertions.length > 0 &&
@@ -172,6 +194,8 @@ export function renderReport(
           'have unawaited async assertions',
         ),
       sections.fixedWaits.length > 0 && agree(sections.fixedWaits.length, 'adds fixed waits', 'add fixed waits'),
+      sections.guardrails.length > 0 &&
+        agree(sections.guardrails.length, 'guardrail was weakened', 'guardrails were weakened'),
       sections.copiedBodies.length > 0 &&
         agree(sections.copiedBodies.length, 'matches an existing body', 'match existing bodies'),
       sections.addedEmpty.length > 0 &&
@@ -186,9 +210,11 @@ export function renderReport(
       sections.assertsNothing.length +
       sections.focused.length +
       sections.vacuousAssertions.length +
+      sections.ineffectiveAssertions.length +
       sections.weakenedAssertions.length +
       sections.unawaitedAssertions.length +
       sections.fixedWaits.length +
+      sections.guardrails.length +
       sections.copiedBodies.length +
       sections.addedWithoutAssertions.length +
       sections.addedEmpty.length;
@@ -248,7 +274,7 @@ export function renderReport(
     section(
       'Turned off',
       plural(turnedOff, 'test'),
-      "Tests that ran before and now don't, grouped by what turns them off. Check each should stay off; a reason in the skip call shows here.",
+      "Tests that ran before and now don't, or are now expected to fail, grouped by what turns them off. Check each should stay off; a reason in the call shows here.",
       'reference/output#how-the-state-is-chosen',
     );
     // Each group's tests share their state and why, so it heads their table rather than repeat in every row.
@@ -339,11 +365,24 @@ export function renderReport(
       ['---', '---', '--:'],
     );
   }
+  if (sections.ineffectiveAssertions.length > 0) {
+    section(
+      "Assertions can't fail",
+      plural(sections.ineffectiveAssertions.length, 'test'),
+      'Tests containing assertions after a `return` or `throw`, in a branch such as `if (false)`, or inside a `try` block whose `catch` ignores the error.',
+      'reference/output#what-the-body-does',
+    );
+    rowsOf(
+      ['Test', 'Location', "Can't fail"],
+      sections.ineffectiveAssertions.map((item) => [text(item.name), atHead(item), String(item.count)]),
+      ['---', '---', '--:'],
+    );
+  }
   if (sections.weakenedAssertions.length > 0) {
     section(
       'Weakened assertions',
       plural(sections.weakenedAssertions.length, 'test'),
-      'Tests that check less than before: specific assertions were deleted, replaced with broad checks such as `toBeDefined()`, or can no longer fail the test.',
+      'Tests that check less than before: specific assertions were deleted or replaced with broad checks such as `toBeDefined()`.',
       'guide/diff#matches-and-changes',
     );
     rowsOf(
@@ -387,6 +426,22 @@ export function renderReport(
       ['Test', 'Location', 'Wait'],
       sections.fixedWaits.map((item) => [text(item.name), atHead(item), waitLabel(item)]),
       ['---', '---', '--:'],
+    );
+  }
+  if (sections.guardrails.length > 0) {
+    section(
+      'Guardrails weakened',
+      plural(sections.guardrails.length, 'change'),
+      'Test runner configs, `package.json` test scripts or GitHub Actions workflows that loosened test execution or enforcement.',
+      'guide/diff',
+    );
+    rowsOf(
+      ['Guardrail', 'Location', 'What changed'],
+      sections.guardrails.map((item) => [
+        GUARDRAIL_LABELS[item.kind],
+        item.line === 0 ? link(facts.base, item.file) : link(facts.head, item.file, item.line),
+        text(item.reason),
+      ]),
     );
   }
   if (sections.copiedBodies.length > 0) {
