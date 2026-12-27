@@ -704,29 +704,38 @@ describe('assertion-helpers, test-packages, working-directory, ignore and guardr
     expect(resolveWorkingDirectory(monorepo.root, 'packages/..')).toBe('');
   });
 
-  it('refuses a working-directory that the base has as a link out of the repository', async () => {
-    const linked = folder();
-    commit(linked, 'init', '-q', '-b', 'main');
-    mkdirSync(path.join(linked, 'packages'));
-    symlinkSync(folder(), path.join(linked, 'packages/desk'), 'junction');
-    commit(linked, 'add', '-A');
-    commit(linked, 'commit', '-q', '-m', 'base');
-    const linkedBase = commit(linked, 'rev-parse', 'HEAD');
-    commit(linked, 'rm', '-q', 'packages/desk');
-    write(linked, { 'packages/desk/package.json': VITEST_PACKAGE });
-    commit(linked, 'add', '-A');
-    commit(linked, 'commit', '-q', '-m', 'head');
-    const linkedHead = commit(linked, 'rev-parse', 'HEAD');
-    const linkedRun = runner({ pull_request: { number: 42, base: { sha: linkedBase }, head: { sha: linkedHead } } });
-    await expect(
-      scanPullRequest(
-        context(
-          { ...linkedRun.env, GITHUB_TOKEN: 'job-token', GITHUB_WORKSPACE: linked, WORKING_DIRECTORY: 'packages/desk' },
-          { github: () => ({ mergeBase: () => Promise.resolve(linkedBase) }) as unknown as GitHub },
+  // Git on Windows checks a link out as a text file unless core.symlinks is on, so there is none to follow.
+  it.skipIf(process.platform === 'win32')(
+    'refuses a working-directory that the base has as a link out of the repository',
+    async () => {
+      const linked = folder();
+      commit(linked, 'init', '-q', '-b', 'main');
+      mkdirSync(path.join(linked, 'packages'));
+      symlinkSync(folder(), path.join(linked, 'packages/desk'), 'junction');
+      commit(linked, 'add', '-A');
+      commit(linked, 'commit', '-q', '-m', 'base');
+      const linkedBase = commit(linked, 'rev-parse', 'HEAD');
+      commit(linked, 'rm', '-q', 'packages/desk');
+      write(linked, { 'packages/desk/package.json': VITEST_PACKAGE });
+      commit(linked, 'add', '-A');
+      commit(linked, 'commit', '-q', '-m', 'head');
+      const linkedHead = commit(linked, 'rev-parse', 'HEAD');
+      const linkedRun = runner({ pull_request: { number: 42, base: { sha: linkedBase }, head: { sha: linkedHead } } });
+      await expect(
+        scanPullRequest(
+          context(
+            {
+              ...linkedRun.env,
+              GITHUB_TOKEN: 'job-token',
+              GITHUB_WORKSPACE: linked,
+              WORKING_DIRECTORY: 'packages/desk',
+            },
+            { github: () => ({ mergeBase: () => Promise.resolve(linkedBase) }) as unknown as GitHub },
+          ),
         ),
-      ),
-    ).rejects.toThrow('path escapes GITHUB_WORKSPACE');
-  });
+      ).rejects.toThrow('path escapes GITHUB_WORKSPACE');
+    },
+  );
 
   it('rejects unsafe working-directory inputs and parses brace-aware ignore globs', () => {
     const ws = folder();
