@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { discover } from '../src/discover.ts';
-import { literalPattern, scanRevision } from '../src/scan.ts';
+import { literalPattern, scanRevision, type RevisionScan } from '../src/scan.ts';
 import { folder, write } from './project.ts';
 
 describe("a revision's scan", () => {
@@ -90,6 +90,126 @@ describe('a revision with a file two runners read', () => {
     });
     const scan = await scanRevision(root, discover(root), AbortSignal.timeout(60_000));
     expect(scan).toEqual({ root, inventories: {}, statuses: new Map() });
+  });
+});
+
+describe('a revision scanned by what its configs collect first', () => {
+  const FEES = "describe('fees', () => {\n  it('charges the minimum commission', () => {});\n});\n";
+  const VITEST = "import { it } from 'vitest';\nit('quotes a spread', () => {});\n";
+  const scanOf = async (files: Record<string, string>, ignore?: string[]) => {
+    const root = folder();
+    write(root, files);
+    return scanRevision(root, discover(root, [], ignore), AbortSignal.timeout(60_000), undefined, undefined, ignore);
+  };
+  const testsOf = ({ inventories }: RevisionScan) =>
+    Object.fromEntries(
+      Object.entries(inventories).map(([framework, inventory]) => [
+        framework,
+        inventory.tests.map((test) => test.relativeFilePath),
+      ]),
+    );
+
+  it('reads tests in example folders and under unusual names that a config collects, and not those none does', async () => {
+    const scan = await scanOf({
+      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5' } }),
+      'vitest.config.ts': "export default { test: { include: ['examples/maker/*.ts', 'src/**/*.check.ts'] } };\n",
+      'examples/maker/spread.test.ts': VITEST,
+      'examples/taker/spread.test.ts': VITEST,
+      'src/pricing/spread.check.ts': VITEST,
+    });
+    expect(testsOf(scan)).toEqual({ vitest: ['examples/maker/spread.test.ts', 'src/pricing/spread.check.ts'] });
+    expect(scan.statuses).toEqual(new Map());
+  });
+
+  it("doesn't call a file with shared cases that a collected test imports not run", async () => {
+    const scan = await scanOf({
+      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5', '@playwright/test': '1.63.0' } }),
+      'vitest.config.ts': "export default { test: { include: ['tests/**/*.test.ts'] } };\n",
+      'playwright.config.ts': "export default { testDir: 'e2e' };\n",
+      'tests/orders.test.ts': `import './shared/order-cases.ts';\n${VITEST}`,
+      'tests/shared/order-cases.ts': VITEST,
+      'tests/shared/unused-cases.ts': VITEST,
+    });
+    expect(testsOf(scan).vitest).toEqual([
+      'tests/orders.test.ts',
+      'tests/shared/order-cases.ts',
+      'tests/shared/unused-cases.ts',
+    ]);
+    expect(scan.statuses).toEqual(new Map([['tests/shared/unused-cases.ts', 'wont-run']]));
+  });
+
+  it("reports a file no config collects although another file's import shows a runner that would read it", async () => {
+    const files = {
+      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5' } }),
+      'vitest.config.ts': "export default { test: { globals: true, include: ['tests/**/*.test.ts'] } };\n",
+      'tests/fees.test.ts': FEES,
+      'packages/pricing/fees.test.ts': FEES,
+      'scripts/settle.test.ts': "import { it } from 'bun:test';\nit('settles a trade', () => {});\n",
+      'scripts/reconcile.test.mjs': "import { it } from 'node:test';\nit('reconciles a ledger', () => {});\n",
+    };
+    const scan = await scanOf(files);
+    expect(testsOf(scan)).toEqual({
+      bun: ['scripts/settle.test.ts'],
+      node: ['scripts/reconcile.test.mjs'],
+      vitest: ['packages/pricing/fees.test.ts', 'tests/fees.test.ts'],
+    });
+    expect(scan.statuses).toEqual(new Map([['packages/pricing/fees.test.ts', 'wont-run']]));
+    // A script that runs Bun shows that it may run the file.
+    const scripts = { settle: 'bun test' };
+    const withScript = await scanOf({
+      ...files,
+      'package.json': JSON.stringify({ scripts, devDependencies: { vitest: '5.0.5' } }),
+    });
+    expect(withScript.statuses.get('packages/pricing/fees.test.ts')).toBe('runner-without-config');
+  });
+
+  it('gives the files a Vitest config collects to Vitest, although Bun has a bunfig.toml and could read them', async () => {
+    const scan = await scanOf({
+      'package.json': JSON.stringify({
+        scripts: { test: 'vitest run', 'test:bun': 'bun test runtime' },
+        devDependencies: { vitest: '5.0.5' },
+      }),
+      'bunfig.toml': '[test]\ncoverage = true\n',
+      'vitest.config.ts': "export default { test: { globals: true, include: ['src/**/*.test.ts'] } };\n",
+      'src/fees.test.ts': FEES,
+      'runtime/fees.test.ts': FEES,
+    });
+    expect(testsOf(scan)).toEqual({ bun: ['runtime/fees.test.ts'], vitest: ['src/fees.test.ts'] });
+    expect([...scan.statuses.values()]).not.toContain('wont-run');
+  });
+
+  it('reads a repository whose tests only import node:test', async () => {
+    const scan = await scanOf({
+      'package.json': '{}',
+      'test/ledger.js': "import { it } from 'node:test';\nit('reconciles a ledger', () => {});\n",
+    });
+    expect(testsOf(scan)).toEqual({ node: ['test/ledger.js'] });
+    expect(scan.statuses).toEqual(new Map());
+  });
+
+  it("doesn't report a file as not run when it can't tell which files a config runs", async () => {
+    const scan = await scanOf({
+      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5', jest: '30.2.0' } }),
+      'vitest.config.ts':
+        "import { filesOf } from '@desk/presets';\nexport default { test: { include: filesOf('pricing') } };\n",
+      'packages/pricing/spread.test.ts': VITEST,
+    });
+    expect(testsOf(scan).vitest).toEqual(['packages/pricing/spread.test.ts']);
+    expect(scan.statuses.get('packages/pricing/spread.test.ts')).not.toBe('wont-run');
+  });
+
+  it('leaves out ignored files, collected or not', async () => {
+    const files = {
+      'package.json': JSON.stringify({ devDependencies: { vitest: '5.0.5' } }),
+      'vitest.config.ts': "export default { test: { include: ['tests/**/*.test.ts'] } };\n",
+      'tests/spread.test.ts': VITEST,
+      'tests/legacy/spread.test.ts': VITEST,
+      'manual/spread.test.ts': VITEST,
+    };
+    expect((await scanOf(files)).statuses).toEqual(new Map([['manual/spread.test.ts', 'wont-run']]));
+    const scan = await scanOf(files, ['tests/legacy', 'manual/']);
+    expect(testsOf(scan)).toEqual({ vitest: ['tests/spread.test.ts'] });
+    expect(scan.statuses).toEqual(new Map());
   });
 });
 

@@ -23198,6 +23198,12 @@ function checkFramework(value, option) {
   }
   return value;
 }
+function checkFrameworks(value, option) {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw invalid2(option, "a non-empty array of framework names");
+  }
+  return [...new Set(value.map((item) => checkFramework(item, option)))];
+}
 function checkComments(value, option) {
   if (value === void 0)
     return "non-active";
@@ -44336,11 +44342,96 @@ function resolveRoot(value) {
   }
   return root;
 }
+function workspaceSummary(inventories, fileCount) {
+  return summarize(fileCount, inventories.flatMap((inventory) => inventory.suites), inventories.flatMap((inventory) => inventory.tests), inventories.flatMap((inventory) => inventory.diagnostics));
+}
+function reconcileWorkspace(inventories) {
+  const ranks = inventories.map((inventory) => {
+    const about = (code2) => new Set(inventory.diagnostics.filter((diagnostic) => diagnostic.code === code2).map((d) => d.relativeFilePath));
+    const mismatched = about("framework-mismatch");
+    const notRun = about("file-not-run");
+    const map2 = /* @__PURE__ */ new Map();
+    for (const file of inventory.files) {
+      const rank = mismatched.has(file.relativeFilePath) || file.testCount === 0 ? 0 : notRun.has(file.relativeFilePath) ? 1 : file.config === null ? 2 : 3;
+      map2.set(file.relativeFilePath, rank);
+    }
+    return map2;
+  });
+  const best = /* @__PURE__ */ new Map();
+  const owner2 = /* @__PURE__ */ new Map();
+  for (const [index, map2] of ranks.entries()) {
+    for (const [file, rank] of map2) {
+      if (rank > (best.get(file) ?? 0)) {
+        best.set(file, rank);
+        owner2.set(file, index);
+      }
+    }
+  }
+  return inventories.map((inventory, index) => {
+    const ownRanks = ranks[index];
+    const dropped = /* @__PURE__ */ new Set();
+    for (const [file, rank] of ownRanks) {
+      const winner = best.get(file) ?? 0;
+      if (winner > 0 && (rank < winner || owner2.get(file) !== index))
+        dropped.add(file);
+    }
+    if (dropped.size === 0)
+      return inventory;
+    const files = inventory.files.filter((file) => !dropped.has(file.relativeFilePath));
+    const usedConfigs = new Set(files.map((file) => file.config));
+    const configs = inventory.configs.filter((config) => usedConfigs.has(config.relativeFilePath));
+    const suites = inventory.suites.filter((suite) => !dropped.has(suite.relativeFilePath));
+    const tests = inventory.tests.filter((test) => !dropped.has(test.relativeFilePath));
+    const diagnostics = inventory.diagnostics.filter((diagnostic) => !dropped.has(diagnostic.relativeFilePath));
+    const summary = summarize(files.length, suites, tests, diagnostics);
+    return { ...inventory, summary, configs, files, suites, tests, diagnostics };
+  });
+}
 function discoverRunners(options = {}) {
   const checked = checkObject(options, "options");
   const ignore = checkStrings(checked.ignore, "options.ignore", false);
   const root = resolveRoot(checked.root);
   return detectFrameworks(root, ignore);
+}
+async function scanWorkspace(options = {}) {
+  const checked = checkObject(options, "options");
+  const patterns2 = checked.patterns === void 0 ? void 0 : checkStrings(checked.patterns, "options.patterns", true);
+  const ignore = checkStrings(checked.ignore, "options.ignore", false);
+  const comments = checkComments(checked.comments, "options.comments");
+  const expandCases = checkFlag(checked.expandCases, "options.expandCases");
+  const testPackages = checkStrings(checked.testPackages, "options.testPackages", false, "package names");
+  const assertionHelpers = checkStrings(checked.assertionHelpers, "options.assertionHelpers", false, "assertion helper names");
+  const signal = checkSignal(checked.signal, "options.signal");
+  signal?.throwIfAborted();
+  const root = resolveRoot(checked.root);
+  const frameworks = checked.frameworks === void 0 ? detectFrameworks(root, ignore) : checkFrameworks(checked.frameworks, "options.frameworks");
+  const sharedReader = moduleResolver(root);
+  const inventories = [];
+  for (const framework of frameworks) {
+    signal?.throwIfAborted();
+    const runnerOptions = {
+      root,
+      framework,
+      patterns: patterns2,
+      ignore,
+      comments,
+      expandCases,
+      testPackages,
+      assertionHelpers,
+      signal: signal ?? void 0
+    };
+    sharedModuleResolvers.set(runnerOptions, sharedReader);
+    inventories.push(await scan(runnerOptions));
+  }
+  const reconciled = inventories.length > 1 ? reconcileWorkspace(inventories) : inventories;
+  const uniqueFiles = new Set(reconciled.flatMap((inventory) => inventory.files.map((file) => file.relativeFilePath)));
+  return {
+    schemaVersion: 1,
+    tool: { name: "test-inventory", version: toolVersion },
+    frameworks,
+    summary: workspaceSummary(reconciled, uniqueFiles.size),
+    inventories: reconciled
+  };
 }
 var init_workspace = __esm({
   async "node_modules/test-inventory/dist/workspace.js"() {
@@ -46838,28 +46929,52 @@ var init_dist3 = __esm({
 // src/discover.ts
 var discover_exports = {};
 __export(discover_exports, {
-  discover: () => discover
+  SKIPPED_FOLDERS: () => SKIPPED_FOLDERS,
+  discover: () => discover,
+  ignoreMatcher: () => ignoreMatcher,
+  ignoredGlobs: () => ignoredGlobs
 });
 import { readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
 import path17 from "node:path";
-function discover(root, testPackages = []) {
-  const runners = new Set(discoverRunners({ root, ignore: IGNORED_GLOBS }));
+function ignoredGlobs(ignore = []) {
+  return [...BUILD_GLOBS, ...expandIgnore(ignore)];
+}
+function expandIgnore(ignore) {
+  return ignore.flatMap((pattern) => {
+    const glob2 = pattern.replace(/^\.\//, "");
+    if (glob2.endsWith("/**")) return [glob2, glob2.slice(0, -3)];
+    const plain = glob2.endsWith("/") ? glob2.slice(0, -1) : glob2;
+    return [plain, `${plain}/**`];
+  });
+}
+function ignoreMatcher(ignore = []) {
+  const globs = expandIgnore(ignore);
+  const undotted = (value) => value.replace(/(^|\/)\./g, "$1");
+  return (relativePath) => globs.some(
+    (glob2) => path17.posix.matchesGlob(relativePath, glob2) || path17.posix.matchesGlob(undotted(relativePath), undotted(glob2))
+  );
+}
+function discover(root, testPackages = [], ignore = []) {
+  const declared2 = new Set(discoverRunners({ root, ignore: ignoredGlobs(ignore) }));
+  const imports = /* @__PURE__ */ new Set();
   const customPackages = new Set(testPackages);
+  const isIgnored = ignoreMatcher(ignore);
   const files = [];
   const walk = (folder) => {
     for (const item of readdirSync6(folder, { withFileTypes: true })) {
       if (SKIPPED_FOLDERS.has(item.name)) continue;
       const file = path17.join(folder, item.name);
+      const relative3 = path17.relative(root, file).replaceAll("\\", "/");
+      if (isIgnored(relative3)) continue;
       if (item.isDirectory()) {
         walk(file);
         continue;
       }
       if (!item.isFile() || !SOURCE4.test(item.name)) continue;
-      const relative3 = path17.relative(root, file).replaceAll("\\", "/");
       const code2 = readFileSync8(file, "utf8");
       const specifiers = [...code2.matchAll(IMPORTS)].map((match2) => match2[1]);
       const imported = specifiers.flatMap((specifier) => RUNNER_IMPORTS.get(specifier) ?? []);
-      for (const runner of imported) if (runner === "node" || runner === "bun") runners.add(runner);
+      for (const runner of imported) if (runner === "node" || runner === "bun") imports.add(runner);
       const importsCustom = customPackages.size > 0 && specifiers.some((specifier) => customPackages.has(specifier));
       if ((TEST_PATH.test(relative3) || imported.length > 0 || importsCustom) && DECLARES.test(code2)) {
         files.push(relative3);
@@ -46867,9 +46982,13 @@ function discover(root, testPackages = []) {
     }
   };
   walk(root);
-  return { runners: [...runners].sort(), files: files.sort() };
+  return {
+    runners: [.../* @__PURE__ */ new Set([...declared2, ...imports])].sort(),
+    importedOnly: [...imports].filter((runner) => !declared2.has(runner)).sort(),
+    files: files.sort()
+  };
 }
-var RUNNER_IMPORTS, SKIPPED_FOLDERS, IGNORED_GLOBS, TEST_PATH, SOURCE4, DECLARES, IMPORTS;
+var RUNNER_IMPORTS, BUILD_FOLDERS2, SKIPPED_FOLDERS, BUILD_GLOBS, TEST_PATH, SOURCE4, DECLARES, IMPORTS;
 var init_discover = __esm({
   async "src/discover.ts"() {
     "use strict";
@@ -46892,7 +47011,7 @@ var init_discover = __esm({
       ["node:test", "node"],
       ["bun:test", "bun"]
     ]);
-    SKIPPED_FOLDERS = /* @__PURE__ */ new Set([
+    BUILD_FOLDERS2 = [
       "node_modules",
       ".git",
       "vendor",
@@ -46904,8 +47023,17 @@ var init_discover = __esm({
       ".svelte-kit",
       ".turbo",
       "out"
+    ];
+    SKIPPED_FOLDERS = /* @__PURE__ */ new Set([
+      ...BUILD_FOLDERS2,
+      "examples",
+      "fixtures",
+      "__fixtures__",
+      "templates",
+      "__mocks__",
+      "benchmarks"
     ]);
-    IGNORED_GLOBS = [...SKIPPED_FOLDERS].map((folder) => `**/${folder}/**`);
+    BUILD_GLOBS = BUILD_FOLDERS2.map((folder) => `**/${folder}/**`);
     TEST_PATH = /(?:^|\/)(?:__tests__|tests?|specs?|e2e|cypress)\/|[._-](?:test|spec|e2e|cy)\.[cm]?[jt]sx?$|Spec\.js$/;
     SOURCE4 = /\.[cm]?[jt]sx?$/;
     DECLARES = /\b(?:test|it|describe|suite|specify|context)\b/;
@@ -46914,10 +47042,12 @@ var init_discover = __esm({
 });
 
 // src/statuses.ts
-function fileStatuses(inventories) {
+function fileStatuses(inventories, importedOnly = []) {
   const collected = /* @__PURE__ */ new Set();
   const maybeCollected = /* @__PURE__ */ new Set();
   const notRun = /* @__PURE__ */ new Set();
+  const refusedAsOwn = /* @__PURE__ */ new Set();
+  const importedMay = /* @__PURE__ */ new Set();
   for (const inventory of Object.values(inventories)) {
     const refused2 = /* @__PURE__ */ new Set();
     const mismatched = /* @__PURE__ */ new Set();
@@ -46925,17 +47055,21 @@ function fileStatuses(inventories) {
       if (diagnostic.code === "file-not-run") refused2.add(diagnostic.relativeFilePath);
       if (diagnostic.code === "framework-mismatch") mismatched.add(diagnostic.relativeFilePath);
     }
-    for (const file of refused2) notRun.add(file);
+    for (const file of refused2) {
+      notRun.add(file);
+      if (!mismatched.has(file)) refusedAsOwn.add(file);
+    }
+    const claimed = importedOnly.includes(inventory.framework) ? importedMay : maybeCollected;
     for (const file of inventory.files) {
       if (file.testCount === 0 || refused2.has(file.relativeFilePath) || mismatched.has(file.relativeFilePath)) continue;
-      (file.config === null ? maybeCollected : collected).add(file.relativeFilePath);
+      (file.config === null ? claimed : collected).add(file.relativeFilePath);
     }
   }
   const statuses = /* @__PURE__ */ new Map();
   for (const file of notRun) {
     statuses.set(
       file,
-      collected.has(file) ? "collected-by-another-runner" : FIXTURE_PATH.test(file) ? "fixture" : TYPE_TEST2.test(file) ? "type-test" : maybeCollected.has(file) ? "runner-without-config" : "wont-run"
+      collected.has(file) ? "collected-by-another-runner" : FIXTURE_PATH.test(file) ? "fixture" : TYPE_TEST2.test(file) ? "type-test" : maybeCollected.has(file) || importedMay.has(file) && !refusedAsOwn.has(file) ? "runner-without-config" : "wont-run"
     );
   }
   return statuses;
@@ -47324,23 +47458,66 @@ function summarizeInventory(fileCount, suites, tests, diagnostics) {
     annotationCounts: countBy2(tests.flatMap((test) => [...new Set(test.annotations.map((a) => a.type))]))
   };
 }
-async function scanRevision(root, discovery, signal, assertionHelpers, testPackages) {
-  const patterns2 = discovery.files.map(literalPattern);
-  const scans = [];
-  if (patterns2.length > 0) {
-    for (const framework of discovery.runners)
-      scans.push([framework, await scan({ root, framework, patterns: patterns2, assertionHelpers, testPackages, signal })]);
+function withLeftover(collected, leftover) {
+  if (!collected) return leftover;
+  const again = new Set(leftover.files.map((file) => file.relativeFilePath));
+  const imported = new Set(collected.tests.flatMap((test) => test.dependencies));
+  const merge = (before, after) => [...before.filter((item) => !again.has(item.relativeFilePath)), ...after].sort(
+    (a, b) => a.relativeFilePath < b.relativeFilePath ? -1 : a.relativeFilePath > b.relativeFilePath ? 1 : 0
+  );
+  const known = new Set(collected.configs.map((config) => config.relativeFilePath));
+  const configs = merge(
+    collected.configs,
+    leftover.configs.filter((config) => !known.has(config.relativeFilePath))
+  );
+  const files = merge(collected.files, leftover.files);
+  const suites = merge(collected.suites, leftover.suites);
+  const tests = merge(collected.tests, leftover.tests);
+  const diagnostics = merge(
+    collected.diagnostics,
+    leftover.diagnostics.filter(
+      (d) => again.has(d.relativeFilePath) && !(d.code === "file-not-run" && imported.has(d.relativeFilePath))
+    )
+  );
+  const summary = summarizeInventory(files.length, suites, tests, diagnostics);
+  return { ...collected, summary, configs, files, suites, tests, diagnostics };
+}
+async function scanRevision(root, discovery, signal, assertionHelpers, testPackages, ignore) {
+  const { runners, importedOnly } = discovery;
+  const options = { root, ignore: ignoredGlobs(ignore), assertionHelpers, testPackages, signal };
+  const found = /* @__PURE__ */ new Map();
+  const placed = /* @__PURE__ */ new Set();
+  const configured = runners.filter((framework) => !BUILT_IN.has(framework));
+  if (configured.length > 0) {
+    const { inventories: inventories2 } = await scanWorkspace({ ...options, frameworks: configured });
+    for (const inventory of inventories2) {
+      found.set(inventory.framework, inventory);
+      const mismatched = filesWith(inventory, "framework-mismatch");
+      for (const { config, relativeFilePath, testCount } of inventory.files)
+        if (config !== null && testCount > 0 && !mismatched.has(relativeFilePath)) placed.add(relativeFilePath);
+    }
   }
-  const statuses = fileStatuses(Object.fromEntries(scans));
+  const leftover = discovery.files.filter((file) => !placed.has(file)).map(literalPattern);
+  if (leftover.length > 0) {
+    for (const framework of runners) {
+      const inventory = await scan({ ...options, framework, patterns: leftover });
+      found.set(framework, withLeftover(found.get(framework), inventory));
+    }
+  }
+  const scans = runners.flatMap((framework) => {
+    const inventory = found.get(framework);
+    return inventory ? [[framework, inventory]] : [];
+  });
+  if (discovery.files.length === 0 && scans.every(([, inventory]) => inventory.tests.length === 0)) scans.length = 0;
+  const statuses = fileStatuses(Object.fromEntries(scans), importedOnly);
   const owners = /* @__PURE__ */ new Map();
   for (const [framework, inventory] of scans) {
-    const about = (code2) => new Set(inventory.diagnostics.filter((d) => d.code === code2).map((d) => d.relativeFilePath));
-    const refused2 = about("file-not-run");
-    const mismatched = about("framework-mismatch");
+    const refused2 = filesWith(inventory, "file-not-run");
+    const mismatched = filesWith(inventory, "framework-mismatch");
     for (const file of inventory.files) {
       if (file.testCount === 0) continue;
       const { relativeFilePath } = file;
-      const rank = mismatched.has(relativeFilePath) ? 0 : refused2.has(relativeFilePath) ? 1 : file.config === null ? 2 : 3;
+      const rank = mismatched.has(relativeFilePath) ? 0 : importedOnly.includes(framework) ? 1 : refused2.has(relativeFilePath) ? 2 : file.config === null ? 3 : 4;
       const current = owners.get(relativeFilePath);
       if (!current || rank > current.rank) owners.set(relativeFilePath, { framework, rank });
     }
@@ -47367,11 +47544,15 @@ async function scanRevision(root, discovery, signal, assertionHelpers, testPacka
 function literalPattern(file) {
   return file.replace(/[\\()[\]{}*?!+@]/g, (character) => `[${character === "\\" ? "\\\\" : character}]`);
 }
+var BUILT_IN, filesWith;
 var init_scan2 = __esm({
   async "src/scan.ts"() {
     "use strict";
     await init_dist3();
+    await init_discover();
     init_statuses();
+    BUILT_IN = /* @__PURE__ */ new Set(["node", "bun"]);
+    filesWith = (inventory, code2) => new Set(inventory.diagnostics.filter((d) => d.code === code2).map((d) => d.relativeFilePath));
   }
 });
 
