@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { discover } from '../src/discover.ts';
 import { scanRevision } from '../src/scan.ts';
-import { isQuiet, sectionsOf } from '../src/sections.ts';
+import { compareRevisions, isQuiet, sectionsOf } from '../src/sections.ts';
 import { folder, VITEST_PACKAGE, write } from './project.ts';
 
 const CONFIG = "export default { test: { include: ['tests/**/*.test.ts'] } };\n";
@@ -39,19 +39,23 @@ const STOP_LOSS_TEST = (longStop: string, shortStop: string) =>
     '',
   ].join('\n');
 
-/** Scans two revisions as the action does and sorts their changes. */
-async function compare(base: Record<string, string>, head: Record<string, string | null>, changed: string[]) {
+/** Scans two revisions as the action does. */
+async function scans(base: Record<string, string>, head: Record<string, string | null>) {
   const baseRoot = folder();
   const headRoot = folder();
   write(baseRoot, base);
   write(headRoot, { ...base });
   write(headRoot, head);
   const signal = AbortSignal.timeout(60_000);
-  return sectionsOf(
+  return [
     await scanRevision(baseRoot, discover(baseRoot), signal),
     await scanRevision(headRoot, discover(headRoot), signal),
-    changed,
-  );
+  ] as const;
+}
+
+/** Scans two revisions as the action does and sorts their changes. */
+async function compare(base: Record<string, string>, head: Record<string, string | null>, changed: string[]) {
+  return sectionsOf(...(await scans(base, head)), changed);
 }
 
 describe("a pull request's test changes, by section", () => {
@@ -139,6 +143,7 @@ describe("a pull request's test changes, by section", () => {
         ],
         "fixedWaits": [],
         "focused": [],
+        "guardrails": [],
         "helpersChanged": [
           {
             "file": "src/pnl/fees.ts",
@@ -151,6 +156,7 @@ describe("a pull request's test changes, by section", () => {
             ],
           },
         ],
+        "ineffectiveAssertions": [],
         "removed": [
           {
             "file": "tests/indicators/rsi.test.ts",
@@ -480,8 +486,9 @@ describe("a pull request's test changes, by section", () => {
     );
     expect(sections.weakenedAssertions).toEqual([
       { name: 'loses a check', file, line: 3, weak: 0, specificFrom: 2, specificTo: 1 },
-      { name: 'returns early', file, line: 4, weak: 0, specificFrom: 1, specificTo: 0 },
     ]);
+    // An assertion after a return can't fail, so the test is listed for that rather than as weakened too.
+    expect(sections.ineffectiveAssertions).toEqual([{ name: 'returns early', file, line: 4, count: 1 }]);
     expect(sections.fewerAssertions).toEqual([{ name: 'merges its checks', file, line: 5, from: 2, to: 1 }]);
     expect(sections.assertsNothing).toEqual([]);
   });
@@ -513,6 +520,124 @@ describe("a pull request's test changes, by section", () => {
       { name: 'adds a fixed sleep', file, line: 5, perTestMs: 250, hasNonLiteral: false },
       { name: 'adds a dynamic sleep', file, line: 6, perTestMs: 0, hasNonLiteral: true },
     ]);
+  });
+
+  it('reports active tests now expected to fail as turned off, always or under a condition', async () => {
+    const file = 'e2e/margin.spec.ts';
+    const margin = (first: string, second: string) =>
+      [
+        "import { expect, test } from '@playwright/test';",
+        `test('settles an intraday margin call', async () => { ${first}expect(call.settled).toBe(true); });`,
+        `test('shows the margin ratio', async ({ browserName }) => { ${second}expect(ratio).toBe(2); });`,
+        "test('waits for the clearing house', async () => { test.fail(); expect(cleared).toBe(true); });",
+        '',
+      ].join('\n');
+    const sections = await compare(
+      {
+        'package.json': JSON.stringify({ devDependencies: { '@playwright/test': '1.63.0' } }),
+        'playwright.config.ts': "export default { testDir: 'e2e' };\n",
+        [file]: margin('', ''),
+      },
+      { [file]: margin('test.fail(); ', "test.fail(browserName === 'webkit', 'No ratio in WebKit'); ") },
+      [file],
+    );
+    expect(sections.turnedOff).toEqual([
+      {
+        state: 'expectedToFail',
+        condition: null,
+        reason: null,
+        was: null,
+        tests: [{ name: 'settles an intraday margin call', file, line: 2, count: 1 }],
+      },
+      {
+        state: 'expectedToFail',
+        condition: "browserName === 'webkit'",
+        reason: 'No ratio in WebKit',
+        was: null,
+        tests: [{ name: 'shows the margin ratio', file, line: 3, count: 1 }],
+      },
+    ]);
+  });
+
+  it("reports added and changed tests with assertions that can't fail, still counted as weakened when they check less", async () => {
+    const file = 'tests/orders/fills.test.ts';
+    const suite = (...tests: string[]) => ["import { expect, it } from 'vitest';", ...tests].join('\n');
+    const price = 'expect(order.price).toBe(100);';
+    const [base, head] = await scans(
+      {
+        'package.json': VITEST_PACKAGE,
+        'vitest.config.ts': CONFIG,
+        [file]: suite(
+          `it('returns early', () => { ${price} });`,
+          `it('gains a dead check', () => { ${price} });`,
+          `it('returns early and passes always', () => { ${price} });`,
+        ),
+      },
+      {
+        [file]: suite(
+          `it('returns early', () => { return; ${price} });`,
+          `it('gains a dead check', () => { ${price} return; expect(order.side).toBe('buy'); });`,
+          `it('returns early and passes always', () => { expect(1).toBe(1); return; ${price} });`,
+          `it('swallows a failed check', () => { try { ${price} } catch {} });`,
+        ),
+      },
+    );
+    const { sections, weakened } = compareRevisions(base, head, [file]);
+    expect(sections.ineffectiveAssertions).toEqual([
+      { name: 'returns early', file, line: 2, count: 1 },
+      { name: 'gains a dead check', file, line: 3, count: 1 },
+      { name: 'returns early and passes always', file, line: 4, count: 1 },
+      { name: 'swallows a failed check', file, line: 5, count: 1 },
+    ]);
+    expect(sections.weakenedAssertions).toEqual([]);
+    // The two that check less without being vacuous, which 0.10.0 listed as weakened.
+    expect(weakened).toBe(2);
+  });
+
+  it("reports a file that won't run once, in the change that adds it", async () => {
+    const tests = "import { expect, it } from 'vitest';\nit('quotes a spread', () => { expect(1).toBe(1); });\n";
+    const base = { 'package.json': VITEST_PACKAGE, 'vitest.config.ts': CONFIG, 'src/spread.spec.ts': tests };
+    expect((await compare(base, { 'src/fees.spec.ts': tests }, [])).wontRun).toEqual([
+      { file: 'src/fees.spec.ts', tests: 1, change: 'new', config: 'vitest.config.ts' },
+    ]);
+  });
+
+  it('reports a fixed wait in a test whose earlier record has no count of them', async () => {
+    const file = 'tests/orders/waits.test.ts';
+    const suite = (wait: string) =>
+      [
+        "import { expect, it } from 'vitest';",
+        "import { setTimeout as delay } from 'node:timers/promises';",
+        `it('submits an order', async () => { ${wait}expect(order.price).toBe(100); });`,
+      ].join('\n');
+    const [base, head] = await scans(
+      { 'package.json': VITEST_PACKAGE, 'vitest.config.ts': CONFIG, [file]: suite('') },
+      { [file]: suite('await delay(5000); ') },
+    );
+    const waits = [{ name: 'submits an order', file, line: 3, perTestMs: 5000, hasNonLiteral: false }];
+    expect(sectionsOf(base, head, [file]).fixedWaits).toEqual(waits);
+    for (const test of base.inventories.vitest?.tests ?? []) test.fixedWaits = null;
+    expect(sectionsOf(base, head, [file]).fixedWaits).toEqual(waits);
+  });
+
+  it("doesn't call tests removed when a config stops collecting them in an example folder, unlike tests taken out", async () => {
+    const tests = "import { expect, it } from 'vitest';\nit('quotes a spread', () => { expect(1).toBe(1); });\n";
+    const sections = await compare(
+      {
+        'package.json': VITEST_PACKAGE,
+        'vitest.config.ts': "export default { test: { include: ['examples/**/*.test.ts'] } };\n",
+        'examples/maker/spread.test.ts': tests,
+        'examples/taker/spread.test.ts': tests,
+        'examples/taker/fees.test.ts': tests,
+      },
+      {
+        'vitest.config.ts': "export default { test: { include: ['examples/taker/*.test.ts'] } };\n",
+        'examples/taker/fees.test.ts': 'export {};\n',
+      },
+      [],
+    );
+    expect(sections.wontRun).toEqual([]);
+    expect(sections.removed).toEqual([{ name: 'quotes a spread', file: 'examples/taker/fees.test.ts', line: 2 }]);
   });
 
   it('does not falsely report no assertions left when inline assertions are extracted into an unlisted helper', async () => {

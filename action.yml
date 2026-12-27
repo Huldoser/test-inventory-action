@@ -15,8 +15,20 @@ inputs:
   fail-on:
     description: >-
       Optional comma-separated list of finding outputs to fail the check on (for example
-      `wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,weakened-assertions,unawaited-assertions,fixed-waits`
-      or `any`). Empty by default so the action never fails a check unless opted in.
+      `wont-run,turned-off,focused,asserts-nothing,vacuous-assertions,ineffective-assertions,weakened-assertions,unawaited-assertions,fixed-waits,guardrails`
+      or `any` for every finding output). Empty by default so the action never fails a check unless opted in.
+    default: ''
+  working-directory:
+    description: >-
+      Optional relative directory inside the repository to scan (for example `packages/strategy-engine`). Must stay
+      within `GITHUB_WORKSPACE`, links included. Empty by default (scans from the repository root). GitHub Actions
+      workflows are checked for weakened guardrails only when this is empty.
+    default: ''
+  ignore:
+    description: >-
+      Optional comma- or newline-separated glob patterns to ignore during discovery and scanning (for example
+      `packages/legacy/**,**/*.manual.spec.ts`), relative to `working-directory` (or the repository root). Empty by
+      default.
     default: ''
   assertion-helpers:
     description: >-
@@ -38,7 +50,9 @@ inputs:
     description: The name of the artifact the scan's report is uploaded as, which comment mode downloads.
     default: test-inventory-report
   timeout-minutes:
-    description: How long the scan may take; past it the action stops and writes no report.
+    description: >-
+      How long the scan may take; past it the action stops and writes no report (and fails the check when `fail-on` is
+      configured).
     default: '10'
 
 outputs:
@@ -46,7 +60,7 @@ outputs:
     description: Tests in files no runner config collects, new in this pull request or no longer collected.
     value: ${{ steps.run.outputs.wont-run }}
   turned-off:
-    description: Existing tests this pull request turns off.
+    description: Existing tests this pull request turns off or newly marks expected to fail.
     value: ${{ steps.run.outputs.turned-off }}
   removed:
     description: Tests removed from files that gained none.
@@ -60,8 +74,11 @@ outputs:
   vacuous-assertions:
     description: Tests with new or added assertions that always pass regardless of runtime behavior.
     value: ${{ steps.run.outputs.vacuous-assertions }}
+  ineffective-assertions:
+    description: Tests with new or added assertions that cannot fail the test (after `return`/`throw`, in `if (false)`, or swallowed by `try`/`catch`).
+    value: ${{ steps.run.outputs.ineffective-assertions }}
   weakened-assertions:
-    description: Tests that replaced specific assertions with weak checks such as `toBeDefined()` or `assert.ok(x)`.
+    description: Tests that check less than before, because specific assertions were deleted, replaced with weak checks such as `toBeDefined()`, or can no longer fail the test.
     value: ${{ steps.run.outputs.weakened-assertions }}
   unawaited-assertions:
     description: Tests with new or added unawaited async assertions (such as Playwright locator matchers, `.resolves`/`.rejects` or `assert.rejects()`).
@@ -69,6 +86,9 @@ outputs:
   fixed-waits:
     description: Tests with new or increased fixed waits/sleeps (such as `page.waitForTimeout(ms)`, `cy.wait(ms)`, `browser.pause(ms)`, `Bun.sleep(ms)` or `setTimeout` sleeps).
     value: ${{ steps.run.outputs.fixed-waits }}
+  guardrails:
+    description: Weakened test guardrails, such as coverage thresholds, `forbidOnly`, retries, package.json test scripts and GitHub Actions test steps.
+    value: ${{ steps.run.outputs.guardrails }}
   copied-bodies:
     description: Added tests with the same nonempty callback code as a retained test.
     value: ${{ steps.run.outputs.copied-bodies }}
@@ -100,6 +120,8 @@ runs:
       env:
         MODE: ${{ inputs.mode }}
         FAIL_ON: ${{ inputs.fail-on }}
+        WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        IGNORE: ${{ inputs.ignore }}
         ASSERTION_HELPERS: ${{ inputs.assertion-helpers }}
         TEST_PACKAGES: ${{ inputs.test-packages }}
         GITHUB_TOKEN: ${{ inputs.github-token }}

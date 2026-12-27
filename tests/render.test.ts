@@ -22,9 +22,11 @@ const EMPTY: Sections = {
   assertsNothing: [],
   focused: [],
   vacuousAssertions: [],
+  ineffectiveAssertions: [],
   weakenedAssertions: [],
   unawaitedAssertions: [],
   fixedWaits: [],
+  guardrails: [],
   copiedBodies: [],
   addedWithoutAssertions: [],
   addedEmpty: [],
@@ -64,6 +66,13 @@ describe('the comment and job summary', () => {
           tests: [{ ...t('login › asks for a one-time code', 'tests/login.spec.ts', 25), count: 1 }],
         },
         {
+          state: 'expectedToFail',
+          condition: null,
+          reason: 'Clearing house sandbox rejects T+0 margin settlements',
+          was: null,
+          tests: [{ ...t('margin › settles intraday margin call', 'tests/margin/settlement.spec.ts', 19), count: 1 }],
+        },
+        {
           state: 'skip',
           condition: null,
           reason: null,
@@ -76,6 +85,9 @@ describe('the comment and job summary', () => {
       assertsNothing: [{ ...t('portfolio › reports unrealised P&L', 'tests/portfolio/pnl.test.ts', 2), from: 1 }],
       focused: [t('orders › submits a market order', 'tests/orders/market-order.test.ts', 9)],
       vacuousAssertions: [{ ...t('orders › validates stop trigger', 'tests/orders/stop-order.test.ts', 12), count: 1 }],
+      ineffectiveAssertions: [
+        { ...t('orders › rejects duplicate fill after early return', 'tests/orders/fills.test.ts', 31), count: 1 },
+      ],
       weakenedAssertions: [
         {
           ...t('pricing › computes bid-ask spread', 'tests/pricing/spread.test.ts', 18),
@@ -86,6 +98,14 @@ describe('the comment and job summary', () => {
       ],
       unawaitedAssertions: [{ ...t('quotes › waits for ticker stream', 'tests/quotes/stream.spec.ts', 24), count: 1 }],
       fixedWaits: [],
+      guardrails: [
+        {
+          kind: 'coverage-lowered',
+          file: 'vitest.config.ts',
+          line: 14,
+          reason: 'Lowered the lines coverage threshold from 100 to 85',
+        },
+      ],
       copiedBodies: [
         {
           added: t('orders › clears the closing auction', 'tests/auction.test.ts', 13),
@@ -299,10 +319,14 @@ it('uses a note when added callbacks without runtime assertions are the only fin
   expect(body).toContain('assertions in a hook');
 });
 
-it('renders the Fixed waits section for literal, dynamic and combined waits', () => {
+it("renders Fixed waits, Assertions can't fail and Guardrails weakened sections (including deleted guardrail files)", () => {
   const body = renderReport(
     {
       ...EMPTY,
+      ineffectiveAssertions: [
+        { ...t('orders › swallows fill mismatch', 'tests/orders/fills.test.ts', 14), count: 2 },
+        { ...t('orders › returns before spread check', 'tests/orders/spread.test.ts', 22), count: 1 },
+      ],
       fixedWaits: [
         {
           ...t('orders › sleeps after submit', 'tests/orders/submit.spec.ts', 10),
@@ -312,16 +336,38 @@ it('renders the Fixed waits section for literal, dynamic and combined waits', ()
         { ...t('orders › sleeps dynamically', 'tests/orders/submit.spec.ts', 20), perTestMs: 0, hasNonLiteral: true },
         { ...t('orders › sleeps both ways', 'tests/orders/submit.spec.ts', 30), perTestMs: 500, hasNonLiteral: true },
       ],
+      guardrails: [
+        {
+          kind: 'script-weakened',
+          file: 'package.json',
+          line: 9,
+          reason: 'Test script "test" masked failures with || true',
+        },
+        {
+          kind: 'workflow-weakened',
+          file: '.github/workflows/ci.yml',
+          line: 0,
+          reason: 'Deleted CI workflow that ran tests',
+        },
+      ],
     },
     FACTS,
     COMMENT_LIMIT,
     SOURCE,
   );
+  expect(body).toContain("2 have assertions that can't fail");
   expect(body).toContain('3 add fixed waits');
+  expect(body).toContain('2 guardrails were weakened');
+  expect(body).toContain("#### Assertions can't fail · 2 tests");
   expect(body).toContain('#### Fixed waits · 3 tests');
   expect(body).toContain('| 250ms |');
   expect(body).toContain('| dynamic |');
   expect(body).toContain('| 500ms + dynamic |');
+  expect(body).toContain('#### Guardrails weakened · 2 changes');
+  expect(body).toContain('Test script "test" masked failures with \\|\\| true');
+  expect(body).toContain(
+    '[`.github/workflows/ci.yml`](https://github.com/trading-desk/strategy-engine/blob/794d084a1b2c3d4e5f60718293a4b5c6d7e8f901/.github/workflows/ci.yml)',
+  );
 });
 
 it('renders a blocking check notice when fail-on gates triggered', () => {

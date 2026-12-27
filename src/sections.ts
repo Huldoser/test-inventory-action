@@ -1,11 +1,20 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { diffInventories, type Framework, type Inventory, type InventoryDiff, type TestRecord } from 'test-inventory';
-import { FIXTURE_PATH } from './statuses.ts';
+import { detectGuardrails, type GuardrailOptions } from './guardrails.ts';
 import type { RevisionScan } from './scan.ts';
 import { checksLess, type Sections, type TestRef } from './section-utils.ts';
+import { FIXTURE_PATH } from './statuses.ts';
 
-export { isQuiet, turnedOffCount, VISIBLE, type Sections, type TestRef } from './section-utils.ts';
+export {
+  isQuiet,
+  turnedOffCount,
+  VISIBLE,
+  type GuardrailSectionKind,
+  type SectionGuardrail,
+  type Sections,
+  type TestRef,
+} from './section-utils.ts';
 
 const ref = (test: TestRecord): TestRef => ({
   name: [...test.suitePath, test.title].join(' › '),
@@ -68,13 +77,23 @@ function rowsOf(tests: TestRecord[]): Sections['turnedOff'][number]['tests'] {
 export interface RevisionComparison {
   sections: Sections;
   diffs: InventoryDiff[];
+  /**
+   * How many tests check less than before, as `weakened-assertions` counts them: those listed as weakened, and those
+   * listed only under the assertions that can't fail.
+   */
+  weakened: number;
 }
 
 /**
  * Compares the scans of a pull request's base and head in a single diff pass per runner, returning both the comment's
  * sections and the underlying runner diffs for SARIF generation.
  */
-export function compareRevisions(base: RevisionScan, head: RevisionScan, changedFiles: string[]): RevisionComparison {
+export function compareRevisions(
+  base: RevisionScan,
+  head: RevisionScan,
+  changedFiles: string[],
+  options?: GuardrailOptions,
+): RevisionComparison {
   const changed = new Set(changedFiles);
   const testFiles = (scan: RevisionScan) =>
     new Set(
@@ -95,9 +114,11 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
     assertsNothing: [],
     focused: [],
     vacuousAssertions: [],
+    ineffectiveAssertions: [],
     weakenedAssertions: [],
     unawaitedAssertions: [],
     fixedWaits: [],
+    guardrails: [],
     copiedBodies: [],
     addedEmpty: [],
     addedWithoutAssertions: [],
@@ -140,6 +161,8 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
     if (test.isOnly) sections.focused.push(ref(test));
     if (test.vacuousAssertionCount > 0)
       sections.vacuousAssertions.push({ ...ref(test), count: test.vacuousAssertionCount });
+    if (test.ineffectiveAssertionCount > 0)
+      sections.ineffectiveAssertions.push({ ...ref(test), count: test.ineffectiveAssertionCount });
     if (test.unawaitedAssertionCount > 0)
       sections.unawaitedAssertions.push({ ...ref(test), count: test.unawaitedAssertionCount });
     if (test.fixedWaits !== null && (test.fixedWaits.perTestMs > 0 || test.fixedWaits.hasNonLiteral)) {
@@ -155,6 +178,7 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
   };
   const turnedOff = new Map<string, Omit<Sections['turnedOff'][number], 'tests'> & { tests: TestRecord[] }>();
   const helpers = new Map<string, TestRef[]>();
+  let weakenedElsewhere = 0;
   const diffs = diffRevisions(base, head);
   for (const diff of diffs) {
     const beforeTests = base.inventories[diff.framework]?.tests ?? [];
@@ -186,9 +210,11 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
       const { kinds, before: was, after: now } = change;
       if (wontRun.has(now.relativeFilePath)) continue;
       // A test that skipped only on a condition, such as a missing secret, ran wherever the condition was false:
-      // skipping it always turns it off there, though the diff sees only its condition change.
+      // skipping it always turns it off there, though the diff sees only its condition change. Marking an active test
+      // expectedToFail (`test.fail()` / `it.failing()`) also stops failures from failing CI.
       const always = was.isConditional && !now.isConditional && !now.isActive;
-      if (kinds.includes('newlySkipped') || always) {
+      const newlyExpectedToFail = was.isActive && now.isExpectedToFail;
+      if (kinds.includes('newlySkipped') || newlyExpectedToFail || always) {
         const before = always ? was.condition : null;
         const key = `${now.state}\0${now.condition ?? ''}\0${now.reason ?? ''}\0${before ?? ''}`;
         const group = turnedOff.get(key) ?? {
@@ -204,12 +230,16 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
       if (!was.isOnly && now.isOnly && reviewable(now)) sections.focused.push(ref(now));
       const assertsNothing = was.assertionCount > 0 && now.assertionCount === 0 && now.hasAssertionCall === false;
       const moreVacuous = now.vacuousAssertionCount > was.vacuousAssertionCount && reviewable(now);
+      const moreIneffective = now.ineffectiveAssertionCount > was.ineffectiveAssertionCount && reviewable(now);
       const moreUnawaited = now.unawaitedAssertionCount > was.unawaitedAssertionCount && reviewable(now);
       if (assertsNothing) sections.assertsNothing.push({ ...ref(now), from: was.assertionCount });
       if (moreVacuous) sections.vacuousAssertions.push({ ...ref(now), count: now.vacuousAssertionCount });
+      if (moreIneffective) sections.ineffectiveAssertions.push({ ...ref(now), count: now.ineffectiveAssertionCount });
+      if (moreIneffective && !assertsNothing && !moreVacuous && !moreUnawaited && checksLess(change))
+        weakenedElsewhere++;
       if (moreUnawaited) sections.unawaitedAssertions.push({ ...ref(now), count: now.unawaitedAssertionCount });
-      // Those three sections say what is wrong with the test, so it isn't listed as weakened too.
-      if (!assertsNothing && !moreVacuous && !moreUnawaited) {
+      // Those four sections say what is wrong with the test, so it isn't listed as weakened too.
+      if (!assertsNothing && !moreVacuous && !moreIneffective && !moreUnawaited) {
         if (checksLess(change) && reviewable(now)) {
           sections.weakenedAssertions.push({
             ...ref(now),
@@ -221,11 +251,11 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
           sections.fewerAssertions.push({ ...ref(now), from: was.assertionCount, to: now.assertionCount });
         }
       }
+      const prevMs = was.fixedWaits?.perTestMs ?? 0;
+      const prevNonLiteral = was.fixedWaits?.hasNonLiteral ?? false;
       if (
-        was.fixedWaits !== null &&
         now.fixedWaits !== null &&
-        (now.fixedWaits.perTestMs > was.fixedWaits.perTestMs ||
-          (now.fixedWaits.hasNonLiteral && !was.fixedWaits.hasNonLiteral)) &&
+        (now.fixedWaits.perTestMs > prevMs || (now.fixedWaits.hasNonLiteral && !prevNonLiteral)) &&
         reviewable(now)
       ) {
         sections.fixedWaits.push({
@@ -245,6 +275,7 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
   }
   sections.turnedOff = [...turnedOff.values()].map((group) => ({ ...group, tests: rowsOf(group.tests) }));
   sections.helpersChanged = [...helpers].map(([file, tests]) => ({ file, tests }));
+  sections.guardrails = detectGuardrails(base, head, diffs, options);
 
   // A file that lost tests and gained others was rewritten, or its tests renamed and edited, or replaced: the diff
   // can't tell these apart, so the comment groups them rather than call the old tests removed.
@@ -255,8 +286,11 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
   }
   const rewritten = new Map<string, number>();
   const deleted = new Map<string, number>();
+  const headFiles = new Set(Object.values(head.inventories).flatMap((i) => i.files.map((f) => f.relativeFilePath)));
   for (const test of removed) {
     const file = test.relativeFilePath;
+    // Uncollected files in example and fixture folders aren't scanned, so one whose tests are gone may still have them.
+    if (FIXTURE_PATH.test(file) && !headFiles.has(file) && existsSync(path.join(head.root, file))) continue;
     if (addedIn.has(file)) rewritten.set(file, (rewritten.get(file) ?? 0) + 1);
     else if (!existsSync(path.join(head.root, file))) deleted.set(file, (deleted.get(file) ?? 0) + 1);
     else sections.removed.push(ref(test));
@@ -278,17 +312,23 @@ export function compareRevisions(base: RevisionScan, head: RevisionScan, changed
   sections.assertsNothing.sort(byLocation);
   sections.focused.sort(byLocation);
   sections.vacuousAssertions.sort(byLocation);
+  sections.ineffectiveAssertions.sort(byLocation);
   sections.weakenedAssertions.sort(byLocation);
   sections.unawaitedAssertions.sort(byLocation);
   sections.fixedWaits.sort(byLocation);
   sections.fewerAssertions.sort(byLocation);
-  return { sections, diffs };
+  return { sections, diffs, weakened: sections.weakenedAssertions.length + weakenedElsewhere };
 }
 
 /**
  * Compares the scans of a pull request's base and head, runner by runner, and sorts what changed into sections. Tests
  * in files that won't run are reported there only, and `changedFiles` says which files a dependency change came from.
  */
-export function sectionsOf(base: RevisionScan, head: RevisionScan, changedFiles: string[]): Sections {
-  return compareRevisions(base, head, changedFiles).sections;
+export function sectionsOf(
+  base: RevisionScan,
+  head: RevisionScan,
+  changedFiles: string[],
+  options?: GuardrailOptions,
+): Sections {
+  return compareRevisions(base, head, changedFiles, options).sections;
 }

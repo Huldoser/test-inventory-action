@@ -2,7 +2,7 @@
 ### <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-dark.svg"><img src="https://raw.githubusercontent.com/Huldoser/test-inventory/v0.11.0/docs/public/mark-small-light.svg" alt="" width="20" height="20" align="top"></picture> Test changes
 
 > [!WARNING]
-> **21 findings need a look before this merges:** 7 won't run, 4 are turned off, 1 was removed, 1 was in a deleted file, 1 has no assertions left, 1 is focused with `.only`, 1 has a vacuous assertion, 1 has weakened assertions, 1 has an unawaited async assertion, 1 matches an existing body, 1 has an empty callback and 1 added callback has no runtime assertion call.
+> **24 findings need a look before this merges:** 7 won't run, 5 are turned off, 1 was removed, 1 was in a deleted file, 1 has no assertions left, 1 is focused with `.only`, 1 has a vacuous assertion, 1 has an assertion that can't fail, 1 has weakened assertions, 1 has an unawaited async assertion, 1 guardrail was weakened, 1 matches an existing body, 1 has an empty callback and 1 added callback has no runtime assertion call.
 >
 > This is a heads-up, not a failing check; it updates on every push.
 
@@ -15,9 +15,9 @@
 | [`tests/strategies/mean-reversion.spec.ts`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/strategies/mean-reversion.spec.ts) | 3 | New file: [`vitest.config.ts`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/vitest.config.ts) doesn't collect it |
 | [`tests/pnl/fees.test.ts`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/pnl/fees.test.ts) | 4 | Ran before: [`vitest.config.ts`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/vitest.config.ts) doesn't collect it |
 
-#### Turned off · 4 tests
+#### Turned off · 5 tests
 
-<sub>Tests that ran before and now don't, grouped by what turns them off. Check each should stay off; a reason in the skip call shows here. [Docs](https://huldoser.github.io/test-inventory/reference/output#how-the-state-is-chosen)</sub>
+<sub>Tests that ran before and now don't, or are now expected to fail, grouped by what turns them off. Check each should stay off; a reason in the call shows here. [Docs](https://huldoser.github.io/test-inventory/reference/output#how-the-state-is-chosen)</sub>
 
 **Skipped** when `process.env.MARKET === 'closed'`: Alerts only trigger while the market is open
 
@@ -30,6 +30,12 @@
 | Test | Location |
 | --- | --- |
 | login › asks for a one-time code | [`tests/login.spec.ts:25`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/login.spec.ts#L25) |
+
+**Expected to fail**: Clearing house sandbox rejects T+0 margin settlements
+
+| Test | Location |
+| --- | --- |
+| margin › settles intraday margin call | [`tests/margin/settlement.spec.ts:19`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/margin/settlement.spec.ts#L19) |
 
 **Skipped every time**; before, only when `!(process.env.BROKER_API_KEY)`
 
@@ -77,9 +83,17 @@
 | --- | --- | --: |
 | orders › validates stop trigger | [`tests/orders/stop-order.test.ts:12`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/orders/stop-order.test.ts#L12) | 1 |
 
+#### Assertions can't fail · 1 test
+
+<sub>Tests containing assertions after a `return` or `throw`, in a branch such as `if (false)`, or inside a `try` block whose `catch` ignores the error. [Docs](https://huldoser.github.io/test-inventory/reference/output#what-the-body-does)</sub>
+
+| Test | Location | Can't fail |
+| --- | --- | --: |
+| orders › rejects duplicate fill after early return | [`tests/orders/fills.test.ts:31`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/orders/fills.test.ts#L31) | 1 |
+
 #### Weakened assertions · 1 test
 
-<sub>Tests that check less than before: specific assertions were deleted, replaced with broad checks such as `toBeDefined()`, or can no longer fail the test. [Docs](https://huldoser.github.io/test-inventory/guide/diff#matches-and-changes)</sub>
+<sub>Tests that check less than before: specific assertions were deleted or replaced with broad checks such as `toBeDefined()`. [Docs](https://huldoser.github.io/test-inventory/guide/diff#matches-and-changes)</sub>
 
 | Test | Location | Specific assertions | Weak assertions |
 | --- | --- | --: | --: |
@@ -92,6 +106,14 @@
 | Test | Location | Unawaited |
 | --- | --- | --: |
 | quotes › waits for ticker stream | [`tests/quotes/stream.spec.ts:24`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/tests/quotes/stream.spec.ts#L24) | 1 |
+
+#### Guardrails weakened · 1 change
+
+<sub>Test runner configs, `package.json` test scripts or GitHub Actions workflows that loosened test execution or enforcement. [Docs](https://huldoser.github.io/test-inventory/guide/diff)</sub>
+
+| Guardrail | Location | What changed |
+| --- | --- | --- |
+| Coverage threshold | [`vitest.config.ts:14`](https://github.com/trading-desk/strategy-engine/blob/36c23aa0f1e2d3c4b5a69788796a5b4c3d2e1f00/vitest.config.ts#L14) | Lowered the lines coverage threshold from 100 to 85 |
 
 #### Added with matching bodies · 1 test
 
