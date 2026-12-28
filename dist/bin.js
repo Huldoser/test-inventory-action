@@ -5,38 +5,38 @@ var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
-  get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
-}) : x)(function(x) {
+var __require = /* @__PURE__ */ ((x2) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x2, {
+  get: (a2, b2) => (typeof require !== "undefined" ? require : a2)[b2]
+}) : x2)(function(x2) {
   if (typeof require !== "undefined") return require.apply(this, arguments);
-  throw Error('Dynamic require of "' + x + '" is not supported');
+  throw Error('Dynamic require of "' + x2 + '" is not supported');
 });
 var __esm = (fn, res, err) => function __init() {
   if (err) throw err[0];
   try {
     return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-  } catch (e) {
-    throw err = [e], e;
+  } catch (e2) {
+    throw err = [e2], e2;
   }
 };
 var __commonJS = (cb, mod) => function __require3() {
   try {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-  } catch (e) {
-    throw mod = 0, e;
+  } catch (e2) {
+    throw mod = 0, e2;
   }
 };
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
 };
-var __copyProps = (to, from, except, desc) => {
+var __copyProps = (to2, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
     for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+      if (!__hasOwnProp.call(to2, key) && key !== except)
+        __defProp(to2, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
   }
-  return to;
+  return to2;
 };
 var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
   // If the importer is in node compatibility mode or this is not an ESM
@@ -108,25 +108,25 @@ var init_section_utils = __esm({
 import { createRequire } from "module";
 import { basename, dirname, normalize, relative, resolve, sep } from "path";
 import * as nativeFs from "fs";
-function cleanPath(path22) {
-  let normalized = normalize(path22);
+function cleanPath(path21) {
+  let normalized = normalize(path21);
   if (normalized.length > 1 && normalized[normalized.length - 1] === sep) normalized = normalized.substring(0, normalized.length - 1);
   return normalized;
 }
-function convertSlashes(path22, separator) {
-  return path22.replace(SLASHES_REGEX, separator);
+function convertSlashes(path21, separator) {
+  return path21.replace(SLASHES_REGEX, separator);
 }
-function isRootDirectory(path22) {
-  return path22 === "/" || WINDOWS_ROOT_DIR_REGEX.test(path22);
+function isRootDirectory(path21) {
+  return path21 === "/" || WINDOWS_ROOT_DIR_REGEX.test(path21);
 }
-function normalizePath(path22, options) {
+function normalizePath(path21, options) {
   const { resolvePaths, normalizePath: normalizePath$1, pathSeparator } = options;
-  const pathNeedsCleaning = process.platform === "win32" && path22.includes("/") || path22.startsWith(".");
-  if (resolvePaths) path22 = resolve(path22);
-  if (normalizePath$1 || pathNeedsCleaning) path22 = cleanPath(path22);
-  if (path22 === ".") return "";
-  const needsSeperator = path22[path22.length - 1] !== pathSeparator;
-  return convertSlashes(needsSeperator ? path22 + pathSeparator : path22, pathSeparator);
+  const pathNeedsCleaning = process.platform === "win32" && path21.includes("/") || path21.startsWith(".");
+  if (resolvePaths) path21 = resolve(path21);
+  if (normalizePath$1 || pathNeedsCleaning) path21 = cleanPath(path21);
+  if (path21 === ".") return "";
+  const needsSeperator = path21[path21.length - 1] !== pathSeparator;
+  return convertSlashes(needsSeperator ? path21 + pathSeparator : path21, pathSeparator);
 }
 function joinPathWithBasePath(filename, directoryPath) {
   return directoryPath + filename;
@@ -156,7 +156,7 @@ function pushDirectoryWithRelativePath(root) {
 function pushDirectoryFilterWithRelativePath(root) {
   return function(directoryPath, paths, filters) {
     const relativePath = directoryPath.substring(root.length) || ".";
-    if (filters.every((filter2) => filter2(relativePath, true))) paths.push(relativePath);
+    if (filters.every((filter) => filter(relativePath, true))) paths.push(relativePath);
   };
 }
 function build$6(root, options) {
@@ -182,9 +182,9 @@ function build$2(options, isSynchronous) {
   if (!options.resolveSymlinks || options.excludeSymlinks) return null;
   return isSynchronous ? resolveSymlinks : resolveSymlinksAsync;
 }
-function isRecursive(path22, resolved, state) {
+function isRecursive(path21, resolved, state) {
   if (state.options.useRealPaths) return isRecursiveUsingRealPaths(resolved, state);
-  let parent = dirname(path22);
+  let parent = dirname(path21);
   let depth = 1;
   while (parent !== state.root && depth < 2) {
     const resolvedPath = state.symlinks.get(parent);
@@ -192,7 +192,7 @@ function isRecursive(path22, resolved, state) {
     if (isSameRoot) depth++;
     else parent = dirname(parent);
   }
-  state.symlinks.set(path22, resolved);
+  state.symlinks.set(path21, resolved);
   return depth > 1;
 }
 function isRecursiveUsingRealPaths(resolved, state) {
@@ -238,16 +238,16 @@ var init_dist = __esm({
       paths.push(directoryPath || ".");
     };
     pushDirectoryFilter = (directoryPath, paths, filters) => {
-      const path22 = directoryPath || ".";
-      if (filters.every((filter2) => filter2(path22, true))) paths.push(path22);
+      const path21 = directoryPath || ".";
+      if (filters.every((filter) => filter(path21, true))) paths.push(path21);
     };
     empty$2 = () => {
     };
     pushFileFilterAndCount = (filename, _paths, counts, filters) => {
-      if (filters.every((filter2) => filter2(filename, false))) counts.files++;
+      if (filters.every((filter) => filter(filename, false))) counts.files++;
     };
     pushFileFilter = (filename, paths, _counts, filters) => {
-      if (filters.every((filter2) => filter2(filename, false))) paths.push(filename);
+      if (filters.every((filter) => filter(filename, false))) paths.push(filename);
     };
     pushFileCount = (_filename, _paths, counts, _filters) => {
       counts.files++;
@@ -272,29 +272,29 @@ var init_dist = __esm({
     };
     empty = () => {
     };
-    resolveSymlinksAsync = function(path22, state, callback$1) {
+    resolveSymlinksAsync = function(path21, state, callback$1) {
       const { queue, fs: fs2, options: { suppressErrors } } = state;
       queue.enqueue();
-      fs2.realpath(path22, (error, resolvedPath) => {
+      fs2.realpath(path21, (error, resolvedPath) => {
         if (error) return queue.dequeue(suppressErrors ? null : error, state);
         fs2.stat(resolvedPath, (error$1, stat2) => {
           if (error$1) return queue.dequeue(suppressErrors ? null : error$1, state);
-          if (stat2.isDirectory() && isRecursive(path22, resolvedPath, state)) return queue.dequeue(null, state);
+          if (stat2.isDirectory() && isRecursive(path21, resolvedPath, state)) return queue.dequeue(null, state);
           callback$1(stat2, resolvedPath);
           queue.dequeue(null, state);
         });
       });
     };
-    resolveSymlinks = function(path22, state, callback$1) {
+    resolveSymlinks = function(path21, state, callback$1) {
       const { queue, fs: fs2, options: { suppressErrors } } = state;
       queue.enqueue();
       try {
-        const resolvedPath = fs2.realpathSync(path22);
+        const resolvedPath = fs2.realpathSync(path21);
         const stat2 = fs2.statSync(resolvedPath);
-        if (stat2.isDirectory() && isRecursive(path22, resolvedPath, state)) return;
+        if (stat2.isDirectory() && isRecursive(path21, resolvedPath, state)) return;
         callback$1(stat2, resolvedPath);
-      } catch (e) {
-        if (!suppressErrors) throw e;
+      } catch (e2) {
+        if (!suppressErrors) throw e2;
       }
     };
     onlyCountsSync = (state) => {
@@ -345,8 +345,8 @@ var init_dist = __esm({
       let entries = [];
       try {
         entries = fs2.readdirSync(crawlPath || ".", readdirOpts);
-      } catch (e) {
-        if (!state.options.suppressErrors) throw e;
+      } catch (e2) {
+        if (!state.options.suppressErrors) throw e2;
       }
       callback$1(entries, directoryPath, currentDepth);
     };
@@ -443,25 +443,25 @@ var init_dist = __esm({
         const { paths, options: { filters, resolveSymlinks: resolveSymlinks$1, excludeSymlinks, exclude, maxFiles, signal, useRealPaths, pathSeparator }, controller } = this.state;
         if (controller.aborted || signal && signal.aborted || maxFiles && paths.length > maxFiles) return;
         const files = this.getArray(this.state.paths);
-        for (let i = 0; i < entries.length; ++i) {
-          const entry = entries[i];
+        for (let i2 = 0; i2 < entries.length; ++i2) {
+          const entry = entries[i2];
           if (entry.isFile() || entry.isSymbolicLink() && !resolveSymlinks$1 && !excludeSymlinks) {
             const filename = this.joinPath(entry.name, directoryPath);
             this.pushFile(filename, files, this.state.counts, filters);
           } else if (entry.isDirectory()) {
-            let path22 = joinDirectoryPath(entry.name, directoryPath, this.state.options.pathSeparator);
-            if (exclude && exclude(entry.name, path22)) continue;
-            this.pushDirectory(path22, paths, filters);
-            this.walkDirectory(this.state, path22, path22, depth - 1, this.walk);
+            let path21 = joinDirectoryPath(entry.name, directoryPath, this.state.options.pathSeparator);
+            if (exclude && exclude(entry.name, path21)) continue;
+            this.pushDirectory(path21, paths, filters);
+            this.walkDirectory(this.state, path21, path21, depth - 1, this.walk);
           } else if (this.resolveSymlink && entry.isSymbolicLink()) {
-            let path22 = joinPathWithBasePath(entry.name, directoryPath);
-            this.resolveSymlink(path22, this.state, (stat2, resolvedPath) => {
+            let path21 = joinPathWithBasePath(entry.name, directoryPath);
+            this.resolveSymlink(path21, this.state, (stat2, resolvedPath) => {
               if (stat2.isDirectory()) {
                 resolvedPath = normalizePath(resolvedPath, this.state.options);
-                if (exclude && exclude(entry.name, useRealPaths ? resolvedPath : path22 + pathSeparator)) return;
-                this.walkDirectory(this.state, resolvedPath, useRealPaths ? resolvedPath : path22 + pathSeparator, depth - 1, this.walk);
+                if (exclude && exclude(entry.name, useRealPaths ? resolvedPath : path21 + pathSeparator)) return;
+                this.walkDirectory(this.state, resolvedPath, useRealPaths ? resolvedPath : path21 + pathSeparator, depth - 1, this.walk);
               } else {
-                resolvedPath = useRealPaths ? resolvedPath : path22;
+                resolvedPath = useRealPaths ? resolvedPath : path21;
                 const filename = basename(resolvedPath);
                 const directoryPath$1 = normalizePath(dirname(resolvedPath), this.state.options);
                 resolvedPath = this.joinPath(filename, directoryPath$1);
@@ -534,8 +534,8 @@ var init_dist = __esm({
         this.options.maxDepth = depth;
         return this;
       }
-      withMaxFiles(limit2) {
-        this.options.maxFiles = limit2;
+      withMaxFiles(limit) {
+        this.options.maxFiles = limit;
         return this;
       }
       withFullPaths() {
@@ -611,7 +611,7 @@ var init_dist = __esm({
           isMatch = globFn(patterns2, ...options);
           this.globCache[patterns2.join("\0")] = isMatch;
         }
-        this.options.filters.push((path22) => isMatch(path22));
+        this.options.filters.push((path21) => isMatch(path21));
         return this;
       }
     };
@@ -846,8 +846,8 @@ var require_utils = __commonJS({
       return false;
     };
     exports.removeBackslashes = (str2) => {
-      return str2.replace(REGEX_REMOVE_BACKSLASH, (match2) => {
-        return match2 === "\\" ? "" : match2;
+      return str2.replace(REGEX_REMOVE_BACKSLASH, (match) => {
+        return match === "\\" ? "" : match;
       });
     };
     exports.escapeLast = (input, char, lastIdx) => {
@@ -873,8 +873,8 @@ var require_utils = __commonJS({
       }
       return output;
     };
-    exports.basename = (path22, { windows } = {}) => {
-      const segs = path22.split(windows ? /[\\/]/ : "/");
+    exports.basename = (path21, { windows } = {}) => {
+      const segs = path21.split(windows ? /[\\/]/ : "/");
       const last = segs[segs.length - 1];
       if (last === "") {
         return segs[segs.length - 2];
@@ -1136,10 +1136,10 @@ var require_scan = __commonJS({
         isGlob = false;
       }
       let base = str2;
-      let prefix2 = "";
+      let prefix = "";
       let glob2 = "";
       if (start > 0) {
-        prefix2 = str2.slice(0, start);
+        prefix = str2.slice(0, start);
         str2 = str2.slice(start);
         lastIndex -= start;
       }
@@ -1164,7 +1164,7 @@ var require_scan = __commonJS({
         }
       }
       const state = {
-        prefix: prefix2,
+        prefix,
         input,
         start,
         base,
@@ -1187,26 +1187,26 @@ var require_scan = __commonJS({
       if (opts.parts === true || opts.tokens === true) {
         let prevIndex;
         for (let idx = 0; idx < slashes.length; idx++) {
-          const n2 = prevIndex !== void 0 ? prevIndex + 1 : start;
-          const i = slashes[idx];
-          const value2 = input.slice(n2, i);
+          const n3 = prevIndex !== void 0 ? prevIndex + 1 : start;
+          const i2 = slashes[idx];
+          const value2 = input.slice(n3, i2);
           if (opts.tokens) {
             if (idx === 0 && start !== 0) {
               tokens[idx].isPrefix = true;
-              tokens[idx].value = prefix2;
+              tokens[idx].value = prefix;
             } else {
               tokens[idx].value = value2;
             }
             depth(tokens[idx]);
             state.maxDepth += tokens[idx].depth;
           }
-          if (i >= start) {
+          if (i2 >= start) {
             parts.push(value2);
-            prevIndex = i;
+            prevIndex = i2;
           }
         }
-        const n = prevIndex !== void 0 ? prevIndex + 1 : start;
-        const value = input.slice(n);
+        const n2 = prevIndex !== void 0 ? prevIndex + 1 : start;
+        const value = input.slice(n2);
         parts.push(value);
         if (opts.tokens && prevIndex && prevIndex + 1 < input.length) {
           tokens[tokens.length - 1].value = value;
@@ -1244,7 +1244,7 @@ var require_parse = __commonJS({
       try {
         new RegExp(value);
       } catch (ex) {
-        return args.map((v) => utils.escapeRegex(v)).join("..");
+        return args.map((v2) => utils.escapeRegex(v2)).join("..");
       }
       return value;
     };
@@ -1330,15 +1330,15 @@ var require_parse = __commonJS({
     };
     var hasRepeatedCharPrefixOverlap = (branches) => {
       const values = branches.map(normalizeSimpleBranch).filter(Boolean);
-      for (let i = 0; i < values.length; i++) {
-        for (let j = i + 1; j < values.length; j++) {
-          const a = values[i];
-          const b = values[j];
-          const char = a[0];
-          if (!char || a !== char.repeat(a.length) || b !== char.repeat(b.length)) {
+      for (let i2 = 0; i2 < values.length; i2++) {
+        for (let j2 = i2 + 1; j2 < values.length; j2++) {
+          const a2 = values[i2];
+          const b2 = values[j2];
+          const char = a2[0];
+          if (!char || a2 !== char.repeat(a2.length) || b2 !== char.repeat(b2.length)) {
             continue;
           }
-          if (a === b || a.startsWith(b) || b.startsWith(a)) {
+          if (a2 === b2 || a2.startsWith(b2) || b2.startsWith(a2)) {
             return true;
           }
         }
@@ -1353,8 +1353,8 @@ var require_parse = __commonJS({
       let paren = 0;
       let quote = 0;
       let escaped = false;
-      for (let i = 1; i < pattern.length; i++) {
-        const ch = pattern[i];
+      for (let i2 = 1; i2 < pattern.length; i2++) {
+        const ch = pattern[i2];
         if (escaped === true) {
           escaped = false;
           continue;
@@ -1388,13 +1388,13 @@ var require_parse = __commonJS({
         if (ch === ")") {
           paren--;
           if (paren === 0) {
-            if (requireEnd === true && i !== pattern.length - 1) {
+            if (requireEnd === true && i2 !== pattern.length - 1) {
               return;
             }
             return {
               type: pattern[0],
-              body: pattern.slice(2, i),
-              end: i
+              body: pattern.slice(2, i2),
+              end: i2
             };
           }
         }
@@ -1408,11 +1408,11 @@ var require_parse = __commonJS({
       let index = 0;
       const chars = [];
       while (index < pattern.length) {
-        const match2 = parseRepeatedExtglob(pattern.slice(index), false);
-        if (!match2 || match2.type !== "*") {
+        const match = parseRepeatedExtglob(pattern.slice(index), false);
+        if (!match || match.type !== "*") {
           return;
         }
-        const branches = splitTopLevel(match2.body).map((branch2) => branch2.trim());
+        const branches = splitTopLevel(match.body).map((branch2) => branch2.trim());
         if (branches.length !== 1) {
           return;
         }
@@ -1421,7 +1421,7 @@ var require_parse = __commonJS({
           return;
         }
         chars.push(branch);
-        index += match2.end + 1;
+        index += match.end + 1;
       }
       if (chars.length < 1) {
         return;
@@ -1431,11 +1431,11 @@ var require_parse = __commonJS({
     var repeatedExtglobRecursion = (pattern) => {
       let depth = 0;
       let value = pattern.trim();
-      let match2 = parseRepeatedExtglob(value);
-      while (match2) {
+      let match = parseRepeatedExtglob(value);
+      while (match) {
         depth++;
-        value = match2.body.trim();
-        match2 = parseRepeatedExtglob(value);
+        value = match.body.trim();
+        match = parseRepeatedExtglob(value);
       }
       return depth;
     };
@@ -1460,9 +1460,9 @@ var require_parse = __commonJS({
           safeChars.push(...chars);
           continue;
         }
-        const literal2 = normalizeSimpleBranch(branch);
-        if (literal2 && literal2.length === 1) {
-          safeChars.push(literal2);
+        const literal = normalizeSimpleBranch(branch);
+        if (literal && literal.length === 1) {
+          safeChars.push(literal);
           continue;
         }
         combinable = false;
@@ -1542,7 +1542,7 @@ var require_parse = __commonJS({
       let prev = bos;
       let value;
       const eos = () => state.index === len - 1;
-      const peek = state.peek = (n = 1) => input[state.index + n];
+      const peek = state.peek = (n2 = 1) => input[state.index + n2];
       const advance = state.advance = () => input[++state.index] || "";
       const remaining = () => input.slice(state.index + 1);
       const consume = (value2 = "", num = 0) => {
@@ -1614,19 +1614,19 @@ var require_parse = __commonJS({
         extglobs.push(token);
       };
       const extglobClose = (token) => {
-        const literal2 = input.slice(token.startIndex, state.index + 1);
+        const literal = input.slice(token.startIndex, state.index + 1);
         const body = input.slice(token.startIndex + 2, state.index);
         const analysis = analyzeRepeatedExtglob(body, opts);
         if ((token.type === "plus" || token.type === "star") && analysis.risky) {
           const safeOutput = analysis.safeOutput ? (token.output ? "" : ONE_CHAR) + (opts.capture ? `(${analysis.safeOutput})` : analysis.safeOutput) : void 0;
           const open = tokens[token.tokensIndex];
           open.type = "text";
-          open.value = literal2;
-          open.output = safeOutput || utils.escapeRegex(literal2);
-          for (let i = token.tokensIndex + 1; i < tokens.length; i++) {
-            tokens[i].value = "";
-            tokens[i].output = "";
-            delete tokens[i].suffix;
+          open.value = literal;
+          open.output = safeOutput || utils.escapeRegex(literal);
+          for (let i2 = token.tokensIndex + 1; i2 < tokens.length; i2++) {
+            tokens[i2].value = "";
+            tokens[i2].output = "";
+            delete tokens[i2].suffix;
           }
           state.output = token.output + open.output;
           state.backtrack = true;
@@ -1657,10 +1657,10 @@ var require_parse = __commonJS({
       };
       if (opts.fastpaths !== false && !/(^[*!]|[/()[\]{}"])/.test(input)) {
         let backslashes = false;
-        let output = input.replace(REGEX_SPECIAL_CHARS_BACKREF, (m, esc, chars, first, rest, index) => {
+        let output = input.replace(REGEX_SPECIAL_CHARS_BACKREF, (m2, esc, chars, first, rest, index) => {
           if (first === "\\") {
             backslashes = true;
-            return m;
+            return m2;
           }
           if (first === "?") {
             if (esc) {
@@ -1680,14 +1680,14 @@ var require_parse = __commonJS({
             }
             return star;
           }
-          return esc ? m : `\\${m}`;
+          return esc ? m2 : `\\${m2}`;
         });
         if (backslashes === true) {
           if (opts.unescape === true) {
             output = output.replace(/\\/g, "");
           } else {
-            output = output.replace(/\\+/g, (m) => {
-              return m.length % 2 === 0 ? "\\\\" : m ? "\\" : "";
+            output = output.replace(/\\+/g, (m2) => {
+              return m2.length % 2 === 0 ? "\\\\" : m2 ? "\\" : "";
             });
           }
         }
@@ -1716,10 +1716,10 @@ var require_parse = __commonJS({
             push({ type: "text", value });
             continue;
           }
-          const match2 = /^\\+/.exec(remaining());
+          const match = /^\\+/.exec(remaining());
           let slashes = 0;
-          if (match2 && match2[0].length > 2) {
-            slashes = match2[0].length;
+          if (match && match[0].length > 2) {
+            slashes = match[0].length;
             state.index += slashes;
             if (slashes % 2 !== 0) {
               value += "\\";
@@ -1868,17 +1868,17 @@ var require_parse = __commonJS({
           let output = ")";
           if (brace.dots === true) {
             const arr = tokens.slice();
-            const range2 = [];
-            for (let i = arr.length - 1; i >= 0; i--) {
+            const range = [];
+            for (let i2 = arr.length - 1; i2 >= 0; i2--) {
               tokens.pop();
-              if (arr[i].type === "brace") {
+              if (arr[i2].type === "brace") {
                 break;
               }
-              if (arr[i].type !== "dots") {
-                range2.unshift(arr[i].value);
+              if (arr[i2].type !== "dots") {
+                range.unshift(arr[i2].value);
               }
             }
-            output = expandRange(range2, opts);
+            output = expandRange(range, opts);
             state.backtrack = true;
           }
           if (brace.comma !== true && brace.dots !== true) {
@@ -1887,8 +1887,8 @@ var require_parse = __commonJS({
             brace.value = brace.output = "\\{";
             value = output = "\\}";
             state.output = out;
-            for (const t of toks) {
-              state.output += t.output || t.value;
+            for (const t2 of toks) {
+              state.output += t2.output || t2.value;
             }
           }
           push({ type: "brace", value, output });
@@ -2004,10 +2004,10 @@ var require_parse = __commonJS({
           if (value === "$" || value === "^") {
             value = `\\${value}`;
           }
-          const match2 = REGEX_NON_SPECIAL_CHARS.exec(remaining());
-          if (match2) {
-            value += match2[0];
-            state.index += match2[0].length;
+          const match = REGEX_NON_SPECIAL_CHARS.exec(remaining());
+          if (match) {
+            value += match[0];
+            state.index += match[0].length;
           }
           push({ type: "text", value });
           continue;
@@ -2218,11 +2218,11 @@ var require_parse = __commonJS({
           case "**/.*":
             return `(?:${nodot}${globstar(opts)}${SLASH_LITERAL})?${DOT_LITERAL}${ONE_CHAR}${star}`;
           default: {
-            const match2 = /^(.*?)\.(\w+)$/.exec(str2);
-            if (!match2) return;
-            const source2 = create(match2[1]);
+            const match = /^(.*?)\.(\w+)$/.exec(str2);
+            if (!match) return;
+            const source2 = create(match[1]);
             if (!source2) return;
-            return source2 + DOT_LITERAL + match2[2];
+            return source2 + DOT_LITERAL + match[2];
           }
         }
       };
@@ -2273,8 +2273,8 @@ var require_picomatch = __commonJS({
         isIgnored = picomatch5(opts.ignore, ignoreOpts, returnState);
       }
       const matcher = (input, returnObject = false) => {
-        const { isMatch, match: match2, output } = picomatch5.test(input, regex, options, { glob: glob2, posix: posix3 });
-        const result = { glob: glob2, state, regex, posix: posix3, input, output, match: match2, isMatch };
+        const { isMatch, match, output } = picomatch5.test(input, regex, options, { glob: glob2, posix: posix3 });
+        const result = { glob: glob2, state, regex, posix: posix3, input, output, match, isMatch };
         if (typeof opts.onResult === "function") {
           opts.onResult(result);
         }
@@ -2308,20 +2308,20 @@ var require_picomatch = __commonJS({
       }
       const opts = options || {};
       const format2 = opts.format || (posix3 ? utils.toPosixSlashes : null);
-      let match2 = input === glob2;
-      let output = match2 && format2 ? format2(input) : input;
-      if (match2 === false) {
+      let match = input === glob2;
+      let output = match && format2 ? format2(input) : input;
+      if (match === false) {
         output = format2 ? format2(input) : input;
-        match2 = output === glob2;
+        match = output === glob2;
       }
-      if (match2 === false || opts.capture === true) {
+      if (match === false || opts.capture === true) {
         if (opts.matchBase === true || opts.basename === true) {
-          match2 = picomatch5.matchBase(input, regex, options, posix3);
+          match = picomatch5.matchBase(input, regex, options, posix3);
         } else {
-          match2 = regex.exec(output);
+          match = regex.exec(output);
         }
       }
-      return { isMatch: Boolean(match2), match: match2, output };
+      return { isMatch: Boolean(match), match, output };
     };
     picomatch5.matchBase = (input, glob2, options, posix3 = options && options.windows) => {
       const regex = glob2 instanceof RegExp ? glob2 : picomatch5.makeRe(glob2, options);
@@ -2329,7 +2329,7 @@ var require_picomatch = __commonJS({
     };
     picomatch5.isMatch = (str2, patterns2, options) => picomatch5(patterns2, options)(str2);
     picomatch5.parse = (pattern, options) => {
-      if (Array.isArray(pattern)) return pattern.map((p) => picomatch5.parse(p, options));
+      if (Array.isArray(pattern)) return pattern.map((p2) => picomatch5.parse(p2, options));
       return parse2(pattern, { ...options, fastpaths: false });
     };
     picomatch5.scan = (input, options) => scan2(input, options);
@@ -2402,32 +2402,32 @@ function getPartialMatcher(patterns2, options = {}) {
   const patternsCount = patterns2.length;
   const patternsParts = Array(patternsCount);
   const matchers = Array(patternsCount);
-  let i, j;
-  for (i = 0; i < patternsCount; i++) {
-    const parts = splitPattern(patterns2[i]);
-    patternsParts[i] = parts;
+  let i2, j2;
+  for (i2 = 0; i2 < patternsCount; i2++) {
+    const parts = splitPattern(patterns2[i2]);
+    patternsParts[i2] = parts;
     const partsCount = parts.length;
     const partMatchers = Array(partsCount);
-    for (j = 0; j < partsCount; j++) partMatchers[j] = (0, import_picomatch.default)(parts[j], options);
-    matchers[i] = partMatchers;
+    for (j2 = 0; j2 < partsCount; j2++) partMatchers[j2] = (0, import_picomatch.default)(parts[j2], options);
+    matchers[i2] = partMatchers;
   }
   return (input) => {
     const inputParts = input.split("/");
     if (inputParts[0] === ".." && ONLY_PARENT_DIRECTORIES.test(input)) return true;
-    for (i = 0; i < patternsCount; i++) {
-      const patternParts = patternsParts[i];
-      const matcher = matchers[i];
+    for (i2 = 0; i2 < patternsCount; i2++) {
+      const patternParts = patternsParts[i2];
+      const matcher = matchers[i2];
       const inputPatternCount = inputParts.length;
       const minParts = Math.min(inputPatternCount, patternParts.length);
-      j = 0;
-      while (j < minParts) {
-        const part2 = patternParts[j];
+      j2 = 0;
+      while (j2 < minParts) {
+        const part2 = patternParts[j2];
         if (part2.includes("/")) return true;
-        if (!matcher[j](inputParts[j])) break;
+        if (!matcher[j2](inputParts[j2])) break;
         if (!options.noglobstar && part2 === "**") return true;
-        j++;
+        j2++;
       }
-      if (j === inputPatternCount) return true;
+      if (j2 === inputPatternCount) return true;
     }
     return false;
   };
@@ -2436,36 +2436,36 @@ function buildFormat(cwd, root, absolute) {
   if (cwd === root || root.startsWith(`${cwd}/`)) {
     if (absolute) {
       const start = cwd.length + +!isRoot(cwd);
-      return (p, isDir) => p.slice(start, isDir ? -1 : void 0) || ".";
+      return (p2, isDir) => p2.slice(start, isDir ? -1 : void 0) || ".";
     }
-    const prefix2 = root.slice(cwd.length + 1);
-    if (prefix2) return (p, isDir) => {
-      if (p === ".") return prefix2;
-      const result = `${prefix2}/${p}`;
+    const prefix = root.slice(cwd.length + 1);
+    if (prefix) return (p2, isDir) => {
+      if (p2 === ".") return prefix;
+      const result = `${prefix}/${p2}`;
       return isDir ? result.slice(0, -1) : result;
     };
-    return (p, isDir) => isDir && p !== "." ? p.slice(0, -1) : p;
+    return (p2, isDir) => isDir && p2 !== "." ? p2.slice(0, -1) : p2;
   }
-  if (absolute) return (p) => posix.relative(cwd, p) || ".";
-  return (p) => posix.relative(cwd, `${root}/${p}`) || ".";
+  if (absolute) return (p2) => posix.relative(cwd, p2) || ".";
+  return (p2) => posix.relative(cwd, `${root}/${p2}`) || ".";
 }
 function buildRelative(cwd, root) {
   if (root.startsWith(`${cwd}/`)) {
-    const prefix2 = root.slice(cwd.length + 1);
-    return (p) => `${prefix2}/${p}`;
+    const prefix = root.slice(cwd.length + 1);
+    return (p2) => `${prefix}/${p2}`;
   }
-  return (p) => {
-    const result = posix.relative(cwd, `${root}/${p}`);
-    return p[p.length - 1] === "/" && result !== "" ? `${result}/` : result || ".";
+  return (p2) => {
+    const result = posix.relative(cwd, `${root}/${p2}`);
+    return p2[p2.length - 1] === "/" && result !== "" ? `${result}/` : result || ".";
   };
 }
-function ensureNonDriveRelativePath(path22) {
-  return path22.replace(DRIVE_RELATIVE_PATH, (match2) => `${match2}/`);
+function ensureNonDriveRelativePath(path21) {
+  return path21.replace(DRIVE_RELATIVE_PATH, (match) => `${match}/`);
 }
-function splitPattern(path22) {
+function splitPattern(path21) {
   var _result$parts;
-  const result = import_picomatch.default.scan(path22, splitPatternOptions);
-  return ((_result$parts = result.parts) === null || _result$parts === void 0 ? void 0 : _result$parts.length) ? result.parts : [path22];
+  const result = import_picomatch.default.scan(path21, splitPatternOptions);
+  return ((_result$parts = result.parts) === null || _result$parts === void 0 ? void 0 : _result$parts.length) ? result.parts : [path21];
 }
 function isDynamicPattern(pattern, options) {
   if ((options === null || options === void 0 ? void 0 : options.caseSensitiveMatch) === false) return true;
@@ -2489,17 +2489,17 @@ function normalizePattern(pattern, opts, props, isIgnore) {
   const parentDir = (_PARENT_DIRECTORY$exe = PARENT_DIRECTORY.exec(result)) === null || _PARENT_DIRECTORY$exe === void 0 ? void 0 : _PARENT_DIRECTORY$exe[0];
   const parts = splitPattern(result);
   if (parentDir) {
-    const n = (parentDir.length + 1) / 3;
-    let i = 0;
+    const n2 = (parentDir.length + 1) / 3;
+    let i2 = 0;
     const cwdParts = escapedCwd.split("/");
-    while (i < n && parts[i + n] === cwdParts[cwdParts.length + i - n]) {
-      result = result.slice(0, (n - i - 1) * 3) + result.slice((n - i) * 3 + parts[i + n].length + 1) || ".";
-      i++;
+    while (i2 < n2 && parts[i2 + n2] === cwdParts[cwdParts.length + i2 - n2]) {
+      result = result.slice(0, (n2 - i2 - 1) * 3) + result.slice((n2 - i2) * 3 + parts[i2 + n2].length + 1) || ".";
+      i2++;
     }
-    const potentialRoot = posix.join(cwd, parentDir.slice(i * 3));
+    const potentialRoot = posix.join(cwd, parentDir.slice(i2 * 3));
     if (potentialRoot[0] !== "." && props.root.length > potentialRoot.length) {
       props.root = ensureNonDriveRelativePath(potentialRoot);
-      props.depthOffset = -n + i;
+      props.depthOffset = -n2 + i2;
     }
   }
   if (!isIgnore && props.depthOffset >= 0) {
@@ -2507,13 +2507,13 @@ function normalizePattern(pattern, opts, props, isIgnore) {
     (_props$commonPath = props.commonPath) !== null && _props$commonPath !== void 0 || (props.commonPath = parts);
     const newCommonPath = [];
     const length = Math.min(props.commonPath.length, parts.length);
-    for (let i = 0; i < length; i++) {
-      const part2 = parts[i];
-      if (part2 === "**" && !parts[i + 1]) {
+    for (let i2 = 0; i2 < length; i2++) {
+      const part2 = parts[i2];
+      if (part2 === "**" && !parts[i2 + 1]) {
         newCommonPath.pop();
         break;
       }
-      if (i === parts.length - 1 || part2 !== props.commonPath[i] || isDynamicPattern(part2)) break;
+      if (i2 === parts.length - 1 || part2 !== props.commonPath[i2] || isDynamicPattern(part2)) break;
       newCommonPath.push(part2);
     }
     props.depthOffset = newCommonPath.length;
@@ -2562,25 +2562,25 @@ function buildCrawler(options, patterns2) {
   const partialMatcher = getPartialMatcher(processed.match, matchOptions);
   const format2 = buildFormat(cwd, root, absolute);
   const excludeFormatter = absolute ? format2 : buildFormat(cwd, root, true);
-  const excludePredicate = (_, p) => {
-    const relativePath = excludeFormatter(p, true);
+  const excludePredicate = (_2, p2) => {
+    const relativePath = excludeFormatter(p2, true);
     return relativePath !== "." && !partialMatcher(relativePath) || ignore(relativePath);
   };
   let maxDepth;
   if (options.deep !== void 0) maxDepth = Math.round(options.deep - props.depthOffset);
   const crawler = new Builder({
-    filters: [debug ? (p, isDirectory) => {
-      const path22 = format2(p, isDirectory);
-      const matches3 = matcher(path22) && !ignore(path22);
-      if (matches3) log(`matched ${path22}`);
+    filters: [debug ? (p2, isDirectory) => {
+      const path21 = format2(p2, isDirectory);
+      const matches3 = matcher(path21) && !ignore(path21);
+      if (matches3) log(`matched ${path21}`);
       return matches3;
-    } : (p, isDirectory) => {
-      const path22 = format2(p, isDirectory);
-      return matcher(path22) && !ignore(path22);
+    } : (p2, isDirectory) => {
+      const path21 = format2(p2, isDirectory);
+      return matcher(path21) && !ignore(path21);
     }],
-    exclude: debug ? (_, p) => {
-      const skipped = excludePredicate(_, p);
-      log(`${skipped ? "skipped" : "crawling"} ${p}`);
+    exclude: debug ? (_2, p2) => {
+      const skipped = excludePredicate(_2, p2);
+      log(`${skipped ? "skipped" : "crawling"} ${p2}`);
       return skipped;
     } : excludePredicate,
     fs: options.fs,
@@ -2602,7 +2602,7 @@ function buildCrawler(options, patterns2) {
   return [crawler, cwd !== root && !absolute && buildRelative(cwd, root)];
 }
 function formatPaths(paths, mapper) {
-  if (mapper) for (let i = paths.length - 1; i >= 0; i--) paths[i] = mapper(paths[i]);
+  if (mapper) for (let i2 = paths.length - 1; i2 >= 0; i2--) paths[i2] = mapper(paths[i2]);
   return paths;
 }
 function getOptions(options) {
@@ -2648,12 +2648,12 @@ var init_dist2 = __esm({
     isWin = process.platform === "win32";
     ONLY_PARENT_DIRECTORIES = /^(\/?\.\.)+$/;
     WIN32_ROOT_DIR = /^[A-Z]:\/$/i;
-    isRoot = isWin ? (p) => WIN32_ROOT_DIR.test(p) : (p) => p === "/";
+    isRoot = isWin ? (p2) => WIN32_ROOT_DIR.test(p2) : (p2) => p2 === "/";
     splitPatternOptions = { parts: true };
     POSIX_UNESCAPED_GLOB_SYMBOLS = /(?<!\\)([()[\]{}*?|]|^!|[!+@](?=\()|\\(?![()[\]{}!*+?@|]))/g;
     WIN32_UNESCAPED_GLOB_SYMBOLS = /(?<!\\)([()[\]{}]|^!|[!+@](?=\())/g;
-    escapePosixPath = (path22) => path22.replace(POSIX_UNESCAPED_GLOB_SYMBOLS, "\\$&");
-    escapeWin32Path = (path22) => path22.replace(WIN32_UNESCAPED_GLOB_SYMBOLS, "\\$&");
+    escapePosixPath = (path21) => path21.replace(POSIX_UNESCAPED_GLOB_SYMBOLS, "\\$&");
+    escapeWin32Path = (path21) => path21.replace(WIN32_UNESCAPED_GLOB_SYMBOLS, "\\$&");
     escapePath = isWin ? escapeWin32Path : escapePosixPath;
     PARENT_DIRECTORY = /^(\/?\.\.)+/;
     ESCAPING_BACKSLASHES = /\\(?=[()[\]{}!*+?@|])/g;
@@ -2667,1662 +2667,1050 @@ var init_dist2 = __esm({
   }
 });
 
-// node_modules/balanced-match/dist/esm/index.js
-var range;
-var init_esm = __esm({
-  "node_modules/balanced-match/dist/esm/index.js"() {
-    range = (a, b, str2) => {
-      let begs, beg, left, right = void 0, result;
-      let ai = str2.indexOf(a);
-      let bi = str2.indexOf(b, ai + 1);
-      let i = ai;
-      if (ai >= 0 && bi > 0) {
-        if (a === b) {
-          return [ai, bi];
-        }
-        begs = [];
-        left = str2.length;
-        while (i >= 0 && !result) {
-          if (i === ai) {
-            begs.push(i);
-            ai = str2.indexOf(a, i + 1);
-          } else if (begs.length === 1) {
-            const r = begs.pop();
-            if (r !== void 0)
-              result = [r, bi];
-          } else {
-            beg = begs.pop();
-            if (beg !== void 0 && beg < left) {
-              left = beg;
-              right = bi;
-            }
-            bi = str2.indexOf(b, i + 1);
-          }
-          i = ai < bi && ai >= 0 ? ai : bi;
-        }
-        if (begs.length && right !== void 0) {
-          result = [left, right];
-        }
-      }
-      return result;
-    };
-  }
-});
-
-// node_modules/brace-expansion/dist/esm/index.js
-function numeric(str2) {
-  return !isNaN(str2) ? parseInt(str2, 10) : str2.charCodeAt(0);
+// node_modules/minimatch/dist/esm/index.min.js
+function v(e2) {
+  return isNaN(e2) ? e2.charCodeAt(0) : parseInt(e2, 10);
 }
-function escapeBraces(str2) {
-  if (str2.indexOf("\\") === -1) {
-    return str2;
-  }
-  return str2.replace(slashPattern, escSlash).replace(openPattern, escOpen).replace(closePattern, escClose).replace(commaPattern, escComma).replace(periodPattern, escPeriod);
+function y(e2) {
+  return e2.indexOf(`\0`) === -1 ? e2 : e2.replace(s, `\\`).replace(c, `{`).replace(l, `}`).replace(f, `}`).replace(u, `,`).replace(d, `.`);
 }
-function unescapeBraces(str2) {
-  if (str2.indexOf("\0") === -1) {
-    return str2;
-  }
-  return str2.replace(escSlashPattern, "\\").replace(escOpenPattern, "{").replace(escClosePattern, "}").replace(escCommaPattern, ",").replace(escPeriodPattern, ".");
+function b(e2, t2) {
+  for (let n2 = 0; n2 < t2.length; n2++) e2.push(t2[n2]);
 }
-function pushAll(target, items) {
-  for (let i = 0; i < items.length; i++) {
-    target.push(items[i]);
-  }
+function x(e2, t2) {
+  return t2.escaped || t2.rewrote ? y(e2).length : e2.length;
 }
-function balancedWithBudget(str2, masked, budget) {
-  if (budget.remaining < 0) {
-    return void 0;
-  }
-  const r = range("{", "}", masked);
-  const unmatched = r !== void 0 && masked.indexOf("{") < r[0];
-  budget.remaining -= r && !unmatched ? r[1] + 1 : str2.length;
-  if (!r || budget.remaining < 0) {
-    return void 0;
-  }
-  return {
-    end: r[1],
-    pre: str2.slice(0, r[0]),
-    body: str2.slice(r[0] + 1, r[1]),
-    post: str2.slice(r[1] + 1),
-    unmatched
-  };
+function ee(t2, n2, r2) {
+  if (r2.remaining < 0) return;
+  let i2 = e(`{`, `}`, n2), a2 = i2 !== void 0 && n2.indexOf(`{`) < i2[0];
+  if (r2.remaining -= i2 && !a2 ? i2[1] + 1 : t2.length, !(!i2 || r2.remaining < 0)) return { end: i2[1], pre: t2.slice(0, i2[0]), body: t2.slice(i2[0] + 1, i2[1]), post: t2.slice(i2[1] + 1), unmatched: a2 };
 }
-function maskUnmatchedOpens(masked, budget) {
-  budget.remaining -= masked.length;
-  const open = [];
-  for (let i = 0; i < masked.length; i++) {
-    const c = masked.charCodeAt(i);
-    if (c === 123) {
-      open.push(i);
-    } else if (c === 125 && open.length) {
-      open.pop();
-    }
+function te(e2, t2) {
+  t2.remaining -= e2.length;
+  let n2 = [];
+  for (let t3 = 0; t3 < e2.length; t3++) {
+    let r3 = e2.charCodeAt(t3);
+    r3 === 123 ? n2.push(t3) : r3 === 125 && n2.length && n2.pop();
   }
-  let out = "";
-  let last = 0;
-  for (let i = 0; i < open.length; i++) {
-    const at = open[i];
-    out += masked.slice(last, at) + "\0";
-    last = at + 1;
+  let r2 = ``, i2 = 0;
+  for (let t3 = 0; t3 < n2.length; t3++) {
+    let a2 = n2[t3];
+    r2 += e2.slice(i2, a2) + `\0`, i2 = a2 + 1;
   }
-  return out + masked.slice(last);
+  return r2 + e2.slice(i2);
 }
-function commaSetFollows(str2, budget) {
-  budget.remaining -= str2.length;
-  if (budget.remaining < 0) {
-    return false;
-  }
-  let close = false;
-  for (let i = str2.length - 1; i >= 0; i--) {
-    const c = str2.charCodeAt(i);
-    if (c === 125) {
-      close = true;
-    } else if (c === 10 || c === 13 || c === 8232 || c === 8233) {
-      close = false;
-    } else if (c === 44 && close && str2.charCodeAt(i + 1) !== 44) {
-      return true;
-    }
+function ne(e2, t2) {
+  if (t2.remaining -= e2.length, t2.remaining < 0) return false;
+  let n2 = false;
+  for (let t3 = e2.length - 1; t3 >= 0; t3--) {
+    let r2 = e2.charCodeAt(t3);
+    if (r2 === 125) n2 = true;
+    else if (r2 === 10 || r2 === 13 || r2 === 8232 || r2 === 8233) n2 = false;
+    else if (r2 === 44 && n2 && e2.charCodeAt(t3 + 1) !== 44) return true;
   }
   return false;
 }
-function parseCommaParts(str2, budget) {
-  const parts = [];
-  let carry = "";
-  for (; ; ) {
-    const m = balancedWithBudget(str2, str2, budget);
-    if (budget.remaining < 0) {
-      return void 0;
-    }
-    if (!m) {
-      const tail = str2.split(",");
-      tail[0] = carry + tail[0];
-      pushAll(parts, tail);
-      return parts;
-    }
-    const { pre, body, post } = m;
-    const p = pre.split(",");
-    p[0] = carry + p[0];
-    p[p.length - 1] += "{" + body + "}";
-    if (!post.length) {
-      pushAll(parts, p);
-      return parts;
-    }
-    carry = p.pop();
-    pushAll(parts, p);
-    str2 = post;
-  }
-}
-function bound(value, fallback) {
-  return value === void 0 || isNaN(value) ? fallback : value;
-}
-function expand(str2, options = {}) {
-  if (!str2) {
-    return [];
-  }
-  const max = bound(options.max, EXPANSION_MAX);
-  const maxLength = bound(options.maxLength, EXPANSION_MAX_LENGTH);
-  const maxDepth = bound(options.maxDepth, EXPANSION_MAX_DEPTH);
-  const maxRewrites = bound(options.maxRewrites, EXPANSION_MAX_REWRITES);
-  const maxSteps = bound(options.maxSteps, EXPANSION_MAX_STEPS);
-  if (str2.slice(0, 2) === "{}") {
-    str2 = "\\{\\}" + str2.slice(2);
-  }
-  return expand_(escapeBraces(str2), max, maxLength, maxDepth, 0, maxRewrites, { remaining: maxSteps }, true).map(unescapeBraces);
-}
-function embrace(str2) {
-  return "{" + str2 + "}";
-}
-function isPadded(el) {
-  return /^-?0\d/.test(el);
-}
-function lte(i, y) {
-  return i <= y;
-}
-function gte(i, y) {
-  return i >= y;
-}
-function combine(acc, pre, values, max, maxLength, dropEmpties, budget) {
-  const out = [];
-  let length = 0;
-  let nonEmpty;
-  outer: for (let a = 0; a < acc.length; a++) {
-    const prefix2 = acc[a] + pre;
-    let vs = values;
-    if (dropEmpties && !prefix2) {
-      if (!nonEmpty)
-        nonEmpty = values.filter((v) => v);
-      vs = nonEmpty;
-    }
-    for (let v = 0; v < vs.length; v++) {
-      if (out.length >= max)
-        break outer;
-      const expansion = prefix2 + vs[v];
-      if (length + expansion.length > maxLength)
-        break outer;
-      out.push(expansion);
-      length += expansion.length;
-    }
-  }
-  budget.remaining -= out.length;
-  return out;
-}
-function expandSequence(body, isAlphaSequence, max, maxLength, budget) {
-  const n = body.split(/\.\./);
-  const N = [];
-  if (n[0] === void 0 || n[1] === void 0) {
-    return N;
-  }
-  const x = numeric(n[0]);
-  const y = numeric(n[1]);
-  const width = Math.max(n[0].length, n[1].length);
-  let incr = n.length === 3 && n[2] !== void 0 ? Math.max(Math.abs(numeric(n[2])), 1) : 1;
-  let test = lte;
-  const reverse = y < x;
-  if (reverse) {
-    incr *= -1;
-    test = gte;
-  }
-  const pad = isPadded(n[0]) || isPadded(n[1]);
-  const cost = pad ? width : 1;
-  let length = 0;
-  for (let i = x; test(i, y) && N.length < max; i += incr) {
-    budget.remaining -= cost;
-    if (budget.remaining < 0) {
-      return void 0;
-    }
-    let c;
-    if (isAlphaSequence) {
-      c = String.fromCharCode(i);
-      if (c === "\\") {
-        c = "";
-      }
-    } else {
-      c = String(i);
-      if (pad) {
-        const need = width - c.length;
-        if (need > 0) {
-          const z = new Array(need + 1).join("0");
-          if (i < 0) {
-            c = "-" + z + c.slice(1);
-          } else {
-            c = z + c;
-          }
+function ae(e2, t2, n2) {
+  if (e2.indexOf(`..`) === -1 || (n2.remaining -= e2.length, n2.remaining < 0)) return `none`;
+  let r2 = [], i2 = false;
+  for (let n3 = 0; n3 < e2.length; n3++) {
+    let a2 = e2.charCodeAt(n3);
+    if (a2 === 123) {
+      let t3 = r2[r2.length - 1];
+      t3 && (t3.hasChild = true), r2.push({ start: n3, dollar: n3 > 0 && e2.charCodeAt(n3 - 1) === 36, hasChild: false, hasSeqDots: false, hasValid: false });
+    } else if (a2 === 125) {
+      let a3 = r2.pop();
+      if (!a3) continue;
+      let o2 = r2.length + 1, s2 = false;
+      if (!a3.dollar) {
+        if (a3.hasChild) s2 = !a3.hasSeqDots && a3.hasValid;
+        else if (a3.hasSeqDots && o2 <= t2) {
+          let t3 = e2.slice(a3.start + 1, n3);
+          s2 = re.test(t3) || ie.test(t3);
         }
       }
+      if (s2) {
+        let e3 = r2[r2.length - 1];
+        e3 ? e3.hasValid = true : i2 = true;
+      }
+    } else if (a2 === 46 && e2.charCodeAt(n3 + 1) === 46) {
+      let t3 = r2[r2.length - 1];
+      if (t3) e2.charCodeAt(n3 + 2) !== 125 && !e2.startsWith(o, n3 + 2) && (t3.hasSeqDots = true);
+      else if (n3 + 2 < e2.length && !e2.startsWith(o, n3 + 2)) return `topLevelSeq`;
     }
-    if (length + c.length > maxLength)
-      break;
-    N.push(c);
-    length += c.length;
   }
-  return N;
+  return i2 ? `nestedSeq` : `none`;
 }
-function expand_(str2, max, maxLength, maxDepth, depth, maxRewrites, budget, isTop) {
-  budget.remaining -= CALL_STEPS;
-  if (depth > maxDepth) {
-    return [str2];
+function oe(e2, t2) {
+  let n2 = Math.min(e2.length, t2.remaining + 1), r2 = 0, i2 = false;
+  for (let a2 = 0; a2 < n2; a2++) {
+    let n3 = e2.charCodeAt(a2);
+    if (n3 === 123) r2++;
+    else if (n3 === 125) {
+      if (r2 > 0) r2--;
+      else if (i2) return t2.remaining -= a2 + 1, a2;
+    } else r2 === 0 && (n3 === 44 || n3 === 46 && e2.charCodeAt(a2 + 1) === 46 && e2.charCodeAt(a2 + 2) !== 125 && !e2.startsWith(o, a2 + 2)) && (i2 = true);
   }
-  let acc = [""];
-  let rewrites = 0;
-  let dropEmpties = false;
-  let firstGroup = true;
-  let masked = str2;
+  return t2.remaining -= e2.length, -1;
+}
+function se(e2, t2) {
+  let n2 = [], r2 = ``;
   for (; ; ) {
-    const m = balancedWithBudget(str2, masked, budget);
-    if (!m) {
-      return combine(acc, str2, [""], max, maxLength, dropEmpties, budget);
+    let i2 = ee(e2, e2, t2);
+    if (t2.remaining < 0) return;
+    if (!i2) {
+      let t3 = e2.split(`,`);
+      return t3[0] = r2 + t3[0], b(n2, t3), n2;
     }
-    if (m.unmatched) {
-      masked = maskUnmatchedOpens(masked, budget);
+    let { pre: a2, body: o2, post: s2 } = i2, c2 = a2.split(`,`);
+    if (c2[0] = r2 + c2[0], c2[c2.length - 1] += `{` + o2 + `}`, !s2.length) return b(n2, c2), n2;
+    r2 = c2.pop(), b(n2, c2), e2 = s2;
+  }
+}
+function S(e2, t2) {
+  return e2 === void 0 || isNaN(e2) ? t2 : e2;
+}
+function ce(e2, o2 = {}) {
+  var s2;
+  if (!e2) return [];
+  let c2 = S(o2.max, 1e5), l2 = S(o2.maxLength, 4e6), u2 = S(o2.maxDepth, 1e3), d2 = S(o2.maxRewrites, 1e3), f2 = S(o2.maxSteps, 2e7);
+  e2.slice(0, 2) === `{}` && (e2 = `\\{\\}` + e2.slice(2));
+  let v2 = (s2 = e2).indexOf(`\\`) === -1 ? s2 : s2.replace(p, t).replace(m, n).replace(h, r).replace(g, i).replace(_, a), b2 = { remaining: f2, rewrote: false, escaped: v2 !== e2 }, x2 = E(v2, c2, l2, u2, 0, d2, b2, true);
+  return v2 === e2 && !b2.rewrote ? x2 : x2.map(y);
+}
+function le(e2) {
+  return `{` + e2 + `}`;
+}
+function C(e2) {
+  return /^-?0\d/.test(e2);
+}
+function ue(e2, t2) {
+  return e2 <= t2;
+}
+function w(e2, t2) {
+  return e2 >= t2;
+}
+function T(e2, t2, n2, r2, i2, a2, o2, s2, c2 = []) {
+  let l2 = [], u2 = 0, d2, f2 = s2.escaped || s2.rewrote, p2 = x(n2, s2), m2 = [], h2 = [];
+  e: for (let s3 = 0; s3 < e2.length; s3++) {
+    let g2 = e2[s3] + n2, _2 = f2 ? (t2[s3] ?? e2[s3].length) + p2 : g2.length, v2 = r2, b2 = m2;
+    o2 && !g2 && (v2 = d2 ||= r2.filter((e3) => e3), b2 = h2);
+    for (let e3 = 0; e3 < v2.length; e3++) {
+      if (l2.length >= i2) break e;
+      let t3 = v2[e3], n3 = _2 + (f2 ? b2[e3] ??= y(t3).length : t3.length);
+      if (u2 + n3 > a2) break e;
+      l2.push(g2 + t3), f2 && c2.push(n3), u2 += n3;
     }
-    const pre = m.pre;
-    const literal2 = () => combine(acc, pre + "{" + m.body + "}" + m.post, [""], max, maxLength, dropEmpties, budget);
-    if (/\$$/.test(pre)) {
-      acc = combine(acc, pre + "{" + m.body + "}", [""], max, maxLength, dropEmpties && !m.post.length, budget);
-      firstGroup = false;
-      if (!m.post.length)
-        break;
-      str2 = m.post;
-      masked = masked.slice(m.end + 1);
+  }
+  return s2.remaining -= l2.length, l2;
+}
+function de(e2, t2, n2, r2, i2) {
+  let a2 = e2.split(/\.\./), o2 = [];
+  if (a2[0] === void 0 || a2[1] === void 0) return o2;
+  let s2 = v(a2[0]), c2 = v(a2[1]), l2 = Math.max(a2[0].length, a2[1].length), u2 = a2.length === 3 && a2[2] !== void 0 ? Math.max(Math.abs(v(a2[2])), 1) : 1, d2 = ue;
+  c2 < s2 && (u2 *= -1, d2 = w);
+  let f2 = C(a2[0]) || C(a2[1]), p2 = f2 ? l2 : 1, m2 = 0;
+  for (let e3 = s2; d2(e3, c2) && o2.length < n2; e3 += u2) {
+    if (i2.remaining -= p2, i2.remaining < 0) return;
+    let n3;
+    if (t2) (n3 = String.fromCharCode(e3)) === `\\` && (n3 = ``);
+    else if (n3 = String(e3), f2) {
+      let t3 = l2 - n3.length;
+      if (t3 > 0) {
+        let r3 = Array(t3 + 1).join(`0`);
+        n3 = e3 < 0 ? `-` + r3 + n3.slice(1) : r3 + n3;
+      }
+    }
+    if (m2 + n3.length > r2) break;
+    o2.push(n3), m2 += n3.length;
+  }
+  return o2;
+}
+function E(e2, t2, n2, r2, i2, a2, s2, c2) {
+  if (s2.remaining -= 16, i2 > r2) return [e2];
+  let l2 = [``], u2 = [], d2 = 0, f2 = false, p2 = true, m2 = e2, h2 = false, g2 = false, _2 = ``;
+  for (; ; ) {
+    let v2 = ee(e2, m2, s2);
+    if (!v2) {
+      let r3 = _2 + e2;
+      return T(l2, u2, r3, [``], t2, n2, f2, s2);
+    }
+    v2.unmatched && (m2 = te(m2, s2));
+    let y2 = _2 + v2.pre, b2 = () => T(l2, u2, y2 + `{` + v2.body + `}` + v2.post, [``], t2, n2, f2, s2);
+    if (/\$$/.test(v2.pre)) {
+      _2 = ``;
+      let r3 = [];
+      if (l2 = T(l2, u2, y2 + `{` + v2.body + `}`, [``], t2, n2, f2 && !v2.post.length, s2, r3), u2 = r3, p2 = false, !v2.post.length) break;
+      e2 = v2.post, m2 = m2.slice(v2.end + 1);
       continue;
     }
-    const isNumericSequence = /^-?\d+\.\.-?\d+(?:\.\.-?\d+)?$/.test(m.body);
-    const isAlphaSequence = /^[a-zA-Z]\.\.[a-zA-Z](?:\.\.-?\d+)?$/.test(m.body);
-    const isSequence = isNumericSequence || isAlphaSequence;
-    const isOptions = m.body.indexOf(",") >= 0;
-    if (!isSequence && !isOptions) {
-      if (rewrites < maxRewrites && commaSetFollows(m.post, budget)) {
-        rewrites++;
-        str2 = m.pre + "{" + m.body + escClose + m.post;
-        masked = masked.slice(0, m.end) + escClose + masked.slice(m.end + 1);
-        isTop = true;
+    let S2 = re.test(v2.body), ce2 = ie.test(v2.body), C2 = S2 || ce2, ue2 = v2.body.indexOf(`,`) >= 0, w2;
+    if (!C2 && !ue2) {
+      let x2 = ae(v2.body, r2 - i2, s2);
+      if (s2.remaining < 0) return b2();
+      if (v2.post.length && x2 !== `topLevelSeq`) {
+        if (!h2 && d2 < a2) {
+          if (ne(v2.post, s2)) {
+            d2++, s2.rewrote = true, e2 = v2.pre + `{` + v2.body + o + v2.post, m2 = m2.slice(0, v2.end) + o + m2.slice(v2.end + 1), c2 = true;
+            continue;
+          }
+          if (s2.remaining < 0) return b2();
+          h2 = true;
+        }
+        if (!g2) {
+          let t3 = oe(v2.post, s2);
+          if (s2.remaining < 0) return b2();
+          if (t3 >= 0) {
+            p2 = false, _2 = y2 + `{` + v2.body + `}` + v2.post.slice(0, t3 + 1), e2 = v2.post.slice(t3 + 1), m2 = m2.slice(v2.end + 1 + t3 + 1);
+            continue;
+          }
+          g2 = true;
+        }
+      }
+      if (x2 === `nestedSeq`) {
+        let o2 = E(v2.body, t2, n2, r2, i2 + 1, a2, s2, false);
+        if (s2.remaining < 0) return b2();
+        _2 = ``, p2 = false;
+        let c3 = [], d3 = T(l2, u2, y2, o2.map(le), t2, n2, f2 && !v2.post.length, s2, c3);
+        if (s2.remaining < 0) return b2();
+        if (l2 = d3, u2 = c3, !v2.post.length) break;
+        e2 = v2.post, m2 = m2.slice(v2.end + 1);
         continue;
       }
-      return literal2();
+      p2 = false, _2 = y2 + `{` + v2.body + `}`, e2 = v2.post, m2 = m2.slice(v2.end + 1);
+      continue;
     }
-    if (firstGroup) {
-      dropEmpties = isTop && !isSequence;
-      firstGroup = false;
-    }
-    let values;
-    if (isSequence) {
-      values = expandSequence(m.body, isAlphaSequence, max, maxLength, budget);
-      if (!values) {
-        return literal2();
-      }
+    if (_2 = ``, p2 &&= (f2 = c2 && !C2, false), C2) {
+      if (!(w2 = de(v2.body, ce2, t2, n2, s2))) return b2();
     } else {
-      let n = parseCommaParts(m.body, budget);
-      if (!n) {
-        return literal2();
-      }
-      if (n.length === 1 && n[0] !== void 0) {
-        n = expand_(n[0], max, maxLength, maxDepth, depth + 1, maxRewrites, budget, false).map(embrace);
-        if (budget.remaining < 0) {
-          return literal2();
-        }
-        if (n.length === 1) {
-          const next2 = combine(acc, pre + n[0], [""], max, maxLength, dropEmpties && !m.post.length, budget);
-          if (budget.remaining < 0) {
-            return literal2();
-          }
-          acc = next2;
-          if (!m.post.length)
-            break;
-          str2 = m.post;
-          masked = masked.slice(m.end + 1);
+      let o2 = se(v2.body, s2);
+      if (!o2) return b2();
+      if (o2.length === 1 && o2[0] !== void 0) {
+        if (o2 = E(o2[0], t2, n2, r2, i2 + 1, a2, s2, false).map(le), s2.remaining < 0) return b2();
+        if (o2.length === 1) {
+          let r3 = [], i3 = T(l2, u2, y2 + o2[0], [``], t2, n2, f2 && !v2.post.length, s2, r3);
+          if (s2.remaining < 0) return b2();
+          if (l2 = i3, u2 = r3, !v2.post.length) break;
+          e2 = v2.post, m2 = m2.slice(v2.end + 1);
           continue;
         }
       }
-      let dropsEmpties = dropEmpties && !m.post.length && !pre;
-      for (let d = 0; dropsEmpties && d < acc.length; d++) {
-        if (acc[d]) {
-          dropsEmpties = false;
-        }
-      }
-      values = [];
-      let valuesLength = 0;
-      outer: for (let j = 0; j < n.length; j++) {
-        const expanded = expand_(n[j], max, maxLength, maxDepth, depth + 1, maxRewrites, budget, false);
-        if (budget.remaining < 0) {
-          return literal2();
-        }
-        for (let k = 0; k < expanded.length; k++) {
-          const v = expanded[k];
-          if (dropsEmpties && !v)
-            continue;
-          if (values.length >= max || valuesLength + v.length > maxLength) {
-            break outer;
-          }
-          values.push(v);
-          valuesLength += v.length;
+      let c3 = f2 && !v2.post.length && !y2;
+      for (let e3 = 0; c3 && e3 < l2.length; e3++) l2[e3] && (c3 = false);
+      w2 = [];
+      let d3 = 0;
+      e: for (let e3 = 0; e3 < o2.length; e3++) {
+        let l3 = E(o2[e3], t2, n2, r2, i2 + 1, a2, s2, false);
+        if (s2.remaining < 0) return b2();
+        for (let e4 = 0; e4 < l3.length; e4++) {
+          let r3 = l3[e4];
+          if (c3 && !r3) continue;
+          let i3 = x(r3, s2);
+          if (w2.length >= t2 || d3 + i3 > n2) break e;
+          w2.push(r3), d3 += i3;
         }
       }
     }
-    const next = combine(acc, pre, values, max, maxLength, dropEmpties && !m.post.length, budget);
-    if (budget.remaining < 0) {
-      return literal2();
-    }
-    acc = next;
-    if (!m.post.length)
-      break;
-    str2 = m.post;
-    masked = masked.slice(m.end + 1);
+    let D2 = [], O2 = T(l2, u2, y2, w2, t2, n2, f2 && !v2.post.length, s2, D2);
+    if (s2.remaining < 0) return b2();
+    if (l2 = O2, u2 = D2, !v2.post.length) break;
+    e2 = v2.post, m2 = m2.slice(v2.end + 1);
   }
-  return acc;
+  return l2;
 }
-var escSlash, escOpen, escClose, escComma, escPeriod, escSlashPattern, escOpenPattern, escClosePattern, escCommaPattern, escPeriodPattern, slashPattern, openPattern, closePattern, commaPattern, periodPattern, EXPANSION_MAX, EXPANSION_MAX_LENGTH, EXPANSION_MAX_DEPTH, EXPANSION_MAX_REWRITES, EXPANSION_MAX_STEPS, CALL_STEPS;
-var init_esm2 = __esm({
-  "node_modules/brace-expansion/dist/esm/index.js"() {
-    init_esm();
-    escSlash = "\0SLASH" + Math.random().toFixed(16) + "\0";
-    escOpen = "\0OPEN" + Math.random().toFixed(16) + "\0";
-    escClose = "\0CLOSE" + Math.random().toFixed(16) + "\0";
-    escComma = "\0COMMA" + Math.random().toFixed(16) + "\0";
-    escPeriod = "\0PERIOD" + Math.random().toFixed(16) + "\0";
-    escSlashPattern = new RegExp(escSlash, "g");
-    escOpenPattern = new RegExp(escOpen, "g");
-    escClosePattern = new RegExp(escClose, "g");
-    escCommaPattern = new RegExp(escComma, "g");
-    escPeriodPattern = new RegExp(escPeriod, "g");
-    slashPattern = /\\\\/g;
-    openPattern = /\\{/g;
-    closePattern = /\\}/g;
-    commaPattern = /\\,/g;
-    periodPattern = /\\\./g;
-    EXPANSION_MAX = 1e5;
-    EXPANSION_MAX_LENGTH = 4e6;
-    EXPANSION_MAX_DEPTH = 1e3;
-    EXPANSION_MAX_REWRITES = 1e3;
-    EXPANSION_MAX_STEPS = 2e7;
-    CALL_STEPS = 16;
-  }
-});
-
-// node_modules/@isaacs/nonrecursive-glob-match/dist/esm/numeric-range.js
-var digit, prefix, fixed, nonneg, numericRange;
-var init_numeric_range = __esm({
-  "node_modules/@isaacs/nonrecursive-glob-match/dist/esm/numeric-range.js"() {
-    digit = (a, b) => a === b ? { t: "lit", ch: String(a) } : { t: "class", re: new RegExp(`^[${a}-${b}]$`) };
-    prefix = (d, alts) => alts.map((s) => [digit(d, d), ...s]);
-    fixed = (a, b) => {
-      if (!a)
-        return [[]];
-      let lo = +a[0];
-      let hi = +b[0];
-      const ra = a.slice(1);
-      const rb = b.slice(1);
-      if (lo === hi)
-        return prefix(lo, fixed(ra, rb));
-      const zeros = "0".repeat(ra.length);
-      const nines = "9".repeat(ra.length);
-      const out = [];
-      if (ra !== zeros)
-        out.push(...prefix(lo++, fixed(ra, nines)));
-      const last = rb === nines ? [] : prefix(hi--, fixed(zeros, rb));
-      if (lo <= hi) {
-        out.push([digit(lo, hi), ...Array.from(ra, () => digit(0, 9))]);
+var e, t, n, r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, re, ie, D, O, k, et, tt, nt, A, rt, it, at, j, ot, st, M, ct, lt, ut, dt, en, tn, nn, rn, an, on, sn, N, cn, ln, un, dn, er, tr, nr, rr, ir, ar, or, sr, P, cr, lr, F, ur, dr, ei, I, L, R, z, ti, ni, ri, B, ii, ai, oi, V, si, ci, li, ui, H, di, ea, U, ta, W, na, G, ra, ia, aa, oa, sa, ca, la, ua, da, eo, K, q, to, no, J, Y, ro, X, Z, Q, io, ao, oo, $;
+var init_index_min = __esm({
+  "node_modules/minimatch/dist/esm/index.min.js"() {
+    e = (e2, t2, n2) => {
+      let r2, i2, a2, o2, s2, c2 = n2.indexOf(e2), l2 = n2.indexOf(t2, c2 + 1), u2 = c2;
+      if (c2 >= 0 && l2 > 0) {
+        if (e2 === t2) return [c2, l2];
+        for (r2 = [], a2 = n2.length; u2 >= 0 && !s2; ) {
+          if (u2 === c2) r2.push(u2), c2 = n2.indexOf(e2, u2 + 1);
+          else if (r2.length === 1) {
+            let e3 = r2.pop();
+            e3 !== void 0 && (s2 = [e3, l2]);
+          } else (i2 = r2.pop()) !== void 0 && i2 < a2 && (a2 = i2, o2 = l2), l2 = n2.indexOf(t2, u2 + 1);
+          u2 = c2 < l2 && c2 >= 0 ? c2 : l2;
+        }
+        r2.length && o2 !== void 0 && (s2 = [a2, o2]);
       }
-      out.push(...last);
-      return out;
+      return s2;
     };
-    nonneg = (a, b, width) => {
-      if (width) {
-        return fixed(String(a).padStart(width, "0"), String(b).padStart(width, "0"));
+    t = `\0SLASH` + Math.random().toFixed(16) + ``;
+    n = `\0OPEN` + Math.random().toFixed(16) + ``;
+    r = `\0CLOSE` + Math.random().toFixed(16) + ``;
+    i = `\0COMMA` + Math.random().toFixed(16) + ``;
+    a = `\0PERIOD` + Math.random().toFixed(16) + ``;
+    o = `\0RCLOS` + Math.random().toFixed(16) + ``;
+    s = new RegExp(t, `g`);
+    c = new RegExp(n, `g`);
+    l = new RegExp(r, `g`);
+    u = new RegExp(i, `g`);
+    d = new RegExp(a, `g`);
+    f = new RegExp(o, `g`);
+    p = /\\\\/g;
+    m = /\\{/g;
+    h = /\\}/g;
+    g = /\\,/g;
+    _ = /\\\./g;
+    re = /^[-+]?\d+\.\.[-+]?\d+(?:\.\.[-+]?\d+)?$/;
+    ie = /^[a-zA-Z]\.\.[a-zA-Z](?:\.\.[-+]?\d+)?$/;
+    D = (e2, t2) => e2 === t2 ? { t: `lit`, ch: String(e2) } : { t: `class`, re: RegExp(`^[${e2}-${t2}]$`) };
+    O = (e2, t2) => t2.map((t3) => [D(e2, e2), ...t3]);
+    k = (e2, t2) => {
+      let n2 = 0;
+      for (; n2 < e2.length && e2[n2] === t2[n2]; ) n2++;
+      if (n2) {
+        let r3 = Array.from(e2.slice(0, n2), (e3) => D(+e3, +e3));
+        return k(e2.slice(n2), t2.slice(n2)).map((e3) => [...r3, ...e3]);
       }
-      const out = [];
-      for (let len = String(a).length; len <= String(b).length; len++) {
-        const lo = Math.max(a, len === 1 ? 0 : 10 ** (len - 1));
-        const hi = Math.min(b, 10 ** len - 1);
-        out.push(...fixed(String(lo), String(hi)));
-      }
-      return out;
+      if (!e2) return [[]];
+      let r2 = +e2[0], i2 = +t2[0], a2 = e2.slice(1), o2 = t2.slice(1), s2 = `0`.repeat(a2.length), c2 = `9`.repeat(a2.length), l2 = [];
+      a2 !== s2 && l2.push(...O(r2++, k(a2, c2)));
+      let u2 = o2 === c2 ? [] : O(i2--, k(s2, o2));
+      return r2 <= i2 && l2.push([D(r2, i2), ...Array.from(a2, () => D(0, 9))]), l2.push(...u2), l2;
     };
-    numericRange = (loStr, hiStr) => {
-      let lo = Number(loStr);
-      let hi = Number(hiStr);
-      if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi))
-        return;
-      if (lo > hi)
-        [lo, hi] = [hi, lo];
-      const padded = /^-?0\d/.test(loStr) || /^-?0\d/.test(hiStr);
-      const width = padded ? Math.max(loStr.length, hiStr.length) : 0;
-      const out = [];
-      if (lo < 0) {
-        const neg = nonneg(Math.max(-hi, 1), -lo, width && width - 1);
-        out.push(...neg.map((s) => [{ t: "lit", ch: "-" }, ...s]));
+    et = (e2, t2, n2) => {
+      if (n2) return k(String(e2).padStart(n2, `0`), String(t2).padStart(n2, `0`));
+      let r2 = [];
+      for (let n3 = String(e2).length; n3 <= String(t2).length; n3++) {
+        let i2 = Math.max(e2, n3 === 1 ? 0 : 10 ** (n3 - 1)), a2 = Math.min(t2, 10 ** n3 - 1);
+        r2.push(...k(String(i2), String(a2)));
       }
-      if (hi >= 0)
-        out.push(...nonneg(Math.max(lo, 0), hi, width));
-      return out;
+      return r2;
     };
-  }
-});
-
-// node_modules/@isaacs/nonrecursive-glob-match/dist/esm/parse-class.js
-var posixClasses, braceEscape, noMatch, parseClass;
-var init_parse_class = __esm({
-  "node_modules/@isaacs/nonrecursive-glob-match/dist/esm/parse-class.js"() {
-    posixClasses = {
-      "[:alnum:]": ["\\p{L}\\p{Nl}\\p{Nd}"],
-      "[:alpha:]": ["\\p{L}\\p{Nl}"],
-      "[:ascii:]": ["\\x00-\\x7f"],
-      "[:blank:]": ["\\p{Zs}\\t"],
-      "[:cntrl:]": ["\\p{Cc}"],
-      "[:digit:]": ["\\p{Nd}"],
-      "[:graph:]": ["\\p{Z}\\p{C}", true],
-      "[:lower:]": ["\\p{Ll}"],
-      "[:print:]": ["\\p{C}", true],
-      "[:punct:]": ["\\p{P}\\p{S}"],
-      "[:space:]": ["\\p{Z}\\t\\r\\n\\v\\f"],
-      "[:upper:]": ["\\p{Lu}"],
-      "[:word:]": ["\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}"],
-      "[:xdigit:]": ["A-Fa-f0-9"]
-    };
-    braceEscape = (s) => s.replace(/[[\]\\-]/g, "\\$&");
-    noMatch = /$./;
-    parseClass = (glob2, position, nocase = false, form) => {
-      const norm = (c) => {
-        const n = form ? c.normalize(form) : c;
-        return [...n].length === 1 ? n : c;
-      };
-      const pos = position;
-      if (glob2.charAt(pos) !== "[") {
-        throw new Error("not in a brace expression");
+    tt = (e2, t2) => {
+      let n2 = Number(e2), r2 = Number(t2);
+      if (!Number.isSafeInteger(n2) || !Number.isSafeInteger(r2)) return;
+      n2 > r2 && ([n2, r2] = [r2, n2]);
+      let i2 = /^-?0\d/.test(e2) || /^-?0\d/.test(t2) ? Math.max(e2.length, t2.length) : 0, a2 = [];
+      if (n2 < 0) {
+        let e3 = et(Math.max(-r2, 1), -n2, i2 && i2 - 1);
+        a2.push(...e3.map((e4) => [{ t: `lit`, ch: `-` }, ...e4]));
       }
-      const ranges = [];
-      const negs = [];
-      let i = pos + 1;
-      let sawStart = false;
-      let escaping = false;
-      let negate = false;
-      let endPos = pos;
-      let rangeStart = "";
-      WHILE: while (i < glob2.length) {
-        const c = String.fromCodePoint(glob2.codePointAt(i));
-        if ((c === "!" || c === "^") && i === pos + 1) {
-          negate = true;
-          i++;
+      return r2 >= 0 && a2.push(...et(Math.max(n2, 0), r2, i2)), a2;
+    };
+    nt = { "[:alnum:]": [`\\p{L}\\p{Nl}\\p{Nd}`], "[:alpha:]": [`\\p{L}\\p{Nl}`], "[:ascii:]": [`\\x00-\\x7f`], "[:blank:]": [`\\p{Zs}\\t`], "[:cntrl:]": [`\\p{Cc}`], "[:digit:]": [`\\p{Nd}`], "[:graph:]": [`\\p{Z}\\p{C}`, true], "[:lower:]": [`\\p{Ll}`], "[:print:]": [`\\p{C}`, true], "[:punct:]": [`\\p{P}\\p{S}`], "[:space:]": [`\\p{Z}\\t\\r\\n\\v\\f`], "[:upper:]": [`\\p{Lu}`], "[:word:]": [`\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}`], "[:xdigit:]": [`A-Fa-f0-9`] };
+    A = (e2) => e2.replace(/[[\]\\^-]/g, `\\$&`);
+    rt = /$./;
+    it = (e2, t2, n2 = false, r2) => {
+      let i2 = (e3) => {
+        let t3 = r2 ? e3.normalize(r2) : e3;
+        return [...t3].length === 1 ? t3 : e3;
+      }, a2 = t2;
+      if (e2.charAt(a2) !== `[`) throw Error(`not in a brace expression`);
+      let o2 = [], s2 = [], c2 = a2 + 1, l2 = false, u2 = false, d2 = false, f2 = a2, p2 = ``;
+      e: for (; c2 < e2.length; ) {
+        let t3 = String.fromCodePoint(e2.codePointAt(c2));
+        if ((t3 === `!` || t3 === `^`) && c2 === a2 + 1) {
+          d2 = true, c2++;
           continue;
         }
-        if (c === "]" && sawStart && !escaping) {
-          endPos = i + 1;
+        if (t3 === `]` && l2 && !u2) {
+          f2 = c2 + 1;
           break;
         }
-        sawStart = true;
-        if (c === "\\") {
-          if (!escaping) {
-            escaping = true;
-            i++;
-            continue;
-          }
-        }
-        if (c === "[" && !escaping) {
-          for (const [cls, [unip, neg]] of Object.entries(posixClasses)) {
-            if (glob2.startsWith(cls, i)) {
-              if (rangeStart) {
-                return [noMatch, glob2.length - pos];
-              }
-              i += cls.length;
-              if (neg)
-                negs.push(unip);
-              else
-                ranges.push(unip);
-              continue WHILE;
-            }
-          }
-        }
-        escaping = false;
-        const n = norm(c);
-        if (rangeStart) {
-          if (n.codePointAt(0) > rangeStart.codePointAt(0)) {
-            ranges.push(braceEscape(rangeStart) + "-" + braceEscape(n));
-          } else if (n === rangeStart) {
-            ranges.push(braceEscape(n));
-          }
-          rangeStart = "";
-          i += c.length;
+        if (l2 = true, t3 === `\\` && !u2) {
+          u2 = true, c2++;
           continue;
         }
-        if (glob2.startsWith("-]", i + c.length)) {
-          ranges.push(braceEscape(n + "-"));
-          i += c.length + 1;
-          continue;
+        if (t3 === `[` && !u2) {
+          for (let [t4, [n4, r3]] of Object.entries(nt)) if (e2.startsWith(t4, c2)) {
+            if (p2) return [rt, e2.length - a2];
+            c2 += t4.length, r3 ? s2.push(n4) : o2.push(n4);
+            continue e;
+          }
         }
-        if (glob2.startsWith("-", i + c.length)) {
-          rangeStart = n;
-          i += c.length + 1;
-          continue;
-        }
-        ranges.push(braceEscape(n));
-        i += c.length;
+        u2 = false;
+        let n3 = i2(t3);
+        p2 ? (n3.codePointAt(0) > p2.codePointAt(0) ? o2.push(A(p2) + `-` + A(n3)) : n3 === p2 && o2.push(A(n3)), p2 = ``, c2 += t3.length) : e2.startsWith(`-]`, c2 + t3.length) ? (o2.push(A(n3 + `-`)), c2 += t3.length + 1) : e2.startsWith(`-`, c2 + t3.length) ? (p2 = n3, c2 += t3.length + 1) : (o2.push(A(n3)), c2 += t3.length);
       }
-      if (endPos < i) {
-        return [noMatch, 0];
-      }
-      if (!ranges.length && !negs.length) {
-        return [noMatch, glob2.length - pos];
-      }
-      const sranges = "[" + (negate ? "^" : "") + ranges.join("") + "]";
-      const snegs = "[" + (negate ? "" : "^") + negs.join("") + "]";
-      const comb = "^" + (ranges.length && negs.length ? "(" + sranges + "|" + snegs + ")" : ranges.length ? sranges : snegs);
-      return [new RegExp(comb, nocase ? "iu" : "u"), endPos - pos];
+      if (f2 < c2) return [rt, 0];
+      if (!o2.length && !s2.length) return [rt, e2.length - a2];
+      let m2 = `[` + (d2 ? `^` : ``) + o2.join(``) + `]`, h2 = `[` + (d2 ? `` : `^`) + s2.join(``) + `]`, g2 = `^` + (o2.length && s2.length ? `(` + m2 + `|` + h2 + `)` : o2.length ? m2 : h2);
+      return [new RegExp(g2, n2 ? `iu` : `u`), f2 - a2];
     };
-  }
-});
-
-// node_modules/@isaacs/nonrecursive-glob-match/dist/esm/index.js
-var MATCH, extTypes, lit, reEscape, newFoldRe, foldCache, foldRe, litMatch, tokenize, pair, build2, normalize2, compile, show, State, sameState, marks, Sim, stateKey, DFA_BUDGET, Dfa, linear, testLinear, lengths, itemLengths, hasAffix, slashOrSurrogate, surrogate, codePoints, noSlash, Matcher;
-var init_esm3 = __esm({
-  "node_modules/@isaacs/nonrecursive-glob-match/dist/esm/index.js"() {
-    init_numeric_range();
-    init_parse_class();
-    MATCH = { t: "match", id: 0 };
-    extTypes = "!?+*@";
-    lit = (ch) => ({ t: "lit", ch });
-    reEscape = (s) => s.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");
-    newFoldRe = (s) => new RegExp(`^${reEscape(s)}$`, "iu");
-    foldCache = /* @__PURE__ */ new Map();
-    foldRe = (ch) => {
-      let re = foldCache.get(ch);
-      if (!re) {
-        re = newFoldRe(ch);
-        if (foldCache.size >= 1e3)
-          foldCache.clear();
-        foldCache.set(ch, re);
-      }
-      return re;
+    at = { t: `match`, id: 0 };
+    j = (e2) => ({ t: `lit`, ch: e2 });
+    ot = (e2) => e2.replace(/[\\^$.*+?()[\]{}|/]/g, `\\$&`);
+    st = (e2) => RegExp(`^${ot(e2)}$`, `iu`);
+    M = /* @__PURE__ */ new Map();
+    ct = (e2) => {
+      let t2 = M.get(e2);
+      return t2 || (t2 = st(e2), M.size >= 1e3 && M.clear(), M.set(e2, t2)), t2;
     };
-    litMatch = (l, c) => {
-      if (c === l.ch)
-        return true;
-      if (!l.re)
-        return false;
-      const code2 = c.charCodeAt(0);
-      if (code2 >= 128)
-        return l.re.test(c);
-      const ascii = l.ascii ??= new Uint8Array(128);
-      ascii[code2] ||= l.re.test(c) ? 1 : 2;
-      return ascii[code2] === 1;
+    lt = (e2, t2) => {
+      if (t2 === e2.ch) return true;
+      if (!e2.re) return false;
+      let n2 = t2.charCodeAt(0);
+      if (n2 >= 128) return e2.re.test(t2);
+      let r2 = e2.ascii ??= /* @__PURE__ */ new Uint8Array(128);
+      return r2[n2] ||= e2.re.test(t2) ? 1 : 2, r2[n2] === 1;
     };
-    tokenize = (p, nocase, noext, form, mark) => {
-      const toks = [];
-      for (let i = 0; i < p.length; ) {
-        const c = String.fromCodePoint(p.codePointAt(i));
-        if (mark) {
-          const m = c === "\\" && p.startsWith(mark, i + 1) ? 1 : 0;
-          if (m || c === mark) {
-            const start = i + m + mark.length;
-            const end = p.indexOf(mark, start);
-            const r = /^(-?\d+)\.\.(-?\d+)$/.exec(p.slice(start, end));
-            const alts = end !== -1 && r && numericRange(r[1], r[2]);
-            if (alts) {
-              toks.push({ t: "ext", type: "@", alts });
-              i = end + mark.length;
+    ut = (e2, t2, n2, r2, i2) => {
+      let a2 = [];
+      for (let o2 = 0; o2 < e2.length; ) {
+        let s2 = String.fromCodePoint(e2.codePointAt(o2));
+        if (i2) {
+          let t3 = s2 === `\\` && e2.startsWith(i2, o2 + 1) ? 1 : 0;
+          if (t3 || s2 === i2) {
+            let n3 = o2 + t3 + i2.length, r3 = e2.indexOf(i2, n3), s3 = /^(-?\d+)\.\.(-?\d+)$/.exec(e2.slice(n3, r3)), c2 = r3 !== -1 && s3 && tt(s3[1], s3[2]);
+            if (c2) {
+              a2.push({ t: `ext`, type: `@`, alts: c2 }), o2 = r3 + i2.length;
               continue;
             }
           }
         }
-        if (c === "\\") {
-          const e = p.codePointAt(i + 1);
-          const ch = e === void 0 ? c : String.fromCodePoint(e);
-          toks.push(lit(ch));
-          i += 1 + ch.length;
-          continue;
-        }
-        if (c === "[") {
-          const [re, consumed] = parseClass(p, i, nocase, form);
-          if (consumed) {
-            toks.push({ t: "class", re });
-            i += consumed;
-            continue;
-          }
-        }
-        if (!noext && extTypes.includes(c) && p[i + 1] === "(") {
-          toks.push({ t: "open", type: c });
-          i += 2;
-          continue;
-        }
-        toks.push(!noext && c === "|" ? { t: "bar" } : !noext && c === ")" ? { t: "close" } : c === "*" ? { t: "star" } : c === "?" ? { t: "any" } : lit(c));
-        i += c.length;
-      }
-      return toks;
-    };
-    pair = (toks) => {
-      const pairs = /* @__PURE__ */ new Map();
-      const stack = [];
-      toks.forEach((tok, i) => {
-        if (tok.t === "open")
-          stack.push(i);
-        else if (tok.t === "close" && stack.length)
-          pairs.set(stack.pop(), i);
-      });
-      return pairs;
-    };
-    build2 = (toks, pairs, start, end, top) => {
-      let seq = [];
-      const alts = [seq];
-      for (let i = start; i < end; i++) {
-        const tok = toks[i];
-        const close = pairs.get(i);
-        if (tok.t === "open" && close !== void 0) {
-          const sub = build2(toks, pairs, i + 1, close, false);
-          seq.push({ t: "ext", type: tok.type, alts: sub });
-          i = close;
-        } else if (tok.t === "bar" && !top) {
-          alts.push(seq = []);
-        } else if (tok.t === "open") {
-          seq.push(lit(tok.type), lit("("));
-        } else if (tok.t === "bar") {
-          seq.push(lit("|"));
-        } else if (tok.t === "close") {
-          seq.push(lit(")"));
+        if (s2 === `\\`) {
+          let t3 = e2.codePointAt(o2 + 1), n3 = t3 === void 0 ? s2 : String.fromCodePoint(t3);
+          a2.push(j(n3)), o2 += 1 + n3.length;
         } else {
-          seq.push(tok);
+          if (s2 === `[`) {
+            let [n3, i3] = it(e2, o2, t2, r2);
+            if (i3) {
+              a2.push({ t: `class`, re: n3 }), o2 += i3;
+              continue;
+            }
+          }
+          !n2 && `!?+*@`.includes(s2) && e2[o2 + 1] === `(` ? (a2.push({ t: `open`, type: s2 }), o2 += 2) : (a2.push(!n2 && s2 === `|` ? { t: `bar` } : !n2 && s2 === `)` ? { t: `close` } : s2 === `*` ? { t: `star` } : s2 === `?` ? { t: `any` } : j(s2)), o2 += s2.length);
         }
       }
-      return alts;
+      return a2;
     };
-    normalize2 = (items, form) => {
-      const out = [];
-      let run = "";
-      const flush = () => {
-        for (const ch of run.normalize(form))
-          out.push(lit(ch));
-        run = "";
-      };
-      for (const it of items) {
-        if (it.t === "lit") {
-          run += it.ch;
-          continue;
-        }
-        flush();
-        out.push(it.t === "ext" ? { ...it, alts: it.alts.map((a) => normalize2(a, form)) } : it);
+    dt = (e2) => {
+      let t2 = /* @__PURE__ */ new Map(), n2 = [];
+      return e2.forEach((e3, r2) => {
+        e3.t === `open` ? n2.push(r2) : e3.t === `close` && n2.length && t2.set(n2.pop(), r2);
+      }), t2;
+    };
+    en = (e2, t2, n2, r2, i2) => {
+      let a2 = [], o2 = [a2];
+      for (let s2 = n2; s2 < r2; s2++) {
+        let n3 = e2[s2], r3 = t2.get(s2);
+        if (n3.t === `open` && r3 !== void 0) {
+          let i3 = en(e2, t2, s2 + 1, r3, false);
+          a2.push({ t: `ext`, type: n3.type, alts: i3 }), s2 = r3;
+        } else n3.t === `bar` && !i2 ? o2.push(a2 = []) : n3.t === `open` ? a2.push(j(n3.type), j(`(`)) : n3.t === `bar` ? a2.push(j(`|`)) : n3.t === `close` ? a2.push(j(`)`)) : a2.push(n3);
       }
-      flush();
-      return out;
+      return o2;
     };
-    compile = (items, nocase) => {
-      let id = 1;
-      const split = (out) => ({ t: "split", id: id++, out });
-      const seq = (items2, next) => items2.reduceRight((next2, it) => item(it, next2), next);
-      const item = (it, next) => {
-        switch (it.t) {
-          case "lit":
-            const re = nocase ? foldRe(it.ch) : void 0;
-            return { t: "lit", id: id++, ch: it.ch, re, next };
-          case "any":
-          case "star":
-            return { t: it.t, id: id++, next };
-          case "class":
-            return { t: "class", id: id++, re: it.re, next };
-        }
-        const alts = (next2) => it.alts.map((a) => seq(a, next2));
-        switch (it.type) {
-          case "@":
-            return split(alts(next));
-          case "?":
-            return split([next, ...alts(next)]);
-          case "!":
-            return { t: "neg", id: id++, sub: split(alts(MATCH)), next };
-        }
-        const after = split([]);
-        const entry = split(alts(after));
-        after.out.push(next, entry);
-        return it.type === "*" ? after : entry;
+    tn = (e2, t2) => {
+      let n2 = [], r2 = ``, i2 = () => {
+        for (let e3 of r2.normalize(t2)) n2.push(j(e3));
+        r2 = ``;
       };
-      const start = seq(items, MATCH);
-      return [start, id];
+      for (let a2 of e2) a2.t === `lit` ? r2 += a2.ch : (i2(), n2.push(a2.t === `ext` ? { ...a2, alts: a2.alts.map((e3) => tn(e3, t2)) } : a2));
+      return i2(), n2;
     };
-    show = (start) => {
-      const lines = [];
-      const seen = /* @__PURE__ */ new Set();
-      const ref2 = (n) => n.t === "match" ? "match" : String(n.id);
-      const walk = (n, indent) => {
-        if (n.t === "match" || seen.has(n))
-          return;
-        seen.add(n);
-        const line = (desc) => lines.push(`${indent}${n.id}: ${desc}`);
-        switch (n.t) {
-          case "split":
-            line(`split -> ${n.out.map(ref2).join(", ")}`);
-            for (const o of n.out)
-              walk(o, indent);
+    nn = (e2, t2) => {
+      let n2 = 1, r2 = (e3) => ({ t: `split`, id: n2++, out: e3 }), i2 = (e3, t3) => e3.reduceRight((e4, t4) => a2(t4, e4), t3), a2 = (e3, a3) => {
+        switch (e3.t) {
+          case `lit`:
+            let r3 = t2 ? ct(e3.ch) : void 0;
+            return { t: `lit`, id: n2++, ch: e3.ch, re: r3, next: a3 };
+          case `any`:
+          case `star`:
+            return { t: e3.t, id: n2++, next: a3 };
+          case `class`:
+            return { t: `class`, id: n2++, re: e3.re, next: a3 };
+        }
+        let o2 = (t3) => e3.alts.map((e4) => i2(e4, t3));
+        switch (e3.type) {
+          case `@`:
+            return r2(o2(a3));
+          case `?`:
+            return r2([a3, ...o2(a3)]);
+          case `!`:
+            return { t: `neg`, id: n2++, sub: r2(o2(at)), next: a3 };
+        }
+        let s2 = r2([]), c2 = r2(o2(s2));
+        return s2.out.push(a3, c2), e3.type === `*` ? s2 : c2;
+      };
+      return [i2(e2, at), n2];
+    };
+    rn = (e2) => {
+      let t2 = [], n2 = /* @__PURE__ */ new Set(), r2 = (e3) => e3.t === `match` ? `match` : String(e3.id), i2 = (e3, a2) => {
+        if (e3.t === `match` || n2.has(e3)) return;
+        n2.add(e3);
+        let o2 = (n3) => t2.push(`${a2}${e3.id}: ${n3}`);
+        switch (e3.t) {
+          case `split`:
+            o2(`split -> ${e3.out.map(r2).join(`, `)}`);
+            for (let t3 of e3.out) i2(t3, a2);
             return;
-          case "neg":
-            line(`!(${ref2(n.sub)}) -> ${ref2(n.next)}`);
-            walk(n.sub, indent + "  ");
-            return walk(n.next, indent);
-          case "lit":
-            line(`${JSON.stringify(n.ch)} -> ${ref2(n.next)}`);
+          case `neg`:
+            return o2(`!(${r2(e3.sub)}) -> ${r2(e3.next)}`), i2(e3.sub, a2 + `  `), i2(e3.next, a2);
+          case `lit`:
+            o2(`${JSON.stringify(e3.ch)} -> ${r2(e3.next)}`);
             break;
-          case "class":
-            line(`${n.re} -> ${ref2(n.next)}`);
+          case `class`:
+            o2(`${e3.re} -> ${r2(e3.next)}`);
             break;
           default:
-            line(`${n.t === "any" ? "?" : "*"} -> ${ref2(n.next)}`);
+            o2(`${e3.t === `any` ? `?` : `*`} -> ${r2(e3.next)}`);
         }
-        walk(n.next, indent);
+        i2(e3.next, a2);
       };
-      walk(start, "");
-      return [`start -> ${ref2(start)}`, ...lines].join("\n");
+      return i2(e2, ``), [`start -> ${r2(e2)}`, ...t2].join(`
+`);
     };
-    State = class {
-      // set by the Sim, to mark the nodes that this state has
+    an = class {
       gen;
       threads = [];
       match = false;
       runs = [];
-      // the sorted ids of the threads, with 0 for a match, once the
-      // state is done
+      byNeg = /* @__PURE__ */ new Map();
       ids = [];
-      constructor(gen) {
-        this.gen = gen;
+      constructor(e2) {
+        this.gen = e2;
       }
-      // no threads, so nothing more can match
       get dead() {
         return !this.threads.length && !this.match && !this.runs.length;
       }
     };
-    sameState = (a, b) => {
-      if (a.ids.length !== b.ids.length)
-        return false;
-      if (a.runs.length !== b.runs.length)
-        return false;
-      if (a.ids.some((id, i) => id !== b.ids[i]))
-        return false;
-      return a.runs.every((r) => b.runs.some((o) => o.neg === r.neg && sameState(o.state, r.state)));
+    on = 0;
+    sn = 0;
+    N = (e2 = 1) => {
+      if ((on += e2) > sn) throw RangeError(`pattern is too complex to match`);
     };
-    marks = (size) => ({
-      has: new Float64Array(size),
-      seen: new Float64Array(size),
-      gen: 0
-    });
-    Sim = class {
-      // `.` and `..` only match literal dots, even with `dot:true`
+    cn = (e2, t2) => {
+      if (N(), e2.ids.length !== t2.ids.length || e2.runs.length !== t2.runs.length) return false;
+      for (let n2 = 0; n2 < e2.ids.length; n2++) if (N(), e2.ids[n2] !== t2.ids[n2]) return false;
+      return e2.runs.every((e3) => t2.byNeg.get(e3.neg)?.some((t3) => cn(t3.state, e3.state)));
+    };
+    ln = (e2) => ({ has: new Float64Array(e2), seen: new Float64Array(e2), gen: 0 });
+    un = class {
       dots;
-      // the string starts with `.`, and `dot:true` is not set
       dotStart;
-      #marks;
-      constructor(dots, dotStart, marks2) {
-        this.dots = dots;
-        this.dotStart = dotStart;
-        this.#marks = marks2;
+      #e;
+      constructor(e2, t2, n2) {
+        this.dots = e2, this.dotStart = t2, this.#e = n2;
       }
       state() {
-        return new State(++this.#marks.gen);
+        return new an(++this.#e.gen);
       }
-      // sort the ids of a state, once it has all of its threads
-      done(state) {
-        state.ids = state.threads.map((n) => n.id).sort((a, b) => a - b);
-        if (state.match)
-          state.ids.unshift(MATCH.id);
-        return state;
+      done(e2) {
+        return N(e2.threads.length + 1), e2.ids = e2.threads.map((e3) => e3.id).sort((e3, t2) => e3 - t2), e2.match && e2.ids.unshift(at.id), e2;
       }
-      // true the first time that the state walks through the node, so
-      // that loops in the graph stop
-      #visit(state, node) {
-        const { seen } = this.#marks;
-        if (seen[node.id] === state.gen)
-          return false;
-        seen[node.id] = state.gen;
-        return true;
+      #t(e2, t2) {
+        let { seen: n2 } = this.#e;
+        return n2[t2.id] !== e2.gen && (n2[t2.id] = e2.gen, true);
       }
-      #addThread(state, node) {
-        const { has } = this.#marks;
-        if (has[node.id] === state.gen)
-          return false;
-        has[node.id] = state.gen;
-        state.threads.push(node);
-        return true;
+      #n(e2, t2) {
+        let { has: n2 } = this.#e;
+        return n2[t2.id] !== e2.gen && (n2[t2.id] = e2.gen, e2.threads.push(t2), true);
       }
-      // wildcards only match a leading dot if `dot:true`. In a negated
-      // sub-pattern, this does not apply, because the negation itself
-      // can not match a leading dot.
-      restricted(i, top) {
-        return top && (this.dots || this.dotStart && i === 0);
+      restricted(e2, t2) {
+        return t2 && (this.dots || this.dotStart && e2 === 0);
       }
-      add(state, node, i, top) {
-        switch (node.t) {
-          case "split":
-            if (!this.#visit(state, node))
-              return;
-            for (const o of node.out)
-              this.add(state, o, i, top);
+      add(e2, t2, n2, r2) {
+        switch (N(), t2.t) {
+          case `split`:
+            if (!this.#t(e2, t2)) return;
+            for (let i3 of t2.out) this.add(e2, i3, n2, r2);
             return;
-          case "neg":
-            if (!this.#visit(state, node))
-              return;
-            const sub = this.state();
-            this.add(sub, node.sub, i, false);
-            this.done(sub);
-            return this.addRun(state, { t: "run", neg: node, state: sub }, i, top);
-          case "star":
-            if (this.restricted(i, top))
-              return;
-            if (this.#addThread(state, node))
-              this.add(state, node.next, i, top);
+          case `neg`:
+            if (!this.#t(e2, t2)) return;
+            let i2 = this.state();
+            return this.add(i2, t2.sub, n2, false), this.done(i2), this.addRun(e2, { t: `run`, neg: t2, state: i2 }, n2, r2);
+          case `star`:
+            if (this.restricted(n2, r2)) return;
+            this.#n(e2, t2) && this.add(e2, t2.next, n2, r2);
             return;
-          case "match":
-            state.match = true;
+          case `match`:
+            e2.match = true;
             return;
           default:
-            this.#addThread(state, node);
+            this.#n(e2, t2);
         }
       }
-      addRun(state, run, i, top) {
-        for (const r of state.runs) {
-          if (r.neg === run.neg && sameState(r.state, run.state))
-            return;
+      addRun(e2, t2, n2, r2) {
+        let i2 = e2.byNeg.get(t2.neg);
+        if (!i2) e2.byNeg.set(t2.neg, [t2]);
+        else {
+          for (let e3 of i2) if (cn(e3.state, t2.state)) return;
+          i2.push(t2);
         }
-        state.runs.push(run);
-        if (!run.state.match) {
-          this.add(state, run.neg.next, i, top);
-        }
+        e2.runs.push(t2), t2.state.match || this.add(e2, t2.neg.next, n2, r2);
       }
-      // the threads after char `c`, at index `i`
-      step(state, c, i, top) {
-        const next = this.state();
-        for (const th of state.threads) {
-          switch (th.t) {
-            case "lit":
-              if (litMatch(th, c)) {
-                this.add(next, th.next, i + 1, top);
-              }
-              break;
-            case "any":
-              if (!this.restricted(i, top))
-                this.add(next, th.next, i + 1, top);
-              break;
-            case "class":
-              if (!this.restricted(i, top) && th.re.test(c)) {
-                this.add(next, th.next, i + 1, top);
-              }
-              break;
-            case "star":
-              if (!this.restricted(i, top))
-                this.add(next, th, i + 1, top);
+      step(e2, t2, n2, r2) {
+        let i2 = this.state();
+        for (let a2 of e2.threads) switch (a2.t) {
+          case `lit`:
+            lt(a2, t2) && this.add(i2, a2.next, n2 + 1, r2);
+            break;
+          case `any`:
+            this.restricted(n2, r2) || this.add(i2, a2.next, n2 + 1, r2);
+            break;
+          case `class`:
+            !this.restricted(n2, r2) && a2.re.test(t2) && this.add(i2, a2.next, n2 + 1, r2);
+            break;
+          case `star`:
+            this.restricted(n2, r2) || this.add(i2, a2, n2 + 1, r2);
+        }
+        if (!this.restricted(n2, r2)) for (let a2 of e2.runs) {
+          if (a2.state.dead) {
+            this.addRun(i2, a2, n2 + 1, r2);
+            continue;
           }
+          let e3 = this.step(a2.state, t2, n2, false);
+          this.addRun(i2, { t: `run`, neg: a2.neg, state: e3 }, n2 + 1, r2);
         }
-        if (!this.restricted(i, top)) {
-          for (const run of state.runs) {
-            if (run.state.dead) {
-              this.addRun(next, run, i + 1, top);
-              continue;
-            }
-            const sub = this.step(run.state, c, i, false);
-            this.addRun(next, { t: "run", neg: run.neg, state: sub }, i + 1, top);
+        return this.done(i2);
+      }
+    };
+    dn = (e2) => {
+      N(e2.ids.length + 1);
+      let t2 = e2.ids.join();
+      return e2.runs.length ? `${t2}|${e2.runs.map((e3) => `${e3.neg.id}(${dn(e3.state)})`).sort().join(`|`)}` : t2;
+    };
+    er = class {
+      #e;
+      #t = /* @__PURE__ */ new Map();
+      #n = 0;
+      #r;
+      #i;
+      #a;
+      #o;
+      constructor(e2, t2) {
+        this.#e = e2, this.#a = new un(false, false, t2), this.#o = new un(false, true, t2);
+      }
+      #s(e2) {
+        return { state: e2, match: e2.match, dead: e2.dead, next: /* @__PURE__ */ new Map() };
+      }
+      #c(e2) {
+        this.#n > 262144 && this.#l();
+        let t2 = dn(e2), n2 = this.#t.get(t2);
+        if (n2) return n2;
+        let r2 = this.#s(e2);
+        return this.#t.set(t2, r2), this.#n += t2.length + 1, r2;
+      }
+      #l() {
+        this.#t.clear(), this.#n = 0, this.#r = void 0, this.#i = void 0;
+      }
+      start(e2) {
+        if (e2) {
+          if (this.#i) return this.#i;
+          let e3 = this.#o.state();
+          return this.#o.add(e3, this.#e, 0, true), this.#i = this.#s(this.#o.done(e3));
+        }
+        if (this.#r) return this.#r;
+        let t2 = this.#a.state();
+        return this.#a.add(t2, this.#e, 0, true), this.#r = this.#c(this.#a.done(t2));
+      }
+      next(e2, t2) {
+        let n2 = t2.charCodeAt(0), r2 = n2 < 128 ? void 0 : e2.next.get(t2);
+        if (r2) return r2;
+        let i2 = e2 === this.#i ? this.#c(this.#o.step(e2.state, t2, 0, true)) : this.#c(this.#a.step(e2.state, t2, 1, true));
+        return n2 < 128 ? (e2.ascii || (e2.ascii = Array(128), this.#n += 128), e2.ascii[n2] = i2) : e2.next.set(t2, i2), this.#n++, i2;
+      }
+    };
+    tr = (e2) => {
+      let t2 = [];
+      for (let n2 = e2; n2.t !== `match`; n2 = n2.next) {
+        if (n2.t === `split` || n2.t === `neg`) return;
+        t2.push(n2);
+      }
+      return t2;
+    };
+    nr = (e2, t2, n2, r2) => {
+      let i2 = e2.length - 1;
+      for (; i2 >= 0 && e2[i2].t !== `star`; ) i2--;
+      let a2 = 0, o2 = n2, s2 = -1, c2 = 0;
+      for (; o2 < r2; ) {
+        let n3 = e2[a2];
+        if (n3?.t === `star`) {
+          if (a2 === i2) {
+            let t3 = r2 - (e2.length - ++a2);
+            if (t3 < o2) return false;
+            o2 = t3, s2 = -1;
+            continue;
           }
-        }
-        return this.done(next);
-      }
-    };
-    stateKey = (state) => {
-      const ids = state.ids.join();
-      if (!state.runs.length)
-        return ids;
-      const runs = state.runs.map((r) => `${r.neg.id}(${stateKey(r.state)})`);
-      return `${ids}|${runs.sort().join("|")}`;
-    };
-    DFA_BUDGET = 1 << 18;
-    Dfa = class {
-      #start;
-      #states = /* @__PURE__ */ new Map();
-      #size = 0;
-      #plain;
-      #dotStart;
-      #sim;
-      #dotSim;
-      constructor(start, marks2) {
-        this.#start = start;
-        this.#sim = new Sim(false, false, marks2);
-        this.#dotSim = new Sim(false, true, marks2);
-      }
-      #make(state) {
-        return {
-          state,
-          match: state.match,
-          dead: state.dead,
-          next: /* @__PURE__ */ new Map()
-        };
-      }
-      #intern(state) {
-        const key = stateKey(state);
-        const found = this.#states.get(key);
-        if (found)
-          return found;
-        if (this.#size > DFA_BUDGET)
-          this.#clear();
-        const d = this.#make(state);
-        this.#states.set(key, d);
-        this.#size += key.length + 1;
-        return d;
-      }
-      #clear() {
-        this.#states.clear();
-        this.#size = 0;
-        this.#plain = void 0;
-        this.#dotStart = void 0;
-      }
-      start(dotStart) {
-        if (dotStart) {
-          if (this.#dotStart)
-            return this.#dotStart;
-          const state2 = this.#dotSim.state();
-          this.#dotSim.add(state2, this.#start, 0, true);
-          return this.#dotStart = this.#make(this.#dotSim.done(state2));
-        }
-        if (this.#plain)
-          return this.#plain;
-        const state = this.#sim.state();
-        this.#sim.add(state, this.#start, 0, true);
-        return this.#plain = this.#intern(this.#sim.done(state));
-      }
-      // the next state, after a miss in `d.ascii`
-      next(d, c) {
-        const code2 = c.charCodeAt(0);
-        const found = code2 < 128 ? void 0 : d.next.get(c);
-        if (found)
-          return found;
-        const n = d === this.#dotStart ? this.#intern(this.#dotSim.step(d.state, c, 0, true)) : this.#intern(this.#sim.step(d.state, c, 1, true));
-        if (code2 < 128) {
-          if (!d.ascii) {
-            d.ascii = new Array(128);
-            this.#size += 128;
-          }
-          d.ascii[code2] = n;
-        } else {
-          d.next.set(c, n);
-        }
-        this.#size++;
-        return n;
-      }
-    };
-    linear = (start) => {
-      const nodes = [];
-      for (let n = start; n.t !== "match"; n = n.next) {
-        if (n.t === "split" || n.t === "neg")
-          return void 0;
-        nodes.push(n);
-      }
-      return nodes;
-    };
-    testLinear = (nodes, chars, start, end) => {
-      let ni = 0;
-      let ci = start;
-      let starNi = -1;
-      let starCi = 0;
-      while (ci < end) {
-        const n = nodes[ni];
-        if (n?.t === "star") {
-          starNi = ni++;
-          starCi = ci;
+          s2 = a2++, c2 = o2;
           continue;
         }
-        const c = chars[ci];
-        if (n && (n.t === "any" || n.t === "lit" && litMatch(n, c) || n.t === "class" && n.re.test(c))) {
-          ni++;
-          ci++;
-          continue;
+        let l2 = t2[o2];
+        if (n3 && (n3.t === `any` || n3.t === `lit` && lt(n3, l2) || n3.t === `class` && n3.re.test(l2))) a2++, o2++;
+        else {
+          if (s2 === -1) return false;
+          a2 = s2 + 1, o2 = ++c2;
         }
-        if (starNi === -1)
-          return false;
-        ni = starNi + 1;
-        ci = ++starCi;
       }
-      while (nodes[ni]?.t === "star")
-        ni++;
-      return ni === nodes.length;
+      for (; e2[a2]?.t === `star`; ) a2++;
+      return a2 === e2.length;
     };
-    lengths = (items) => {
-      let min = 0;
-      let max = 0;
-      for (const it of items) {
-        const [lo, hi] = itemLengths(it);
-        min += lo;
-        max += hi;
+    rr = (e2) => {
+      let t2 = 0, n2 = 0;
+      for (let r2 of e2) {
+        let [e3, i2] = ir(r2);
+        t2 += e3, n2 += i2;
       }
-      return [min, max];
+      return [t2, n2];
     };
-    itemLengths = (it) => {
-      if (it.t === "star")
-        return [0, Infinity];
-      if (it.t !== "ext")
-        return [1, 1];
-      if (it.type === "!")
-        return [0, Infinity];
-      const alts = it.alts.map(lengths);
-      const min = Math.min(...alts.map((a) => a[0]));
-      const max = Math.max(...alts.map((a) => a[1]));
-      const loop = max === 0 ? 0 : Infinity;
-      return it.type === "@" ? [min, max] : it.type === "?" ? [0, max] : it.type === "*" ? [0, loop] : [min, loop];
+    ir = (e2) => {
+      if (e2.t === `star`) return [0, 1 / 0];
+      if (e2.t !== `ext`) return [1, 1];
+      if (e2.type === `!`) return [0, 1 / 0];
+      let t2 = e2.alts.map(rr), n2 = Math.min(...t2.map((e3) => e3[0])), r2 = Math.max(...t2.map((e3) => e3[1])), i2 = r2 === 0 ? 0 : 1 / 0;
+      return e2.type === `@` ? [n2, r2] : e2.type === `?` ? [0, r2] : e2.type === `*` ? [0, i2] : [n2, i2];
     };
-    hasAffix = (lits, chars, start) => {
-      for (let j = 0; j < lits.length; j++) {
-        if (!litMatch(lits[j], chars[start + j]))
-          return false;
-      }
+    ar = (e2, t2, n2) => {
+      for (let r2 = 0; r2 < e2.length; r2++) if (!lt(e2[r2], t2[n2 + r2])) return false;
       return true;
     };
-    slashOrSurrogate = /[/\ud800-\udfff]/;
-    surrogate = /[\ud800-\udfff]/;
-    codePoints = (s) => surrogate.test(s) ? [...s] : s;
-    noSlash = (s) => {
-      if (s.includes("/")) {
-        throw new Error("can only match a single path portion, got: " + s);
-      }
+    or = /[/\ud800-\udfff]/;
+    sr = /[\ud800-\udfff]/;
+    P = (e2) => sr.test(e2) ? [...e2] : e2;
+    cr = (e2) => {
+      if (e2.includes(`/`)) throw Error(`can only match a single path portion, got: ` + e2);
     };
-    Matcher = class {
+    lr = class {
       pattern;
       options;
-      #start;
-      // the number of node ids
-      #size;
-      #marks;
-      // the Sim for strings that are only `.` or `..`
-      #dotsSim;
-      // the string to compare, if the pattern has no magic. With
-      // `nocase:true`, the RegExp that folds case is made when it is
-      // first used.
-      #literal;
-      #literalFold = false;
-      #literalRe;
-      // the nodes between the prefix and suffix, if the graph is a
-      // single chain
-      #linear;
-      // the linear nodes are only `*` and `?`, so the length bounds and
-      // the prefix and suffix decide the match
-      #wild = false;
-      // the least and most chars that a match can have
-      #min = 0;
-      #max = Infinity;
-      // the literals that a match must start and end with. Each one
-      // matches exactly one char, and they are distinct items in the
-      // pattern, so a string that does not have them can not match.
-      #prefix = [];
-      #suffix = [];
-      // the prefix and suffix as strings, if they do not fold case
-      #prefixStr;
-      #suffixStr;
-      // there is a prefix or suffix to check
-      #affix = false;
-      #dfa;
-      #form;
-      constructor(pattern, options = {}) {
-        if (pattern.includes("/")) {
-          throw new Error("can only match a single path portion, got pattern: " + pattern);
-        }
-        this.pattern = pattern;
-        this.options = options;
-        const { nocase = false, noext = false, normalize: n } = options;
-        this.#form = n === true ? "NFC" : n || void 0;
-        const literal2 = /^[?*+@]\(\)$/.test(pattern);
-        const toks = tokenize(pattern, nocase, noext || literal2, this.#form, options.rangeMark);
-        let [items] = build2(toks, pair(toks), 0, toks.length, true);
-        if (this.#form)
-          items = normalize2(items, this.#form);
-        const [start, size] = compile(items, nocase);
-        this.#start = start;
-        this.#size = size;
-        if (items.every((it) => it.t === "lit")) {
-          this.#literal = items.map((it) => it.ch).join("");
-          this.#literalFold = nocase;
-        } else {
-          const lit2 = (it) => it.t !== "lit" ? void 0 : nocase ? { ch: it.ch, re: foldRe(it.ch) } : { ch: it.ch };
-          for (const it of items) {
-            const l = lit2(it);
-            if (!l)
-              break;
-            this.#prefix.push(l);
+      #e;
+      #t;
+      #n;
+      #r;
+      #i;
+      #a = false;
+      #o;
+      #s;
+      #c = false;
+      #l = 0;
+      #u = 1 / 0;
+      #d = [];
+      #f = [];
+      #p;
+      #m;
+      #h = false;
+      #g;
+      #_;
+      constructor(e2, t2 = {}) {
+        if (e2.includes(`/`)) throw Error(`can only match a single path portion, got pattern: ` + e2);
+        this.pattern = e2, this.options = t2;
+        let { nocase: n2 = false, noext: r2 = false, normalize: i2 } = t2;
+        this.#_ = i2 === true ? `NFC` : i2 || void 0;
+        let a2 = /^[?*+@]\(\)$/.test(e2), o2 = ut(e2, n2, r2 || a2, this.#_, t2.rangeMark), [s2] = en(o2, dt(o2), 0, o2.length, true);
+        this.#_ && (s2 = tn(s2, this.#_));
+        let [c2, l2] = nn(s2, n2);
+        if (this.#e = c2, this.#t = l2, s2.every((e3) => e3.t === `lit`)) this.#i = s2.map((e3) => e3.ch).join(``), this.#a = n2;
+        else {
+          let e3 = (e4) => e4.t === `lit` ? n2 ? { ch: e4.ch, re: ct(e4.ch) } : { ch: e4.ch } : void 0;
+          for (let t4 of s2) {
+            let n3 = e3(t4);
+            if (!n3) break;
+            this.#d.push(n3);
           }
-          for (let j = items.length - 1; j >= 0; j--) {
-            const l = lit2(items[j]);
-            if (!l)
-              break;
-            this.#suffix.unshift(l);
+          for (let t4 = s2.length - 1; t4 >= 0; t4--) {
+            let n3 = e3(s2[t4]);
+            if (!n3) break;
+            this.#f.unshift(n3);
           }
-          this.#affix = !!(this.#prefix.length || this.#suffix.length);
-          if (!nocase) {
-            this.#prefixStr = this.#prefix.map((l) => l.ch).join("");
-            this.#suffixStr = this.#suffix.map((l) => l.ch).join("");
-          }
-          this.#linear = linear(this.#start)?.slice(this.#prefix.length, -this.#suffix.length || void 0);
-          this.#wild = !!this.#linear?.every((n2) => n2.t === "star" || n2.t === "any");
-          const [min, max] = lengths(items);
-          this.#min = min;
-          this.#max = max;
+          this.#h = !!(this.#d.length || this.#f.length), n2 || (this.#p = this.#d.map((e4) => e4.ch).join(``), this.#m = this.#f.map((e4) => e4.ch).join(``)), this.#s = tr(this.#e)?.slice(this.#d.length, -this.#f.length || void 0), this.#c = !!this.#s?.every((e4) => e4.t === `star` || e4.t === `any`);
+          let [t3, r3] = rr(s2);
+          this.#l = t3, this.#u = r3;
         }
       }
-      test(s) {
-        if (this.#form) {
-          noSlash(s);
-          return this.#test(s.normalize(this.#form));
-        }
-        if (slashOrSurrogate.test(s)) {
-          noSlash(s);
-          return this.#test(s, [...s]);
-        }
-        return this.#test(s, s);
+      test(e2) {
+        return this.#_ ? (cr(e2), this.#v(e2.normalize(this.#_))) : or.test(e2) ? (cr(e2), this.#v(e2, [...e2])) : this.#v(e2, e2);
       }
-      /**
-       * The same as {@link Matcher#test}, but the string is not checked
-       * for `/` chars, so the result for a string that has one is not
-       * defined. Only use it for a string that is known to be one path
-       * portion, such as a part of a path that was split on `/`. It can
-       * be faster, because some patterns do not need to look at each char
-       * of the string.
-       */
-      testUnchecked(s) {
-        return this.#test(this.#form ? s.normalize(this.#form) : s);
+      testUnchecked(e2) {
+        return this.#v(this.#_ ? e2.normalize(this.#_) : e2);
       }
-      // Test a string that has no `/`. `chars` indexes it by code point.
-      // If it is not given, it is only found if a step needs it.
-      #test(s, chars) {
-        if (this.#literal !== void 0) {
-          return this.#literalFold ? (this.#literalRe ??= newFoldRe(this.#literal)).test(s) : s === this.#literal;
+      #v(e2, t2) {
+        if (this.#i !== void 0) return this.#a ? (this.#o ??= st(this.#i)).test(e2) : e2 === this.#i;
+        let n2 = this.#l, r2 = this.#u;
+        if (t2 === void 0) {
+          let i3 = e2.length, a3 = i3 + 1 >> 1;
+          if (i3 < n2 || a3 > r2) return false;
+          (a3 < n2 || i3 > r2) && (t2 = P(e2));
         }
-        const min = this.#min;
-        const max = this.#max;
-        if (chars === void 0) {
-          const most = s.length;
-          const least = most + 1 >> 1;
-          if (most < min || least > max)
-            return false;
-          if (least < min || most > max)
-            chars = codePoints(s);
-        }
-        if (chars !== void 0 && (chars.length < min || chars.length > max)) {
-          return false;
-        }
-        const prefix2 = this.#prefix.length;
-        if (this.#affix) {
-          if (this.#prefixStr !== void 0 && this.#suffixStr !== void 0) {
-            if (!s.startsWith(this.#prefixStr) || !s.endsWith(this.#suffixStr)) {
-              return false;
-            }
+        if (t2 !== void 0 && (t2.length < n2 || t2.length > r2)) return false;
+        let i2 = this.#d.length;
+        if (this.#h) {
+          if (this.#p !== void 0 && this.#m !== void 0) {
+            if (!e2.startsWith(this.#p) || !e2.endsWith(this.#m)) return false;
           } else {
-            chars ??= codePoints(s);
-            const end = chars.length - this.#suffix.length;
-            if (!hasAffix(this.#prefix, chars, 0) || !hasAffix(this.#suffix, chars, end)) {
-              return false;
-            }
+            t2 ??= P(e2);
+            let n3 = t2.length - this.#f.length;
+            if (!ar(this.#d, t2, 0) || !ar(this.#f, t2, n3)) return false;
           }
         }
-        const dotStart = !this.options.dot && s.startsWith(".");
-        if (this.#linear) {
-          if (s === "." || s === "..")
-            return false;
-          if (dotStart && !prefix2)
-            return false;
-          if (this.#wild)
-            return true;
-          chars ??= codePoints(s);
-          const end = chars.length - this.#suffix.length;
-          return testLinear(this.#linear, chars, prefix2, end);
+        let a2 = !this.options.dot && e2.startsWith(`.`);
+        if (this.#s) {
+          if (e2 === `.` || e2 === `..` || a2 && !i2) return false;
+          if (this.#c) return true;
+          t2 ??= P(e2);
+          let n3 = t2.length - this.#f.length;
+          return nr(this.#s, t2, i2, n3);
         }
-        chars ??= codePoints(s);
-        if (s === "." || s === "..") {
-          this.#marks ??= marks(this.#size);
-          const sim = this.#dotsSim ??= new Sim(true, false, this.#marks);
-          const start = sim.state();
-          sim.add(start, this.#start, 0, true);
-          let state = sim.done(start);
-          for (let i = 0; i < chars.length; i++) {
-            state = sim.step(state, chars[i], i, true);
-          }
-          return state.match;
+        if (t2 ??= P(e2), on = 0, sn = Math.min(16 * (t2.length + 1) * this.#t, 4194304), e2 === `.` || e2 === `..`) {
+          this.#n ??= ln(this.#t);
+          let e3 = this.#r ??= new un(true, false, this.#n), n3 = e3.state();
+          e3.add(n3, this.#e, 0, true);
+          let r3 = e3.done(n3);
+          for (let n4 = 0; n4 < t2.length; n4++) r3 = e3.step(r3, t2[n4], n4, true);
+          return r3.match;
         }
-        this.#marks ??= marks(this.#size);
-        const dfa = this.#dfa ??= new Dfa(this.#start, this.#marks);
-        let d = dfa.start(dotStart);
-        const str2 = chars === s;
-        for (let i = 0; i < chars.length; i++) {
-          if (d.dead)
-            return false;
-          const code2 = str2 ? s.charCodeAt(i) : chars[i].charCodeAt(0);
-          d = d.ascii?.[code2] ?? dfa.next(d, chars[i]);
+        this.#n ??= ln(this.#t);
+        let o2 = this.#g ??= new er(this.#e, this.#n), s2 = o2.start(a2), c2 = t2 === e2;
+        for (let n3 = 0; n3 < t2.length; n3++) {
+          if (s2.dead) return false;
+          let r3 = c2 ? e2.charCodeAt(n3) : t2[n3].charCodeAt(0);
+          s2 = s2.ascii?.[r3] ?? o2.next(s2, t2[n3]);
         }
-        return d.match;
+        return s2.match;
       }
-      /** a readable listing of the state machine */
       toString() {
-        return show(this.#start);
+        return rn(this.#e);
       }
     };
-  }
-});
-
-// node_modules/minimatch/dist/esm/assert-valid-pattern.js
-var MAX_PATTERN_LENGTH, assertValidPattern;
-var init_assert_valid_pattern = __esm({
-  "node_modules/minimatch/dist/esm/assert-valid-pattern.js"() {
-    MAX_PATTERN_LENGTH = 1024 * 64;
-    assertValidPattern = (pattern) => {
-      if (typeof pattern !== "string") {
-        throw new TypeError("invalid pattern");
-      }
-      if (pattern.length > MAX_PATTERN_LENGTH) {
-        throw new TypeError("pattern is too long");
-      }
+    F = (e2) => {
+      if (typeof e2 != `string`) throw TypeError(`invalid pattern`);
+      if (e2.length > 65536) throw TypeError(`pattern is too long`);
     };
-  }
-});
-
-// node_modules/minimatch/dist/esm/escape.js
-var escape;
-var init_escape = __esm({
-  "node_modules/minimatch/dist/esm/escape.js"() {
-    escape = (s, { windowsPathsNoEscape = false, magicalBraces = false } = {}) => {
-      const e = magicalBraces ? windowsPathsNoEscape ? s.replace(/[?*()[\]{}]/g, "[$&]") : s.replace(/[?*()[\]\\{}]/g, "\\$&") : windowsPathsNoEscape ? s.replace(/[?*()[\]]/g, "[$&]") : s.replace(/[?*()[\]\\]/g, "\\$&");
-      const c = e.charAt(0);
-      if (c === "#") {
-        return (windowsPathsNoEscape ? "[#]" : "\\#") + e.slice(1);
-      }
-      if (c === "!") {
-        return (windowsPathsNoEscape ? "@(!)" : "\\!") + e.slice(1);
-      }
-      return e;
+    ur = (e2, { windowsPathsNoEscape: t2 = false, allowWindowsEscape: n2, magicalBraces: r2 = false } = {}) => {
+      let i2 = t2 || n2 === false, a2 = r2 ? i2 ? e2.replace(/[?*()[\]{}]/g, `[$&]`) : e2.replace(/[?*()[\]\\{}]/g, `\\$&`) : i2 ? e2.replace(/[?*()[\]]/g, `[$&]`) : e2.replace(/[?*()[\]\\]/g, `\\$&`), o2 = a2.charAt(0);
+      return o2 === `#` ? (i2 ? `[#]` : `\\#`) + a2.slice(1) : o2 === `!` ? (i2 ? `@(!)` : `\\!`) + a2.slice(1) : a2;
     };
-  }
-});
-
-// node_modules/minimatch/dist/esm/unescape.js
-var unescape;
-var init_unescape = __esm({
-  "node_modules/minimatch/dist/esm/unescape.js"() {
-    unescape = (s, { windowsPathsNoEscape = false, magicalBraces = true } = {}) => {
-      if (windowsPathsNoEscape && s.startsWith("@(!)")) {
-        return "!" + unescape(s.slice(4), { windowsPathsNoEscape, magicalBraces });
-      }
-      if (magicalBraces) {
-        return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/\\.|\[([^/\\])\]/g, (match2, value) => value ?? match2).replace(/\\([^/])/g, "$1");
-      }
-      return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/\\.|\[([^/\\{}])\]/g, (match2, value) => value ?? match2).replace(/\\([^/{}])/g, "$1");
+    dr = (e2, { windowsPathsNoEscape: t2 = false, allowWindowsEscape: n2, magicalBraces: r2 = true } = {}) => {
+      let i2 = t2 || n2 === false;
+      return i2 && e2.startsWith(`@(!)`) ? `!` + dr(e2.slice(4), { windowsPathsNoEscape: i2, magicalBraces: r2 }) : r2 ? i2 ? e2.replace(/\[([^/\\])\]/gu, `$1`) : e2.replace(/\\.|\[([^/\\])\]/gu, (e3, t3) => t3 ?? e3).replace(/\\([^/])/g, `$1`) : i2 ? e2.replace(/\[([^/\\{}])\]/gu, `$1`) : e2.replace(/\\.|\[([^/\\{}])\]/gu, (e3, t3) => t3 ?? e3).replace(/\\([^/{}])/g, `$1`);
     };
-  }
-});
-
-// node_modules/minimatch/dist/esm/index.js
-var DEFAULT_BRACE_EXPAND_MAX, DEFAULT_GLOB_STAR_RECURSION_MAX, limit, AWE_KEY, minimatch, cache, oldCache, cacheSize, cacheTotalWeight, cacheMax, cacheMaxWeight, cacheMaxEntryWeight, cacheWeight, tri, booleanWeights, jsonKey, optionsKey, copyOptions, noOptions, cachedMinimatch, defaultPlatform, path2, sep2, GLOBSTAR, filter, ext, defaults, braceExpand, RANGE_MIN, rangeRe, inRepeatOrNegExt, match, globMagic, classEnd, literal, MAX_EXTGLOBS, extglobCount, assertValidExtglobs, extSafe, lastSplit, lastChecked, portionMatch, endIndex, isDots, isDrive, isLongUNC, uncHost, walkable, dotPortion, isSep, nextSep, lastSep, PENDING, Minimatch;
-var init_esm4 = __esm({
-  "node_modules/minimatch/dist/esm/index.js"() {
-    init_esm2();
-    init_esm3();
-    init_assert_valid_pattern();
-    init_escape();
-    init_unescape();
-    init_escape();
-    init_unescape();
-    DEFAULT_BRACE_EXPAND_MAX = 1e5;
-    DEFAULT_GLOB_STAR_RECURSION_MAX = 200;
-    limit = (v) => Number.isFinite(v) ? v : void 0;
-    AWE_KEY = "allowWindowsEscape";
-    minimatch = (p, pattern, options) => {
-      assertValidPattern(pattern);
-      if (!options?.nocomment && pattern.charAt(0) === "#") {
-        return false;
+    ei = 1e5;
+    I = (e2) => Number.isFinite(e2) ? e2 : void 0;
+    L = `allowWindowsEscape`;
+    R = (e2, t2, n2) => (F(t2), !n2?.nocomment && t2.charAt(0) === `#` ? false : ui(t2, n2).match(e2));
+    z = /* @__PURE__ */ new Map();
+    ti = /* @__PURE__ */ new Map();
+    ni = 0;
+    ri = 0;
+    B = 4096;
+    ii = (e2, t2) => {
+      let n2 = 0;
+      for (let t3 of e2.globSet) if ((n2 += t3.length + 1) > B) return n2;
+      let r2 = 0;
+      for (let t3 of e2.globParts) {
+        for (let e3 of t3) r2 += e3.length + 1;
+        if (r2 > B) return r2;
       }
-      return cachedMinimatch(pattern, options).match(p);
+      return t2.length + Math.max(n2, r2);
     };
-    cache = /* @__PURE__ */ new Map();
-    oldCache = /* @__PURE__ */ new Map();
-    cacheSize = 0;
-    cacheTotalWeight = 0;
-    cacheMax = 256;
-    cacheMaxWeight = 1 << 15;
-    cacheMaxEntryWeight = 1 << 12;
-    cacheWeight = (mm) => {
-      let w = mm.pattern.length;
-      for (const s of mm.globSet) {
-        w += s.length + 1;
-        if (w > cacheMaxEntryWeight)
-          break;
-      }
-      return w;
-    };
-    tri = (v) => v === void 0 ? 0 : v ? 2 : 1;
-    booleanWeights = new Map(Object.keys({
-      nobrace: 0,
-      nocomment: 0,
-      nonegate: 0,
-      noglobstar: 0,
-      noext: 0,
-      nonull: 0,
-      partial: 0,
-      dot: 0,
-      nocase: 0,
-      nocaseMagicOnly: 0,
-      magicalBraces: 0,
-      matchBase: 0,
-      flipNegate: 0,
-      preserveMultipleSlashes: 0,
-      windowsNoMagicRoot: 0
-    }).map((k, i) => [k, 24 * 3 ** i]));
-    jsonKey = (o) => JSON.stringify(copyOptions(o), (_, v) => typeof v === "string" ? "s" + v : typeof v === "number" && !Number.isFinite(v) ? "n" + v : v);
-    optionsKey = (o) => {
-      let n = 0;
-      let wpe = false;
-      for (const k in o) {
-        const v = o[k];
-        switch (k) {
-          // the same test as the Minimatch constructor
-          case "windowsPathsNoEscape":
-            if (v)
-              wpe = true;
+    ai = (e2) => e2 === void 0 ? 0 : e2 ? 2 : 1;
+    oi = new Map(Object.keys({ nobrace: 0, nocomment: 0, nonegate: 0, noglobstar: 0, noext: 0, nonull: 0, partial: 0, dot: 0, nocase: 0, nocaseMagicOnly: 0, magicalBraces: 0, matchBase: 0, flipNegate: 0, preserveMultipleSlashes: 0, windowsNoMagicRoot: 0 }).map((e2, t2) => [e2, 24 * 3 ** t2]));
+    V = (e2) => JSON.stringify(ci(e2), (e3, t2) => typeof t2 == `string` ? `s` + t2 : typeof t2 == `number` && !Number.isFinite(t2) ? `n` + t2 : t2);
+    si = (e2) => {
+      let t2 = 0, n2 = false;
+      for (let r2 in e2) {
+        let i2 = e2[r2];
+        switch (r2) {
+          case `windowsPathsNoEscape`:
+            i2 && (n2 = true);
             break;
-          case AWE_KEY:
-            if (v === false)
-              wpe = true;
+          case L:
+            i2 === false && (n2 = true);
             break;
-          case "platform": {
-            const p = v || defaultPlatform;
-            if (p === defaultPlatform)
-              break;
-            if (p === "darwin")
-              n += 3;
-            else if (p === "win32")
-              n += 6;
-            else if (p === "linux")
-              n += 9;
-            else
-              return jsonKey(o);
+          case `platform`: {
+            let n3 = i2 || H;
+            if (n3 === H) break;
+            if (n3 === `darwin`) t2 += 3;
+            else if (n3 === `win32`) t2 += 6;
+            else if (n3 === `linux`) t2 += 9;
+            else return V(e2);
             break;
           }
-          case "optimizationLevel":
-            if (v === void 0)
-              break;
-            n += v >= 2 ? 1 : v >= 1 ? 0 : 2;
+          case `optimizationLevel`:
+            if (i2 === void 0) break;
+            t2 += i2 >= 2 ? 1 : i2 >= 1 ? 0 : 2;
             break;
-          // the same test as Minimatch: only a finite number is a limit
-          case "braceExpandMax":
-            if ((limit(v) ?? DEFAULT_BRACE_EXPAND_MAX) !== DEFAULT_BRACE_EXPAND_MAX) {
-              return jsonKey(o);
-            }
+          case `braceExpandMax`:
+            if ((I(i2) ?? ei) !== ei) return V(e2);
             break;
-          case "maxGlobstarRecursion":
-            if ((limit(v) ?? DEFAULT_GLOB_STAR_RECURSION_MAX) !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
-              return jsonKey(o);
-            }
+          case `maxGlobstarRecursion`:
+            if ((I(i2) ?? 200) !== 200) return V(e2);
             break;
-          case "normalize":
-            if (v !== void 0)
-              return jsonKey(o);
+          case `normalize`:
+            if (i2 !== void 0) return V(e2);
             break;
           default:
-            n += (booleanWeights.get(k) ?? 0) * tri(v);
+            t2 += (oi.get(r2) ?? 0) * ai(i2);
         }
       }
-      return wpe ? n + 12 : n;
+      return n2 ? t2 + 12 : t2;
     };
-    copyOptions = (o) => {
-      const copy = /* @__PURE__ */ Object.create(null);
-      for (const k in o)
-        copy[k] = o[k];
-      return copy;
+    ci = (e2) => {
+      let t2 = /* @__PURE__ */ Object.create(null);
+      for (let n2 in e2) t2[n2] = e2[n2];
+      return t2;
     };
-    noOptions = {};
-    cachedMinimatch = (pattern, options) => {
-      options ||= noOptions;
-      const key = optionsKey(options);
-      let mm = cache.get(key)?.get(pattern);
-      if (mm)
-        return mm;
-      mm = oldCache.get(key)?.get(pattern) ?? new Minimatch(pattern, copyOptions(options));
-      const weight = cacheWeight(mm);
-      if (weight > cacheMaxEntryWeight)
-        return mm;
-      if (cacheSize >= cacheMax || cacheTotalWeight + weight > cacheMaxWeight) {
-        oldCache = cache;
-        cache = /* @__PURE__ */ new Map();
-        cacheSize = 0;
-        cacheTotalWeight = 0;
+    li = {};
+    ui = (e2, t2) => {
+      t2 ||= li;
+      let n2 = si(t2), r2 = z.get(n2)?.get(e2);
+      if (r2) return r2;
+      r2 = ti.get(n2)?.get(e2) ?? new $(e2, ci(t2));
+      let i2 = ii(r2, e2);
+      if (i2 > B) return r2;
+      (ni >= 256 || ri + i2 > 32768) && (ti = z, z = /* @__PURE__ */ new Map(), ni = 0, ri = 0);
+      let a2 = z.get(n2);
+      return a2 || z.set(n2, a2 = /* @__PURE__ */ new Map()), a2.set(e2, r2), ni++, ri += i2, r2;
+    };
+    H = typeof process == `object` && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : `posix`;
+    di = { win32: { sep: `\\` }, posix: { sep: `/` } };
+    ea = H === `win32` ? di.win32.sep : di.posix.sep;
+    R.sep = ea;
+    U = /* @__PURE__ */ Symbol(`globstar **`);
+    R.GLOBSTAR = U;
+    ta = (e2, t2) => {
+      let n2;
+      return (r2) => (n2 ??= ui(e2, t2)).match(r2);
+    };
+    R.filter = ta;
+    W = (e2, t2 = {}) => {
+      let n2 = {};
+      for (let r2 of [e2, t2]) for (let e3 in r2) {
+        let t3 = r2[e3];
+        e3 === `__proto__` ? Object.assign(n2, { [e3]: t3 }) : n2[e3] = t3;
       }
-      let byPattern = cache.get(key);
-      if (!byPattern)
-        cache.set(key, byPattern = /* @__PURE__ */ new Map());
-      byPattern.set(pattern, mm);
-      cacheSize++;
-      cacheTotalWeight += weight;
-      return mm;
+      return n2;
     };
-    defaultPlatform = typeof process === "object" && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
-    path2 = {
-      win32: { sep: "\\" },
-      posix: { sep: "/" }
-    };
-    sep2 = defaultPlatform === "win32" ? path2.win32.sep : path2.posix.sep;
-    minimatch.sep = sep2;
-    GLOBSTAR = /* @__PURE__ */ Symbol("globstar **");
-    minimatch.GLOBSTAR = GLOBSTAR;
-    filter = (pattern, options) => {
-      let mm;
-      return (p) => (mm ??= cachedMinimatch(pattern, options)).match(p);
-    };
-    minimatch.filter = filter;
-    ext = (a, b = {}) => Object.assign({}, a, b);
-    defaults = (def) => {
-      if (!def || typeof def !== "object" || !Object.keys(def).length) {
-        return minimatch;
+    na = (e2) => {
+      let t2 = true;
+      if (e2 && typeof e2 == `object`) for (let n3 in e2) {
+        t2 = false;
+        break;
       }
-      const orig = minimatch;
-      const m = (p, pattern, options = {}) => orig(p, pattern, ext(def, options));
-      return Object.assign(m, {
-        Minimatch: class Minimatch extends orig.Minimatch {
-          constructor(pattern, options = {}) {
-            super(pattern, ext(def, options));
-          }
-          static defaults(options) {
-            return orig.defaults(ext(def, options)).Minimatch;
-          }
-        },
-        unescape: (s, options = {}) => orig.unescape(s, ext(def, options)),
-        escape: (s, options = {}) => orig.escape(s, ext(def, options)),
-        filter: (pattern, options = {}) => orig.filter(pattern, ext(def, options)),
-        defaults: (options) => orig.defaults(ext(def, options)),
-        braceExpand: (pattern, options = {}) => orig.braceExpand(pattern, ext(def, options)),
-        match: (list2, pattern, options = {}) => orig.match(list2, pattern, ext(def, options)),
-        sep: orig.sep,
-        GLOBSTAR
-      });
-    };
-    minimatch.defaults = defaults;
-    braceExpand = (pattern, options = {}) => {
-      assertValidPattern(pattern);
-      if (options.nobrace || !/\{(?:(?!\{).)*\}/.test(pattern)) {
-        return [pattern];
-      }
-      let p = pattern.replace(/\\\\/g, "\\\\\\\\");
-      if (options.windowsPathsNoEscape || options[AWE_KEY] === false) {
-        p = p.replace(/\[([{}])\]/g, "[\\$1]");
-      }
-      return expand(p, { max: limit(options.braceExpandMax) });
-    };
-    minimatch.braceExpand = braceExpand;
-    RANGE_MIN = 100;
-    rangeRe = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
-    inRepeatOrNegExt = (portion, mark) => {
-      const stack = [];
-      for (let i = 0; i < portion.length; i++) {
-        const c = portion.charAt(i);
-        if (c === "\\") {
-          i++;
-        } else if (c === mark) {
-          if (stack.some((t) => t !== "@" && t !== "?"))
-            return true;
-        } else if (portion.charAt(i + 1) === "(" && "!?+*@".includes(c)) {
-          stack.push(c);
-          i++;
-        } else if (c === ")") {
-          stack.pop();
+      if (t2) return R;
+      let n2 = R;
+      return Object.assign((t3, r2, i2 = {}) => n2(t3, r2, W(e2, i2)), { Minimatch: class extends n2.Minimatch {
+        constructor(t3, n3 = {}) {
+          super(t3, W(e2, n3));
         }
+        static defaults(t3) {
+          return n2.defaults(W(e2, t3)).Minimatch;
+        }
+      }, unescape: (t3, r2 = {}) => n2.unescape(t3, W(e2, r2)), escape: (t3, r2 = {}) => n2.escape(t3, W(e2, r2)), filter: (t3, r2 = {}) => n2.filter(t3, W(e2, r2)), defaults: (t3) => n2.defaults(W(e2, t3)), braceExpand: (t3, r2 = {}) => n2.braceExpand(t3, W(e2, r2)), match: (t3, r2, i2 = {}) => n2.match(t3, r2, W(e2, i2)), sep: n2.sep, GLOBSTAR: U });
+    };
+    R.defaults = na;
+    G = (e2, t2 = {}) => (F(e2), t2.nobrace || !/\{(?:(?!\{).)*\}/s.test(e2) ? [e2] : ce(t2.windowsPathsNoEscape || t2[L] === false ? e2.replace(/\\/g, `\\\\`).replace(/\[([{}])\]/g, `[\\$1]`) : e2.replace(/\\\\/g, `\\\\\\\\`), { max: I(t2.braceExpandMax) }));
+    R.braceExpand = G;
+    ra = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
+    ia = (e2, t2) => {
+      let n2 = [];
+      for (let r2 = 0; r2 < e2.length; r2++) {
+        let i2 = e2.charAt(r2);
+        if (i2 === `\\`) r2++;
+        else if (i2 === t2) {
+          if (n2.some((e3) => e3 !== `@` && e3 !== `?`)) return true;
+        } else e2.charAt(r2 + 1) === `(` && `!?+*@`.includes(i2) ? (n2.push(i2), r2++) : i2 === `)` && n2.pop();
       }
       return false;
     };
-    match = (list2, pattern, options = {}) => {
-      const mm = new Minimatch(pattern, options);
-      list2 = list2.filter((f) => mm.match(f));
-      if (mm.options.nonull && !list2.length) {
-        list2.push(pattern);
-      }
-      return list2;
+    aa = (e2, t2, n2 = {}) => {
+      let r2 = new $(t2, n2);
+      return e2 = e2.filter((e3) => r2.match(e3)), r2.options.nonull && !e2.length && e2.push(t2), e2;
     };
-    minimatch.match = match;
-    globMagic = /[?*]|[+@!]\(.*?\)|\[|\]/;
-    classEnd = (pattern, start) => {
-      let i = start + 1;
-      if (pattern.charAt(i) === "!" || pattern.charAt(i) === "^")
-        i++;
-      let sawStart = false;
-      for (; i < pattern.length; i++) {
-        const c = pattern.charAt(i);
-        if (c === "]" && sawStart)
-          return i;
-        sawStart = true;
-        if (c === "\\")
-          i++;
+    R.match = aa;
+    oa = (e2, t2) => {
+      let n2 = t2 + 1;
+      (e2.charAt(n2) === `!` || e2.charAt(n2) === `^`) && n2++;
+      let r2 = false;
+      for (; n2 < e2.length; n2++) {
+        let t3 = e2.charAt(n2);
+        if (t3 === `]` && r2) return n2;
+        r2 = true, t3 === `\\` && n2++;
       }
       return -1;
     };
-    literal = (pattern, noext) => {
-      if (!noext && (pattern === "+()" || pattern === "@()"))
-        return pattern;
-      let lit2 = "";
-      for (let i = 0; i < pattern.length; i++) {
-        const c = pattern.charAt(i);
-        if (c === "\\") {
-          lit2 += pattern.charAt(++i) || c;
-        } else if (c === "*" || c === "?") {
-          return void 0;
-        } else if (c === "[") {
-          const close = classEnd(pattern, i);
-          if (close === -1) {
-            lit2 += c;
+    sa = (e2, t2) => {
+      if (!t2 && /^[?*+@]\(\)$/.test(e2)) return e2;
+      let n2 = ``, r2 = false;
+      for (let i2 = 0; i2 < e2.length; i2++) {
+        let a2 = e2.charAt(i2);
+        if (a2 === `\\`) n2 += e2.charAt(++i2) || a2;
+        else if (a2 === `*` || a2 === `?`) return;
+        else if (a2 === `[`) {
+          let t3 = oa(e2, i2);
+          if (t3 === -1) {
+            n2 += a2;
             continue;
           }
-          let body = pattern.slice(i + 1, close);
-          if (body.startsWith("\\"))
-            body = body.slice(1);
-          if ([...body].length !== 1 || "!^".includes(pattern.charAt(i + 1))) {
-            return void 0;
+          let o2 = e2.slice(i2 + 1, t3);
+          if (o2.startsWith(`\\`) && (o2 = o2.slice(1)), [...o2].length !== 1 || `!^`.includes(e2.charAt(i2 + 1))) return;
+          if (o2 === `.`) {
+            if (!n2) return;
+            r2 = true;
           }
-          lit2 += body;
-          i = close;
-        } else if (!noext && "+@!".includes(c) && pattern.charAt(i + 1) === "(" && pattern.includes(")", i + 2)) {
-          return void 0;
-        } else {
-          lit2 += c;
-        }
+          n2 += o2, i2 = t3;
+        } else if (!t2 && `+@!`.includes(a2) && e2.charAt(i2 + 1) === `(` && e2.includes(`)`, i2 + 2)) return;
+        else n2 += a2;
       }
-      return lit2;
+      return r2 && K(n2) ? void 0 : n2;
     };
-    MAX_EXTGLOBS = 256;
-    extglobCount = (pattern) => {
-      let n = 0;
-      for (let i = 0; i < pattern.length - 1; i++) {
-        const c = pattern.charAt(i);
-        if (c === "\\") {
-          i++;
-        } else if ("+@!?*".includes(c) && pattern.charAt(i + 1) === "(") {
-          n++;
-          i++;
-        }
+    ca = (e2) => {
+      let t2 = 0;
+      for (let n2 = 0; n2 < e2.length - 1; n2++) {
+        let r2 = e2.charAt(n2);
+        r2 === `\\` ? n2++ : `+@!?*`.includes(r2) && e2.charAt(n2 + 1) === `(` && (t2++, n2++);
       }
-      return n;
+      return t2;
     };
-    assertValidExtglobs = (pattern) => {
-      if (extglobCount(pattern) > MAX_EXTGLOBS) {
-        throw new TypeError("pattern has too many extglobs");
+    la = (e2) => {
+      if (ca(e2) > 256) throw TypeError(`pattern has too many extglobs`);
+    };
+    ua = (e2) => {
+      if (/^[?*+@]\(\)$/.test(e2) || e2.includes(`[:`)) return false;
+      let t2 = 0;
+      for (let n2 = 0; n2 < e2.length; n2++) {
+        let r2 = e2.charAt(n2);
+        if (r2 === `\\`) {
+          if (++n2 === e2.length) return false;
+        } else if (r2 === `[`) {
+          let t3 = oa(e2, n2);
+          if (t3 === -1) return false;
+          n2 = t3;
+        } else if (`+@!?*`.includes(r2) && e2.charAt(n2 + 1) === `(`) t2++, n2++;
+        else if (r2 === `)`) {
+          if (!t2--) return false;
+        } else if (r2 === `|` && !t2) return false;
       }
+      return !t2;
     };
-    extSafe = (pattern) => {
-      if (/^[?*+@]\(\)$/.test(pattern) || pattern.includes("[:"))
-        return false;
-      let depth = 0;
-      for (let i = 0; i < pattern.length; i++) {
-        const c = pattern.charAt(i);
-        if (c === "\\") {
-          if (++i === pattern.length)
-            return false;
-        } else if (c === "[") {
-          const close = classEnd(pattern, i);
-          if (close === -1)
-            return false;
-          i = close;
-        } else if ("+@!?*".includes(c) && pattern.charAt(i + 1) === "(") {
-          depth++;
-          i++;
-        } else if (c === ")") {
-          if (!depth--)
-            return false;
-        } else if (c === "|" && !depth) {
-          return false;
+    K = (e2) => e2 === `.` || e2 === `..`;
+    q = (e2, t2) => typeof e2 == `string` ? t2 === e2 : t2 !== `` && e2.testUnchecked(t2) && !K(t2);
+    to = (e2, t2, n2, r2, i2) => q(e2, t2) ? n2 : r2 !== void 0 && q(e2, r2) ? i2 : -1;
+    no = /^(?:\\\.(?:\\?\.)?|\.\\\.)$/;
+    J = (e2) => typeof e2 == `string` && /^[a-z]:$/i.test(e2);
+    Y = (e2) => typeof e2 == `string` && /^unc$/i.test(e2);
+    ro = (e2) => {
+      if (e2[0] !== `` || e2[1] !== ``) return -1;
+      let t2 = e2[2] === `?` ? Y(e2[3]) ? 4 : -1 : 2, n2 = e2[t2], r2 = e2[t2 + 1];
+      return t2 !== -1 && n2 !== void 0 && n2 !== `` && n2 !== U && r2 !== void 0 && r2 !== `` && r2 !== U ? t2 : -1;
+    };
+    X = (e2, t2) => !K(e2) && (t2 || !e2.startsWith(`.`));
+    Z = (e2, t2, n2, r2, i2) => {
+      for (let a2 = t2; a2 < n2; ) {
+        if (e2.charCodeAt(a2) === 46) {
+          if (!r2) return true;
+          let t4 = e2.charCodeAt(a2 + 1) === 46 ? a2 + 2 : a2 + 1;
+          if (t4 >= n2 || Q(e2.charCodeAt(t4), i2)) return true;
         }
-      }
-      return !depth;
-    };
-    portionMatch = (p, f) => typeof p === "string" ? f === p : f !== "" && p.testUnchecked(f);
-    endIndex = (p, last, lastStart, prev, prevStart) => portionMatch(p, last) ? lastStart : prev !== void 0 && portionMatch(p, prev) ? prevStart : -1;
-    isDots = (p) => p === "." || p === "..";
-    isDrive = (p) => typeof p === "string" && /^[a-z]:$/i.test(p);
-    isLongUNC = (p) => typeof p === "string" && /^unc$/i.test(p);
-    uncHost = (p) => {
-      if (p[0] !== "" || p[1] !== "")
-        return -1;
-      const h = p[2] !== "?" ? 2 : isLongUNC(p[3]) ? 4 : -1;
-      const host = p[h];
-      const share = p[h + 1];
-      return h !== -1 && host !== void 0 && host !== "" && host !== GLOBSTAR && share !== void 0 && share !== "" && share !== GLOBSTAR ? h : -1;
-    };
-    walkable = (p, dot) => !isDots(p) && (dot || !p.startsWith("."));
-    dotPortion = (f, start, end, dot, sep3) => {
-      for (let k = start; k < end; ) {
-        if (f.charCodeAt(k) === 46) {
-          if (!dot)
-            return true;
-          const n = f.charCodeAt(k + 1) === 46 ? k + 2 : k + 1;
-          if (n >= end || isSep(f.charCodeAt(n), sep3))
-            return true;
-        }
-        const s = nextSep(f, k, sep3);
-        if (s === -1)
-          return false;
-        k = s + 1;
-        while (k < end && isSep(f.charCodeAt(k), sep3))
-          k++;
+        let t3 = io(e2, a2, i2);
+        if (t3 === -1) return false;
+        for (a2 = t3 + 1; a2 < n2 && Q(e2.charCodeAt(a2), i2); ) a2++;
       }
       return false;
     };
-    isSep = (c, sep3) => sep3 === "/" ? c === 47 : sep3 === "\\" ? c === 92 : c === 47 || c === 92;
-    nextSep = (f, from, sep3) => {
-      if (sep3 !== "both")
-        return f.indexOf(sep3, from);
-      const s = f.indexOf("/", from);
-      const b = f.indexOf("\\", from);
-      return s === -1 ? b : b === -1 ? s : Math.min(s, b);
+    Q = (e2, t2) => t2 === `/` ? e2 === 47 : t2 === `\\` ? e2 === 92 : e2 === 47 || e2 === 92;
+    io = (e2, t2, n2) => {
+      if (n2 !== `both`) return e2.indexOf(n2, t2);
+      let r2 = e2.indexOf(`/`, t2), i2 = e2.indexOf(`\\`, t2);
+      return r2 === -1 ? i2 : i2 === -1 ? r2 : Math.min(r2, i2);
     };
-    lastSep = (f, from, sep3) => sep3 !== "both" ? f.lastIndexOf(sep3, from) : Math.max(f.lastIndexOf("/", from), f.lastIndexOf("\\", from));
-    PENDING = {};
-    Minimatch = class {
+    ao = (e2, t2, n2) => n2 === `both` ? Math.max(e2.lastIndexOf(`/`, t2), e2.lastIndexOf(`\\`, t2)) : e2.lastIndexOf(n2, t2);
+    oo = {};
+    $ = class {
       options;
       set;
       pattern;
@@ -4340,1030 +3728,503 @@ var init_esm4 = __esm({
       platform;
       windowsNoMagicRoot;
       maxGlobstarRecursion;
-      // the path can be checked against the last portion, and the string
-      // portions, of each row before it is split. See #canMatch.
-      #endCheck;
-      #literalCheck;
-      // level 2 resolves `.` and `..` portions in the path
-      #level2;
-      // the unicode normalization form, if any
-      #form;
-      // the string portions of each row in the set
-      #literals = [];
-      // the rows that #canMatch can match without splitting the path
-      #shapes = [];
-      // the rows whose last portion can be checked against the path's
-      #endRows = [];
-      // brace expansion can make the same portion in many rows, so they
-      // share one Matcher, and the states that it caches
-      #matchers = /* @__PURE__ */ new Map();
-      // parse() returns PENDING in place of a Matcher
-      #pending = false;
-      // the char that marks numeric ranges in globSet, if any
-      #rangeMark;
-      // the GlobstarParts of each pattern row, by start index and partial
-      #globstarParts = /* @__PURE__ */ new WeakMap();
-      constructor(pattern, options = {}) {
-        assertValidPattern(pattern);
-        options = options || {};
-        this.options = options;
-        this.maxGlobstarRecursion = limit(options.maxGlobstarRecursion) ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
-        this.pattern = pattern;
-        this.platform = options.platform || defaultPlatform;
-        this.isWindows = this.platform === "win32";
-        this.windowsPathsNoEscape = !!options.windowsPathsNoEscape || options[AWE_KEY] === false;
-        if (this.windowsPathsNoEscape) {
-          this.pattern = this.pattern.replace(/\\/g, "/");
-        }
-        this.preserveMultipleSlashes = !!options.preserveMultipleSlashes;
-        this.negate = false;
-        this.nonegate = !!options.nonegate;
-        this.comment = false;
-        this.empty = false;
-        this.partial = !!options.partial;
-        this.nocase = !!this.options.nocase;
-        this.windowsNoMagicRoot = options.windowsNoMagicRoot !== void 0 ? options.windowsNoMagicRoot : !!(this.isWindows && this.nocase);
-        this.globSet = [];
-        this.globParts = [];
-        this.set = [];
-        this.#endCheck = !this.preserveMultipleSlashes;
-        this.#level2 = (options.optimizationLevel ?? 1) >= 2;
-        const n = options.normalize;
-        this.#form = n === true ? "NFC" : n || void 0;
-        this.make();
-        const drives = this.set.map((row) => this.#rootIndex(row));
-        this.#endRows = this.set.map((row, r) => this.#endCheck && row.length - 1 > drives[r]);
-        this.#literals = this.set.map((row, r) => {
-          const end = this.#endRows[r] ? row.length - 1 : row.length;
-          const lits = row.slice(drives[r] + 1, end).filter((p) => typeof p === "string" && !!p);
-          return [...new Set(lits)];
-        });
-        this.#literalCheck = this.#literals.some((l) => l.length);
-        this.#shapes = this.set.map((row, r) => {
-          const [p0, p1, p2] = row;
-          if (this.#endRows[r] && row.length === 2) {
-            if (p0 === GLOBSTAR && p1 !== GLOBSTAR)
-              return "tail";
+      #e;
+      #t;
+      #n;
+      #r;
+      #i = [];
+      #a = [];
+      #o = [];
+      #s = /* @__PURE__ */ new Map();
+      #c = false;
+      #l;
+      #u = /* @__PURE__ */ new WeakMap();
+      constructor(e2, t2 = {}) {
+        F(e2), t2 ||= {}, this.options = t2, this.maxGlobstarRecursion = I(t2.maxGlobstarRecursion) ?? 200, this.pattern = e2, this.platform = t2.platform || H, this.isWindows = this.platform === `win32`, this.windowsPathsNoEscape = !!t2.windowsPathsNoEscape || t2[L] === false, this.windowsPathsNoEscape && (this.pattern = this.pattern.replace(/\\/g, `/`)), this.preserveMultipleSlashes = !!t2.preserveMultipleSlashes, this.negate = false, this.nonegate = !!t2.nonegate, this.comment = false, this.empty = false, this.partial = !!t2.partial, this.nocase = !!this.options.nocase, this.windowsNoMagicRoot = t2.windowsNoMagicRoot === void 0 ? !!(this.isWindows && this.nocase) : t2.windowsNoMagicRoot, this.globSet = [], this.globParts = [], this.set = [], this.#e = !this.preserveMultipleSlashes, this.#n = (t2.optimizationLevel ?? 1) >= 2;
+        let n2 = t2.normalize;
+        this.#r = n2 === true ? `NFC` : n2 || void 0, this.make();
+        let r2 = this.set.map((e3) => this.#f(e3));
+        this.#o = this.set.map((e3, t3) => this.#e && e3.length - 1 > r2[t3]), this.#i = this.set.map((e3, t3) => {
+          let n3 = this.#o[t3] ? e3.length - 1 : e3.length, i2 = e3.slice(r2[t3] + 1, n3).filter((e4) => typeof e4 == `string` && !!e4);
+          return [...new Set(i2)];
+        }), this.#t = this.#i.some((e3) => e3.length), this.#a = this.set.map((e3, n3) => {
+          let [i2, a2, o2] = e3;
+          if (this.#o[n3] && e3.length === 2 && i2 === U && a2 !== U) return `tail`;
+          if (this.#o[n3] && t2.matchBase && e3.length === 1 && i2 !== U && i2 !== ``) return `base`;
+          if (this.#e && r2[n3] === -1) {
+            if (e3.length === 3 && i2 === U && o2 === U && a2 !== U && a2 !== `` && this.maxGlobstarRecursion > 0) return `mid`;
+            if (e3.length === 2 && a2 === U && i2 !== U && i2 !== ``) return `head`;
           }
-          if (this.#endRows[r] && options.matchBase && row.length === 1 && p0 !== GLOBSTAR && p0 !== "") {
-            return "base";
-          }
-          if (!this.#endCheck || drives[r] !== -1)
-            return void 0;
-          if (row.length === 3 && p0 === GLOBSTAR && p2 === GLOBSTAR && p1 !== GLOBSTAR && p1 !== "" && // the portion between is only matched below this limit
-          this.maxGlobstarRecursion > 0) {
-            return "mid";
-          }
-          if (row.length === 2 && p1 === GLOBSTAR && p0 !== GLOBSTAR && p0 !== "") {
-            return "head";
-          }
-          return void 0;
         });
       }
-      // a string portion of a pattern, normalized if the option is set
-      #norm(p) {
-        return this.#form ? p.normalize(this.#form) : p;
+      #d(e2) {
+        return this.#r ? e2.normalize(this.#r) : e2;
       }
-      // On Windows, the index of the last root portion of a row, as
-      // #matchRow finds it: 0 for `c:/...`, 3 for `//?/c:/...` and
-      // `//host/share/...`, and 5 for `//?/UNC/host/share/...`. Otherwise
-      // -1.
-      #rootIndex(row) {
-        if (!this.isWindows)
-          return -1;
-        if (isDrive(row[0]))
-          return 0;
-        const uncDrive = row[0] === "" && row[1] === "" && row[2] === "?" && isDrive(row[3]);
-        if (uncDrive)
-          return 3;
-        const h = uncHost(row);
-        return h === -1 ? -1 : h + 1;
+      #f(e2) {
+        if (!this.isWindows) return -1;
+        if (J(e2[0])) return 0;
+        let t2 = e2[0] === `` && e2[1] === `` && e2[2] === `?`;
+        if (t2 && J(e2[3])) return 3;
+        let n2 = ro(e2);
+        return n2 === -1 ? t2 ? 2 : -1 : n2 + 1;
       }
       hasMagic() {
-        if (this.options.magicalBraces && this.set.length > 1) {
-          return true;
-        }
-        for (const pattern of this.set) {
-          for (const part2 of pattern) {
-            if (typeof part2 !== "string")
-              return true;
-          }
-        }
+        if (this.options.magicalBraces && this.set.length > 1) return true;
+        for (let e2 of this.set) for (let t2 of e2) if (typeof t2 != `string`) return true;
         return false;
       }
       make() {
-        const pattern = this.pattern;
-        const options = this.options;
-        if (!options.nocomment && pattern.charAt(0) === "#") {
+        let e2 = this.pattern, t2 = this.options;
+        if (!t2.nocomment && e2.charAt(0) === `#`) {
           this.comment = true;
           return;
         }
-        if (!pattern) {
+        if (!e2) {
           this.empty = true;
           return;
         }
-        this.parseNegate();
-        this.globSet = [...new Set(this.#expandBraces())];
-        const rawGlobParts = this.globSet.map((s) => this.#slashSplit(s));
-        this.globParts = this.preprocess(rawGlobParts);
-        this.#pending = true;
-        let set = this.globParts.map((s, _, __) => {
+        this.parseNegate(), this.globSet = [...new Set(this.#D())];
+        let n2 = this.globSet.map((e3) => this.#k(e3));
+        this.globParts = this.preprocess(n2), this.#c = true;
+        let r2 = this.globParts.map((e3, t3, n3) => {
           if (this.isWindows && this.windowsNoMagicRoot) {
-            const n = s[2] === "?" && isLongUNC(s[3]) ? 6 : 4;
-            const isUNC = s[0] === "" && s[1] === "" && (s[2] === "?" || !globMagic.test(s[2])) && s.slice(3, n).every((p) => !globMagic.test(p));
-            const isDrive2 = /^[a-z]:/i.test(s[0]);
-            if (isUNC) {
-              return [
-                ...s.slice(0, n).map((p) => this.#norm(p)),
-                ...s.slice(n).map((ss) => this.parse(ss))
-              ];
-            } else if (isDrive2) {
-              return [
-                this.#norm(s[0]),
-                ...s.slice(1).map((ss) => this.parse(ss))
-              ];
-            }
+            let t4 = e3[2] === `?` && Y(e3[3]) ? 6 : 4, n4 = e3[0] === `` && e3[1] === `` ? e3.slice(0, t4).map((e4, t5) => t5 === 2 && e4 === `?` ? e4 : this.#O(e4)) : [];
+            if (n4.length && !n4.includes(void 0)) return [...n4.map((e4) => this.#d(e4)), ...e3.slice(t4).map((e4) => this.parse(e4))];
+            if (J(e3[0])) return [this.#d(e3[0]), ...e3.slice(1).map((e4) => this.parse(e4))];
           }
-          return s.map((ss) => this.parse(ss));
+          return e3.map((e4) => this.parse(e4));
         });
-        this.set = set.filter((s) => s.indexOf(false) === -1);
-        if (this.isWindows) {
-          for (let i = 0; i < this.set.length; i++) {
-            const p = this.set[i];
-            if (p[0] === "" && p[1] === "" && this.globParts[i][2] === "?" && (isDrive(p[3]) || isLongUNC(this.globParts[i][3]))) {
-              if (isLongUNC(this.globParts[i][3]))
-                p[3] = "UNC";
-              p[2] = "?";
-            }
-          }
+        if (this.set = r2.filter((e3) => e3.indexOf(false) === -1), this.isWindows) for (let e3 = 0; e3 < this.set.length; e3++) {
+          let t3 = this.set[e3];
+          t3[0] === `` && t3[1] === `` && this.globParts[e3][2] === `?` && (J(t3[3]) || Y(this.globParts[e3][3])) && (Y(this.globParts[e3][3]) && (t3[3] = `UNC`), t3[2] = `?`);
         }
-        if (!options.noext)
-          this.mergeRows();
-        this.#pending = false;
-        this.set.forEach((row, i) => {
-          for (let k = 0; k < row.length; k++) {
-            if (row[k] === PENDING) {
-              row[k] = this.parse(this.globParts[i][k]);
-            }
-          }
+        t2.noext || this.mergeRows(), this.#c = false, this.set.forEach((e3, t3) => {
+          for (let n3 = 0; n3 < e3.length; n3++) e3[n3] === oo && (e3[n3] = this.parse(this.globParts[t3][n3]));
         });
       }
-      // Merge rows that only differ in one portion, where each of them
-      // is a Matcher, into one row that matches any of them with
-      // `@(a|b|...)`. Then a path is only walked once for all of them,
-      // for example with `**/*.{js,ts}`.
       mergeRows() {
-        let merged = true;
-        while (merged) {
-          merged = false;
-          if (this.set.length < 2)
-            return;
-          let keys = this.#mergeKeys();
-          const len = Math.max(0, ...this.set.map((r) => r.length));
-          for (let k = 0; k < len; k++) {
-            const groups3 = /* @__PURE__ */ new Map();
-            const R = this.set.length + 1;
-            this.set.forEach((row, i) => {
-              if (!(row[k] instanceof Matcher || row[k] === PENDING) || !extSafe(this.globParts[i][k])) {
-                return;
-              }
-              const { pre, suf } = keys[i];
-              const key = pre[k] * R + suf[k + 1];
-              const g = groups3.get(key);
-              if (g)
-                g.push(i);
-              else
-                groups3.set(key, [i]);
+        let e2 = true, t2 = 4 * this.set.length;
+        for (; e2 && t2 > 0; ) {
+          if (e2 = false, this.set.length < 2) return;
+          t2 -= this.set.length;
+          let { keys: n2, rekey: r2 } = this.#p(), i2 = Math.max(0, ...this.set.map((e3) => e3.length)), a2 = this.set.length + 1;
+          for (let t3 = 0; t3 < i2; t3++) {
+            let i3 = /* @__PURE__ */ new Map();
+            this.set.forEach((e3, r3) => {
+              if (!(e3[t3] instanceof lr || e3[t3] === oo) || !ua(this.globParts[r3][t3])) return;
+              let { pre: o3, suf: s2 } = n2[r3], c2 = o3[t3] * a2 + s2[t3 + 1], l2 = i3.get(c2);
+              l2 ? l2.push(r3) : i3.set(c2, [r3]);
             });
-            const drop = /* @__PURE__ */ new Set();
-            for (const g of groups3.values()) {
-              if (g.length < 2)
-                continue;
-              const [first, ...rest] = g;
-              const alts = g.map((i) => this.globParts[i][k]);
-              const glob2 = `@(${alts.join("|")})`;
-              if (extglobCount(glob2) > MAX_EXTGLOBS)
-                continue;
-              this.globParts[first][k] = glob2;
-              this.set[first][k] = this.parse(glob2);
-              for (const i of rest)
-                drop.add(i);
-            }
-            if (drop.size) {
-              merged = true;
-              this.set = this.set.filter((_, i) => !drop.has(i));
-              this.globParts = this.globParts.filter((_, i) => !drop.has(i));
-              if (this.set.length < 2)
-                return;
-              keys = this.#mergeKeys();
-            }
-          }
-        }
-      }
-      // For each row, number ids for its prefixes and suffixes, such that
-      // pre[k] identifies parts[0..k) and suf[k] identifies parts[k..n).
-      // Two rows are the same other than at portion k exactly when they
-      // have the same pre[k] and suf[k + 1]. This is linear in the size of
-      // the rows, where joining the whole row for every k was quadratic.
-      #mergeKeys() {
-        const partIds = /* @__PURE__ */ new Map();
-        const ids = this.globParts.map((parts) => parts.map((s) => {
-          let id = partIds.get(s);
-          if (id === void 0)
-            partIds.set(s, id = partIds.size);
-          return id;
-        }));
-        const P = partIds.size;
-        const len = Math.max(0, ...ids.map((r) => r.length));
-        const keys = ids.map((r) => ({
-          pre: [0],
-          suf: new Array(r.length + 1).fill(0)
-        }));
-        for (let k = 0; k < len; k++) {
-          const m = /* @__PURE__ */ new Map();
-          ids.forEach((r, i) => {
-            if (k >= r.length)
-              return;
-            const { pre } = keys[i];
-            const key = pre[k] * P + r[k];
-            let id = m.get(key);
-            if (id === void 0)
-              m.set(key, id = m.size + 1);
-            pre.push(id);
-          });
-        }
-        for (let k = len - 1; k >= 0; k--) {
-          const m = /* @__PURE__ */ new Map();
-          ids.forEach((r, i) => {
-            if (k >= r.length)
-              return;
-            const { suf } = keys[i];
-            const key = suf[k + 1] * P + r[k];
-            let id = m.get(key);
-            if (id === void 0)
-              m.set(key, id = m.size + 1);
-            suf[k] = id;
-          });
-        }
-        return keys;
-      }
-      // various transforms to equivalent pattern sets that are
-      // faster to process in a filesystem walk.  The goal is to
-      // eliminate what we can, and push all ** patterns as far
-      // to the right as possible, even if it increases the number
-      // of patterns that we have to process.
-      preprocess(globParts) {
-        if (this.options.noglobstar) {
-          for (const partset of globParts) {
-            for (let j = 0; j < partset.length; j++) {
-              if (partset[j] === "**") {
-                partset[j] = "*";
+            let o2 = /* @__PURE__ */ new Set();
+            for (let e3 of i3.values()) {
+              if (e3.length < 2) continue;
+              let [n3, ...i4] = e3, a3 = `@(${e3.map((e4) => this.globParts[e4][t3]).join(`|`)})`;
+              if (!(a3.length > 65536 || ca(a3) > 256)) {
+                this.globParts[n3][t3] = a3, this.set[n3][t3] = this.parse(a3), r2(n3, t3);
+                for (let e4 of i4) o2.add(e4);
               }
             }
+            if (o2.size) {
+              if (e2 = true, this.set = this.set.filter((e3, t4) => !o2.has(t4)), this.globParts = this.globParts.filter((e3, t4) => !o2.has(t4)), this.set.length < 2) return;
+              n2 = n2.filter((e3, t4) => !o2.has(t4));
+            }
           }
         }
-        const { optimizationLevel = 1 } = this.options;
-        if (optimizationLevel >= 2) {
-          globParts = this.firstPhasePreProcess(globParts);
-          globParts = this.secondPhasePreProcess(globParts);
-        } else if (optimizationLevel >= 1) {
-          globParts = this.levelOneOptimize(globParts);
-        } else {
-          globParts = this.adjascentGlobstarOptimize(globParts);
-        }
-        return globParts;
       }
-      // just get rid of adjascent ** portions
-      adjascentGlobstarOptimize(globParts) {
-        return globParts.map((parts) => {
-          let gs = -1;
-          while (-1 !== (gs = parts.indexOf("**", gs + 1))) {
-            let i = gs;
-            while (parts[i + 1] === "**") {
-              i++;
-            }
-            if (i !== gs) {
-              parts.splice(gs, i - gs);
-            }
+      #p() {
+        let e2 = /* @__PURE__ */ new Map(), t2 = (t3) => {
+          let n3 = e2.get(t3);
+          return n3 === void 0 && e2.set(t3, n3 = e2.size), n3;
+        }, n2 = this.globParts.map((e3) => e3.map(t2)), r2 = e2.size + this.globParts.length, i2 = Math.max(0, ...n2.map((e3) => e3.length)), a2 = n2.map((e3) => ({ pre: [0], suf: Array(e3.length + 1).fill(0) })), o2 = [];
+        for (let e3 = 0; e3 < i2; e3++) {
+          let t3 = /* @__PURE__ */ new Map();
+          o2.push(t3), n2.forEach((n3, i3) => {
+            if (e3 >= n3.length) return;
+            let { pre: o3 } = a2[i3], s2 = o3[e3] * r2 + n3[e3], c2 = t3.get(s2);
+            c2 === void 0 && t3.set(s2, c2 = t3.size + 1), o3.push(c2);
+          });
+        }
+        for (let e3 = i2 - 1; e3 >= 0; e3--) {
+          let t3 = /* @__PURE__ */ new Map();
+          n2.forEach((n3, i3) => {
+            if (e3 >= n3.length) return;
+            let { suf: o3 } = a2[i3], s2 = o3[e3 + 1] * r2 + n3[e3], c2 = t3.get(s2);
+            c2 === void 0 && t3.set(s2, c2 = t3.size + 1), o3[e3] = c2;
+          });
+        }
+        return { keys: a2, rekey: (e3, n3) => {
+          let i3 = this.globParts[e3], { pre: s2 } = a2[e3];
+          for (let e4 = n3; e4 < i3.length; e4++) {
+            let n4 = o2[e4], a3 = s2[e4] * r2 + t2(i3[e4]), c2 = n4.get(a3);
+            c2 === void 0 && n4.set(a3, c2 = n4.size + 1), s2[e4 + 1] = c2;
           }
-          return parts;
+        } };
+      }
+      preprocess(e2) {
+        if (this.pattern.includes(`\\.`)) for (let t3 of e2) for (let e3 = 0; e3 < t3.length; e3++) no.test(t3[e3]) && (t3[e3] = t3[e3].replaceAll(`\\`, ``));
+        if (this.options.noglobstar) for (let t3 of e2) for (let e3 = 0; e3 < t3.length; e3++) t3[e3] === `**` && (t3[e3] = `*`);
+        let { optimizationLevel: t2 = 1 } = this.options;
+        return t2 >= 2 ? (e2 = this.firstPhasePreProcess(e2), e2 = this.secondPhasePreProcess(e2)) : e2 = t2 >= 1 ? this.levelOneOptimize(e2) : this.adjascentGlobstarOptimize(e2), e2;
+      }
+      adjascentGlobstarOptimize(e2) {
+        return e2.map((e3) => {
+          let t2 = -1;
+          for (; (t2 = e3.indexOf(`**`, t2 + 1)) !== -1; ) {
+            let n2 = t2;
+            for (; e3[n2 + 1] === `**`; ) n2++;
+            n2 !== t2 && e3.splice(t2, n2 - t2);
+          }
+          return e3;
         });
       }
-      // get rid of adjascent ** and resolve .. portions
-      levelOneOptimize(globParts) {
-        return globParts.map((parts) => {
-          const root = this.#rootIndex(parts) + 1;
-          parts = parts.reduce((set, part2) => {
-            const prev = set[set.length - 1];
-            if (part2 === "**" && prev === "**") {
-              return set;
-            }
-            if (part2 === "..") {
-              if (set.length > root && prev && prev !== ".." && prev !== "." && prev !== "**") {
-                set.pop();
-                return set;
-              }
-            }
-            set.push(part2);
-            return set;
-          }, []);
-          return parts.length === 0 ? [""] : parts;
+      levelOneOptimize(e2) {
+        return e2.map((e3) => {
+          let t2 = e3.length > 1 && e3[0] === ``, n2 = this.#f(e3) + 1;
+          return (e3 = e3.reduce((e4, t3) => {
+            let r2 = e4[e4.length - 1];
+            return t3 === `**` && r2 === `**` ? e4 : t3 === `..` && e4.length > n2 && r2 && r2 !== `..` && r2 !== `.` && r2 !== `**` ? (e4.pop(), e4) : (e4.push(t3), e4);
+          }, [])).length === 0 ? [``] : t2 && e3.length === 1 && e3[0] === `` ? [``, ``] : e3;
         });
       }
-      // Check the path against each row before it is split. 'no' if no
-      // row can match, so it does not need to be split. 'yes' if a row of
-      // `**` and one more portion matches. 'maybe' if it must be split to
-      // know. None of this applies with partial, where the path can end
-      // before the row does.
-      //
-      // On Windows, `\` is a separator in the path too, and the portions of
-      // a row up to its drive letter or UNC share are not checked (see
-      // #rootIndex).
-      //
-      // Each string portion of a row must be a portion of the path, so the
-      // path must contain it. Level 2 can only take portions out of the
-      // path, so this is still true then.
-      //
-      // The last portion of a row must match the last portion of the path,
-      // or the one before a trailing `/` (as a/* and a/**/* match a/b/).
-      // This does not apply to rows that end in **, rows that end in a
-      // root, or preserveMultipleSlashes (which can leave more
-      // than one '' at the end). At level 2, it does not apply if that
-      // portion is `.` or `..`, which can be
-      // resolved away. Level 2 only takes other portions out of the
-      // middle of the path.
-      //
-      // A row of `**/x` then matches if the ** can walk the portions
-      // before the one that x matches, the same as #matchGlobstar. At
-      // level 2, this is only known if none of them are `.` or `..`, so
-      // that the path does not change when it is resolved.
-      #canMatch(f) {
-        const sep3 = !this.isWindows || !f.includes("\\") ? "/" : f.includes("/") ? "both" : "\\";
-        let ends = this.#endCheck ? 0 : -1;
-        let last = "";
-        let lastStart = 0;
-        let prev;
-        let prevStart = 0;
-        const dot = !!this.options.dot;
-        ROWS: for (let r = 0; r < this.set.length; r++) {
-          const row = this.set[r];
-          const p = row[row.length - 1];
-          let end = ends !== -1 && this.#endRows[r] && p !== GLOBSTAR;
-          if (end && ends === 0) {
-            const i = lastSep(f, f.length, sep3);
-            lastStart = i + 1;
-            last = f.slice(lastStart);
-            if (last === "" && i >= 0) {
-              let j = i;
-              while (j > 0 && isSep(f.charCodeAt(j - 1), sep3))
-                j--;
-              prevStart = j === 0 ? 0 : lastSep(f, j - 1, sep3) + 1;
-              prev = f.slice(prevStart, j);
+      #m(e2) {
+        let t2 = !this.isWindows || !e2.includes(`\\`) ? `/` : e2.includes(`/`) ? `both` : `\\`, n2 = this.#e ? 0 : -1, r2 = ``, i2 = 0, a2, o2 = 0, s2 = !!this.options.dot;
+        e: for (let c2 = 0; c2 < this.set.length; c2++) {
+          let l2 = this.set[c2], u2 = l2[l2.length - 1], d2 = n2 !== -1 && this.#o[c2] && u2 !== U;
+          if (d2 && n2 === 0) {
+            let s3 = ao(e2, e2.length, t2);
+            if (i2 = s3 + 1, (r2 = e2.slice(i2)) === `` && s3 >= 0) {
+              let n3 = s3;
+              for (; n3 > 0 && Q(e2.charCodeAt(n3 - 1), t2); ) n3--;
+              o2 = n3 === 0 ? 0 : ao(e2, n3 - 1, t2) + 1, a2 = e2.slice(o2, n3);
             }
-            const resolves = this.#level2 && (isDots(last) || last === "" && prev !== void 0 && isDots(prev));
-            ends = resolves ? -1 : 1;
-            end = !resolves;
+            let c3 = this.#n && (K(r2) || r2 === `` && a2 !== void 0 && K(a2));
+            n2 = c3 ? -1 : 1, d2 = !c3;
           }
-          let tailStart = -1;
-          if (end && typeof p === "string") {
-            tailStart = endIndex(p, last, lastStart, prev, prevStart);
-            if (tailStart === -1)
-              continue;
+          let f2 = -1;
+          if (d2 && typeof u2 == `string` && (f2 = to(u2, r2, i2, a2, o2)) === -1) continue;
+          if (this.#t) {
+            for (let t3 of this.#i[c2]) if (!e2.includes(t3)) continue e;
           }
-          if (this.#literalCheck) {
-            for (const l of this.#literals[r]) {
-              if (!f.includes(l))
-                continue ROWS;
-            }
-          }
-          if (end && typeof p === "object") {
-            tailStart = endIndex(p, last, lastStart, prev, prevStart);
-            if (tailStart === -1)
-              continue;
-          }
-          const shape = this.#shapes[r];
-          if (shape === "base" && end)
-            return "yes";
-          if (shape === "tail" && end) {
-            if (this.#level2 && dotPortion(f, 0, tailStart, true, sep3)) {
-              return "maybe";
-            }
-            if (!dotPortion(f, 0, tailStart, dot, sep3))
-              return "yes";
-            continue;
-          }
-          if (shape === "mid" || shape === "head") {
-            const m = this.#walk(f, row, shape === "head", dot, sep3);
-            if (m !== "no")
-              return m;
-            continue;
-          }
-          return "maybe";
+          if (d2 && typeof u2 == `object` && (f2 = to(u2, r2, i2, a2, o2)) === -1) continue;
+          let p2 = this.#a[c2];
+          if (p2 === `base` && d2) return `yes`;
+          if (p2 === `tail` && d2) {
+            if (this.#n && Z(e2, 0, f2, true, t2)) return `maybe`;
+            if (!Z(e2, 0, f2, s2, t2)) return `yes`;
+          } else if (p2 === `mid` || p2 === `head`) {
+            let n3 = this.#g(e2, l2, p2 === `head`, s2, t2);
+            if (n3 !== `no`) return n3;
+          } else return `maybe`;
         }
-        return "no";
+        return `no`;
       }
-      // Match a row of a known shape against the split path, the same as
-      // #matchGlobstar and #matchGlobStarBodySections do. None of these
-      // rows have a drive letter, so they start at the first portion.
-      #matchShape(file, row, shape) {
-        const dot = !!this.options.dot;
-        const n = file.length;
-        if (shape === "head") {
-          if (n < 2 || !portionMatch(row[0], file[0])) {
-            return false;
-          }
-          for (let i = 1; i < n; i++)
-            if (!walkable(file[i], dot))
-              return false;
+      #h(e2, t2, n2) {
+        let r2 = !!this.options.dot, i2 = e2.length;
+        if (n2 === `head`) {
+          if (i2 < 2 || !q(t2[0], e2[0])) return false;
+          for (let t3 = 1; t3 < i2; t3++) if (!X(e2[t3], r2)) return false;
           return true;
         }
-        const x = row[1];
-        if (shape === "tail") {
-          let t = n - 1;
-          if (!portionMatch(x, file[t])) {
-            if (file[t] !== "" || n === 1 || !portionMatch(x, file[--t])) {
-              return false;
-            }
-          }
-          for (let i = 0; i < t; i++)
-            if (!walkable(file[i], dot))
-              return false;
+        let a2 = t2[1];
+        if (n2 === `tail`) {
+          let t3 = i2 - 1;
+          if (!q(a2, e2[t3]) && (e2[t3] !== `` || i2 === 1 || !q(a2, e2[--t3]))) return false;
+          for (let n3 = 0; n3 < t3; n3++) if (!X(e2[n3], r2)) return false;
           return true;
         }
-        for (let k = 0; k < n; k++) {
-          if (portionMatch(x, file[k]) && k + 1 < n) {
-            let i = k + 1;
-            while (i < n && walkable(file[i], dot))
-              i++;
-            if (i === n)
-              return true;
+        for (let t3 = 0; t3 < i2; t3++) {
+          if (q(a2, e2[t3]) && t3 + 1 < i2) {
+            let n3 = t3 + 1;
+            for (; n3 < i2 && X(e2[n3], r2); ) n3++;
+            if (n3 === i2) return true;
           }
-          if (!walkable(file[k], dot))
-            return false;
+          if (!X(e2[t3], r2)) return false;
         }
         return false;
       }
-      // Match a row of `**/x/**` or `x/**` against the path, the same as
-      // #matchGlobstar and #matchGlobStarBodySections do once it is split.
-      // x must match a portion (the first one, for `x/**`), the ** before
-      // it must be able to walk the portions before that one, and there
-      // must be a portion after it, which the ** after it can walk. At
-      // level 2, this is only known if no portion is `.` or `..`.
-      #walk(f, row, head, dot, sep3) {
-        if (this.#level2 && dotPortion(f, 0, f.length, true, sep3))
-          return "maybe";
-        const x = row[head ? 0 : 1];
-        let s = 0;
-        for (let e = nextSep(f, s, sep3); e !== -1; e = nextSep(f, s, sep3)) {
-          let next = e + 1;
-          while (next < f.length && isSep(f.charCodeAt(next), sep3))
-            next++;
-          const hit = typeof x === "string" ? e - s === x.length && f.startsWith(x, s) : e > s && x.testUnchecked(f.slice(s, e));
-          if (hit && !dotPortion(f, next, f.length, dot, sep3))
-            return "yes";
-          if (head || dotPortion(f, s, next, dot, sep3))
-            return "no";
-          s = next;
+      #g(e2, t2, n2, r2, i2) {
+        if (this.#n && Z(e2, 0, e2.length, true, i2)) return `maybe`;
+        let a2 = t2[+!n2], o2 = 0;
+        for (let t3 = io(e2, o2, i2); t3 !== -1; t3 = io(e2, o2, i2)) {
+          let s2 = t3 + 1;
+          for (; s2 < e2.length && Q(e2.charCodeAt(s2), i2); ) s2++;
+          if ((typeof a2 == `string` ? t3 - o2 === a2.length && e2.startsWith(a2, o2) : q(a2, e2.slice(o2, t3))) && !Z(e2, s2, e2.length, r2, i2)) return `yes`;
+          if (n2 || Z(e2, o2, s2, r2, i2)) return `no`;
+          o2 = s2;
         }
-        return "no";
+        return `no`;
       }
-      // the last split, if it was the same path with the same split
-      // settings
-      #cachedSplit(f) {
-        const last = lastSplit;
-        return last?.f === f && last.isWindows === this.isWindows && last.preserveMultipleSlashes === this.preserveMultipleSlashes && last.normalize === this.#form ? last : void 0;
+      #_(e2) {
+        let t2 = da;
+        return t2?.f === e2 && t2.isWindows === this.isWindows && t2.preserveMultipleSlashes === this.preserveMultipleSlashes && t2.normalize === this.#r ? t2 : void 0;
       }
-      // split a path for match(), and keep the parts for the next call
-      #split(f) {
-        const { isWindows, preserveMultipleSlashes } = this;
-        let parts = this.#slashSplit(isWindows ? f.split("\\").join("/") : f);
-        const normalize3 = this.#form;
-        if (normalize3)
-          parts = parts.map((p) => p.normalize(normalize3));
-        lastSplit = {
-          f,
-          isWindows,
-          preserveMultipleSlashes,
-          normalize: normalize3,
-          parts
-        };
-        return lastSplit;
+      #v(e2) {
+        let { isWindows: t2, preserveMultipleSlashes: n2 } = this, r2 = this.#k(t2 ? e2.split(`\\`).join(`/`) : e2), i2 = this.#r;
+        return i2 && (r2 = r2.map((e3) => e3.normalize(i2))), da = { f: e2, isWindows: t2, preserveMultipleSlashes: n2, normalize: i2, parts: r2 };
       }
-      // resolve `.` and `..` portions of a path, for level 2
-      #levelTwoFileOptimize(file) {
-        const parts = [...file];
-        let didSomething = false;
+      #y(e2, t2) {
+        return this.isWindows && t2 === 2 && e2[t2] === `.` && e2[0] === `` && e2[1] === ``;
+      }
+      #b(e2) {
+        let t2 = [...e2], n2 = false;
         do {
-          didSomething = false;
-          if (!this.preserveMultipleSlashes) {
-            for (let i = 1; i < parts.length - 1; i++) {
-              const p = parts[i];
-              if (i === 1 && p === "" && parts[0] === "")
-                continue;
-              if (p === "." || p === "") {
-                didSomething = true;
-                parts.splice(i, 1);
-                i--;
-              }
+          if (n2 = false, !this.preserveMultipleSlashes) {
+            for (let e4 = 1; e4 < t2.length - 1; e4++) {
+              let r3 = t2[e4];
+              e4 === 1 && r3 === `` && t2[0] === `` || this.#y(t2, e4) || (r3 === `.` || r3 === ``) && (n2 = true, t2.splice(e4, 1), e4--);
             }
-            if (parts[0] === "." && parts.length === 2 && (parts[1] === "." || parts[1] === "")) {
-              didSomething = true;
-              parts.pop();
-            }
+            t2[0] === `.` && t2.length === 2 && (t2[1] === `.` || t2[1] === ``) && (n2 = true, t2.pop());
           }
-          const root = this.#rootIndex(parts) + 1;
-          let dd = root;
-          while (-1 !== (dd = parts.indexOf("..", dd + 1))) {
-            const p = parts[dd - 1];
-            if (p && p !== "." && p !== ".." && p !== "**") {
-              didSomething = true;
-              parts.splice(dd - 1, 2);
-              dd = Math.max(dd - 2, root);
-            }
+          let e3 = this.#f(t2) + 1, r2 = e3;
+          for (; (r2 = t2.indexOf(`..`, r2 + 1)) !== -1; ) {
+            let i2 = t2[r2 - 1];
+            i2 && i2 !== `.` && i2 !== `..` && (n2 = true, t2.splice(r2 - 1, 2), r2 = Math.max(r2 - 2, e3));
           }
-        } while (didSomething);
-        return parts.length === 0 ? [""] : parts;
+        } while (n2);
+        return t2.length === 0 ? [``] : e2.length > 1 && e2[0] === `` && t2.length === 1 && t2[0] === `` ? [``, ``] : t2;
       }
-      // First phase: single-pattern processing
-      // <pre> is 1 or more portions
-      // <rest> is 1 or more portions
-      // <p> is any portion other than ., .., '', or **
-      // <e> is . or ''
-      //
-      // **/.. is *brutal* for filesystem walking performance, because
-      // it effectively resets the recursive walk each time it occurs,
-      // and ** cannot be reduced out by a .. pattern part like a regexp
-      // or most strings (other than .., ., and '') can be.
-      //
-      // <pre>/**/../<p>/<p>/<rest> -> {<pre>/../<p>/<p>/<rest>,<pre>/**/<p>/<p>/<rest>}
-      // <pre>/<e>/<rest> -> <pre>/<rest>
-      // <pre>/<p>/../<rest> -> <pre>/<rest>
-      // **/**/<rest> -> **/<rest>
-      //
-      // **/*/<rest> -> */**/<rest> <== not valid because ** doesn't follow
-      // this WOULD be allowed if ** did follow symlinks, or * didn't
-      firstPhasePreProcess(globParts) {
-        const braceExpandMax = limit(this.options.braceExpandMax) ?? DEFAULT_BRACE_EXPAND_MAX;
-        let splitCells = 0;
-        const maxSplitCells = 1e6;
-        let didSomething = false;
+      firstPhasePreProcess(e2) {
+        let t2 = I(this.options.braceExpandMax) ?? ei, n2 = 0, r2 = false;
         do {
-          didSomething = false;
-          for (let parts of globParts) {
-            let gs = -1;
-            while (-1 !== (gs = parts.indexOf("**", gs + 1))) {
-              let gss = gs;
-              while (parts[gss + 1] === "**") {
-                gss++;
-              }
-              if (gss > gs) {
-                parts.splice(gs + 1, gss - gs);
-              }
-              let next = parts[gs + 1];
-              const p = parts[gs + 2];
-              const p2 = parts[gs + 3];
-              if (next !== "..")
-                continue;
-              if (!p || p === "." || p === ".." || !p2 || p2 === "." || p2 === "..") {
-                continue;
-              }
-              const addedCells = parts.length - 1;
-              if (globParts.length >= braceExpandMax || splitCells + addedCells > maxSplitCells) {
-                throw new RangeError(`optimizationLevel 2: too many patterns from '**/..'`);
-              }
-              didSomething = true;
-              parts.splice(gs, 1);
-              const other = parts.slice(0);
-              other[gs] = "**";
-              splitCells += addedCells;
-              globParts.push(other);
-              gs--;
+          r2 = false;
+          for (let i2 of e2) {
+            let a2 = i2.length > 1 && i2[0] === ``, o2 = -1;
+            for (; (o2 = i2.indexOf(`**`, o2 + 1)) !== -1; ) {
+              let a3 = o2;
+              for (; i2[a3 + 1] === `**`; ) a3++;
+              a3 > o2 && i2.splice(o2 + 1, a3 - o2);
+              let s3 = i2[o2 + 1], c3 = i2[o2 + 2], l2 = i2[o2 + 3];
+              if (s3 !== `..` || !c3 || c3 === `.` || c3 === `..` || !l2 || l2 === `.` || l2 === `..`) continue;
+              let u2 = i2.length - 1;
+              if (e2.length >= t2 || n2 + u2 > 1e6) throw RangeError(`optimizationLevel 2: too many patterns from '**/..'`);
+              r2 = true, i2.splice(o2, 1);
+              let d2 = i2.slice(0);
+              d2[o2] = `**`, n2 += u2, e2.push(d2), o2--;
             }
             if (!this.preserveMultipleSlashes) {
-              for (let i = 1; i < parts.length - 1; i++) {
-                const p = parts[i];
-                if (i === 1 && p === "" && parts[0] === "")
-                  continue;
-                if (p === "." || p === "") {
-                  didSomething = true;
-                  parts.splice(i, 1);
-                  i--;
-                }
+              for (let e3 = 1; e3 < i2.length - 1; e3++) {
+                let t3 = i2[e3];
+                e3 === 1 && t3 === `` && i2[0] === `` || this.#y(i2, e3) || (t3 === `.` || t3 === ``) && (r2 = true, i2.splice(e3, 1), e3--);
               }
-              if (parts[0] === "." && parts.length === 2 && (parts[1] === "." || parts[1] === "")) {
-                didSomething = true;
-                parts.pop();
+              i2[0] === `.` && i2.length === 2 && (i2[1] === `.` || i2[1] === ``) && (r2 = true, i2.pop());
+            }
+            let s2 = this.#f(i2) + 1, c2 = s2;
+            for (; (c2 = i2.indexOf(`..`, c2 + 1)) !== -1; ) {
+              let e3 = i2[c2 - 1];
+              if (e3 && e3 !== `.` && e3 !== `..` && e3 !== `**`) {
+                r2 = true;
+                let e4 = c2 === 1 && i2[c2 + 1] === `**` ? [`.`] : [];
+                i2.splice(c2 - 1, 2, ...e4), i2.length === 0 && i2.push(``), c2 = Math.max(c2 - 2, s2);
               }
             }
-            const root = this.#rootIndex(parts) + 1;
-            let dd = root;
-            while (-1 !== (dd = parts.indexOf("..", dd + 1))) {
-              const p = parts[dd - 1];
-              if (p && p !== "." && p !== ".." && p !== "**") {
-                didSomething = true;
-                const needDot = dd === 1 && parts[dd + 1] === "**";
-                const splin = needDot ? ["."] : [];
-                parts.splice(dd - 1, 2, ...splin);
-                if (parts.length === 0)
-                  parts.push("");
-                dd = Math.max(dd - 2, root);
-              }
-            }
+            a2 && i2.length === 1 && i2[0] === `` && i2.push(``);
           }
-        } while (didSomething);
-        return globParts;
+        } while (r2);
+        return e2;
       }
-      // second phase: multi-pattern dedupes
-      // {<pre>/<rest>,<pre>/<rest>} -> <pre>/<rest>
-      // {<pre>/*/<rest>,<pre>/<p>/<rest>} -> <pre>/*/<rest>
-      secondPhasePreProcess(globParts) {
-        const keys = /* @__PURE__ */ new Set();
-        const rows = globParts.filter((parts) => {
-          const key = parts.join("/");
-          if (keys.has(key))
-            return false;
-          keys.add(key);
-          return true;
-        });
-        const stars = /* @__PURE__ */ new Map();
-        for (const parts of rows) {
-          const s = [];
-          for (let i = 0; i < parts.length; i++) {
-            if (parts[i] === "*")
-              s.push(i);
-          }
-          if (s.length)
-            stars.set(s.join(","), s);
+      secondPhasePreProcess(e2) {
+        let t2 = /* @__PURE__ */ new Set(), n2 = e2.filter((e3) => {
+          let n3 = e3.join(`/`);
+          return !t2.has(n3) && (t2.add(n3), true);
+        }), r2 = /* @__PURE__ */ new Map();
+        for (let e3 of n2) {
+          let t3 = [];
+          for (let n3 = 0; n3 < e3.length; n3++) e3[n3] === `*` && t3.push(n3);
+          t3.length && r2.set(t3.join(`,`), t3);
         }
-        if (!stars.size || rows.length * stars.size > 1e5)
-          return rows;
-        const { dot } = this.options;
-        return rows.filter((parts) => {
-          for (const s of stars.values()) {
-            if (s[s.length - 1] >= parts.length)
-              continue;
-            const c = [...parts];
-            let ok = true;
-            let changed2 = false;
-            for (const i of s) {
-              const p = parts[i];
-              if (p === "*")
-                continue;
-              if (!p || p === "**" || !dot && p.startsWith(".")) {
-                ok = false;
-                break;
+        return !r2.size || n2.length * r2.size > 1e5 ? n2 : n2.filter((e3) => {
+          for (let n3 of r2.values()) {
+            if (n3[n3.length - 1] >= e3.length) continue;
+            let r3 = [...e3], i2 = true, a2 = false;
+            for (let t3 of n3) {
+              let n4 = e3[t3];
+              if (n4 !== `*`) {
+                if (!this.#x(n4)) {
+                  i2 = false;
+                  break;
+                }
+                r3[t3] = `*`, a2 = true;
               }
-              c[i] = "*";
-              changed2 = true;
             }
-            if (ok && changed2 && keys.has(c.join("/")))
-              return false;
+            if (i2 && a2 && t2.has(r3.join(`/`))) return false;
           }
           return true;
         });
+      }
+      #x(e2) {
+        if (!e2 || e2 === `**`) return false;
+        if (!this.#r && !e2.includes(`.`)) return true;
+        if (this.#r || /[\\[(]/.test(e2)) {
+          let t2 = sa(e2, !!this.options.noext);
+          if (t2 === void 0) return false;
+          e2 = this.#d(t2);
+        }
+        return X(e2, !!this.options.dot);
       }
       parseNegate() {
-        if (this.nonegate)
-          return;
-        const pattern = this.pattern;
-        let negate = false;
-        let negateOffset = 0;
-        for (let i = 0; i < pattern.length && pattern.charAt(i) === "!"; i++) {
-          negate = !negate;
-          negateOffset++;
-        }
-        if (negateOffset)
-          this.pattern = pattern.slice(negateOffset);
-        this.negate = negate;
+        if (this.nonegate) return;
+        let e2 = this.pattern, t2 = false, n2 = 0;
+        for (let r2 = 0; r2 < e2.length && e2.charAt(r2) === `!`; r2++) t2 = !t2, n2++;
+        n2 && (this.pattern = e2.slice(n2)), this.negate = t2;
       }
-      // Match the parts of a path against one row of the set. `resolved`
-      // is the parts after level 2 resolves `.` and `..` in them, or the
-      // same parts below level 2. Set partial to true to test if, for
-      // example, "/a/b" matches the start of "/*/b/*/d". Partial means, if
-      // you run out of file before you run out of pattern, then that's
-      // fine, as long as all the parts match.
-      #matchRow(file, resolved, pattern, partial) {
-        let fileStartIndex = 0;
-        let patternStartIndex = 0;
-        const fh = this.isWindows ? uncHost(resolved) : -1;
-        const ph = fh === -1 ? -1 : uncHost(pattern);
-        if (ph !== -1) {
-          const host = pattern[ph];
-          const share = pattern[ph + 1];
-          if (typeof host !== "string" || typeof share !== "string") {
-            fileStartIndex = fh;
-            patternStartIndex = ph;
-          } else if (resolved[fh].toLowerCase() === host.toLowerCase() && resolved[fh + 1].toLowerCase() === share.toLowerCase()) {
-            fileStartIndex = fh + 2;
-            patternStartIndex = ph + 2;
-          }
+      #S(e2, t2, n2, r2) {
+        let i2 = 0, a2 = 0, o2 = this.isWindows ? ro(t2) : -1, s2 = o2 === -1 ? -1 : ro(n2);
+        if (s2 !== -1) {
+          let e3 = n2[s2], r3 = n2[s2 + 1];
+          typeof e3 != `string` || typeof r3 != `string` ? (i2 = o2, a2 = s2) : t2[o2].toLowerCase() === e3.toLowerCase() && t2[o2 + 1].toLowerCase() === r3.toLowerCase() && (i2 = o2 + 2, a2 = s2 + 2);
         } else if (this.isWindows) {
-          const fileDrive = typeof file[0] === "string" && /^[a-z]:$/i.test(file[0]);
-          const fileUNC = !fileDrive && file[0] === "" && file[1] === "" && file[2] === "?" && /^[a-z]:$/i.test(file[3]);
-          const patternDrive = typeof pattern[0] === "string" && /^[a-z]:$/i.test(pattern[0]);
-          const patternUNC = !patternDrive && pattern[0] === "" && pattern[1] === "" && pattern[2] === "?" && typeof pattern[3] === "string" && /^[a-z]:$/i.test(pattern[3]);
-          const fdi = fileUNC ? 3 : fileDrive ? 0 : void 0;
-          const pdi = patternUNC ? 3 : patternDrive ? 0 : void 0;
-          if (typeof fdi === "number" && typeof pdi === "number") {
-            const [fd, pd] = [
-              file[fdi],
-              pattern[pdi]
-            ];
-            if (fd.toLowerCase() === pd.toLowerCase()) {
-              patternStartIndex = pdi + 1;
-              fileStartIndex = fdi + 1;
-            }
+          let t3 = typeof e2[0] == `string` && /^[a-z]:$/i.test(e2[0]), r3 = !t3 && e2[0] === `` && e2[1] === `` && e2[2] === `?` && /^[a-z]:$/i.test(e2[3]), o3 = typeof n2[0] == `string` && /^[a-z]:$/i.test(n2[0]), s3 = !o3 && n2[0] === `` && n2[1] === `` && n2[2] === `?` && typeof n2[3] == `string` && /^[a-z]:$/i.test(n2[3]), c2 = r3 ? 3 : t3 ? 0 : void 0, l2 = s3 ? 3 : o3 ? 0 : void 0;
+          if (typeof c2 == `number` && typeof l2 == `number`) {
+            let [t4, r4] = [e2[c2], n2[l2]];
+            t4.toLowerCase() === r4.toLowerCase() && (a2 = l2 + 1, i2 = c2 + 1);
           }
         }
-        file = resolved;
-        if (pattern.includes(GLOBSTAR)) {
-          return this.#matchGlobstar(file, pattern, partial, fileStartIndex, patternStartIndex);
-        }
-        return this.#matchOne(file, pattern, partial, fileStartIndex, patternStartIndex);
+        return e2 = t2, n2.includes(U) ? this.#C(e2, n2, r2, i2, a2) : this.#E(e2, n2, r2, i2, a2);
       }
-      #matchGlobstar(file, pattern, partial, fileIndex, patternIndex) {
-        const { head, body, tail, segments } = this.#getGlobstarParts(pattern, partial, patternIndex);
-        if (head.length) {
-          const headEnd = fileIndex + head.length;
-          if (!this.#matchOne(file, head, partial, fileIndex, 0, headEnd)) {
-            return false;
-          }
-          fileIndex += head.length;
-          patternIndex += head.length;
+      #C(e2, t2, n2, r2, i2) {
+        let { head: a2, body: o2, tail: s2, segments: c2 } = this.#w(t2, n2, i2);
+        if (a2.length) {
+          let t3 = r2 + a2.length;
+          if (!this.#E(e2, a2, n2, r2, 0, t3)) return false;
+          r2 += a2.length, i2 += a2.length;
         }
-        let fileTailMatch = 0;
-        if (tail.length) {
-          if (tail.length + fileIndex > file.length)
-            return false;
-          let tailStart = file.length - tail.length;
-          if (this.#matchOne(file, tail, partial, tailStart, 0)) {
-            fileTailMatch = tail.length;
-          } else {
-            if (file[file.length - 1] !== "" || fileIndex + tail.length === file.length) {
-              return false;
-            }
-            tailStart--;
-            if (!this.#matchOne(file, tail, partial, tailStart, 0)) {
-              return false;
-            }
-            fileTailMatch = tail.length + 1;
+        let l2 = 0;
+        if (s2.length) {
+          if (s2.length + r2 > e2.length) return false;
+          let t3 = e2.length - s2.length;
+          if (this.#E(e2, s2, n2, t3, 0)) l2 = s2.length;
+          else {
+            if (e2[e2.length - 1] !== `` || r2 + s2.length === e2.length || (t3--, !this.#E(e2, s2, n2, t3, 0))) return false;
+            l2 = s2.length + 1;
           }
         }
-        if (!body.length) {
-          let sawSome = !!fileTailMatch;
-          for (let i = fileIndex; i < file.length - fileTailMatch; i++) {
-            const f = String(file[i]);
-            sawSome = true;
-            if (f === "." || f === ".." || !this.options.dot && f.startsWith(".")) {
-              return false;
-            }
+        if (!o2.length) {
+          let t3 = !!l2;
+          for (let n3 = r2; n3 < e2.length - l2; n3++) {
+            let r3 = String(e2[n3]);
+            if (t3 = true, r3 === `.` || r3 === `..` || !this.options.dot && r3.startsWith(`.`)) return false;
           }
-          return partial || sawSome;
+          return n2 || t3;
         }
-        return !!this.#matchGlobStarBodySections(file, segments, file.length - fileTailMatch, fileIndex, 0, partial, 0, !!fileTailMatch, new Array(segments.length).fill(-1));
+        return !!this.#T(e2, c2, e2.length - l2, r2, 0, n2, 0, !!l2, Array(c2.length).fill(-1));
       }
-      // Split the pattern into head, tail, and middle of ** delimited
-      // parts. The tail has to be at the end, and the others just have to
-      // be found in order from the head. These only depend on the pattern
-      // row, so they are kept for the next path.
-      #getGlobstarParts(pattern, partial, patternIndex) {
-        let byStart = this.#globstarParts.get(pattern);
-        if (!byStart) {
-          byStart = [];
-          this.#globstarParts.set(pattern, byStart);
-        }
-        const key = patternIndex * 2 + (partial ? 1 : 0);
-        const found = byStart[key];
-        if (found)
-          return found;
-        const firstgs = pattern.indexOf(GLOBSTAR, patternIndex);
-        const lastgs = pattern.lastIndexOf(GLOBSTAR);
-        const head = pattern.slice(patternIndex, firstgs);
-        const body = pattern.slice(firstgs + 1, partial ? void 0 : lastgs);
-        const tail = partial ? [] : pattern.slice(lastgs + 1);
-        const segments = [[[], 0]];
-        let current = segments[0];
-        let nonGsParts = 0;
-        const nonGsPartsSums = [0];
-        for (const b of body) {
-          if (b === GLOBSTAR) {
-            nonGsPartsSums.push(nonGsParts);
-            current = [[], 0];
-            segments.push(current);
-          } else {
-            current[0].push(b);
-            nonGsParts++;
-          }
-        }
-        segments.forEach((b, i) => {
-          b[1] = nonGsParts - nonGsPartsSums[i];
+      #w(e2, t2, n2) {
+        let r2 = this.#u.get(e2);
+        r2 || (r2 = [], this.#u.set(e2, r2));
+        let i2 = n2 * 2 + +!!t2, a2 = r2[i2];
+        if (a2) return a2;
+        let o2 = e2.indexOf(U, n2), s2 = e2.lastIndexOf(U), c2 = e2.slice(n2, o2), l2 = e2.slice(o2 + 1, t2 ? void 0 : s2), u2 = t2 ? [] : e2.slice(s2 + 1), d2 = [[[], 0]], f2 = d2[0], p2 = 0, m2 = [0];
+        for (let e3 of l2) e3 === U ? (m2.push(p2), f2 = [[], 0], d2.push(f2)) : (f2[0].push(e3), p2++);
+        d2.forEach((e3, t3) => {
+          e3[1] = p2 - m2[t3];
         });
-        const parts = { head, body, tail, segments };
-        byStart[key] = parts;
-        return parts;
+        let h2 = { head: c2, body: l2, tail: u2, segments: d2 };
+        return r2[i2] = h2, h2;
       }
-      // return false for "nope, not matching"
-      // return null for "not matching, cannot keep trying"
-      #matchGlobStarBodySections(file, bodySegments, fileLength, fileIndex, bodyIndex, partial, globStarDepth, sawTail, tried) {
-        const bs = bodySegments[bodyIndex];
-        if (!bs) {
-          if (partial) {
-            return fileIndex >= fileLength || fileIndex === fileLength - 1 && file[fileIndex] === "";
+      #T(e2, t2, n2, r2, i2, a2, o2, s2, c2) {
+        let l2 = t2[i2];
+        if (!l2) {
+          if (a2) return r2 >= n2 || r2 === n2 - 1 && e2[r2] === ``;
+          for (let t3 = r2; t3 < n2; t3++) {
+            s2 = true;
+            let n3 = e2[t3];
+            if (n3 === `.` || n3 === `..` || !this.options.dot && n3.startsWith(`.`)) return false;
           }
-          for (let i = fileIndex; i < fileLength; i++) {
-            sawTail = true;
-            const f = file[i];
-            if (f === "." || f === ".." || !this.options.dot && f.startsWith(".")) {
-              return false;
-            }
-          }
-          return sawTail;
+          return s2;
         }
-        const [body, need] = bs;
-        const after = partial ? fileLength : fileLength - need;
-        while (fileIndex <= after) {
-          if (fileIndex <= tried[bodyIndex])
-            return false;
-          tried[bodyIndex] = fileIndex;
-          const m = this.#matchOne(file, body, partial, fileIndex, 0, fileIndex + body.length);
-          if (m && globStarDepth < this.maxGlobstarRecursion) {
-            const sub = this.#matchGlobStarBodySections(file, bodySegments, fileLength, fileIndex + body.length, bodyIndex + 1, partial, globStarDepth + 1, sawTail, tried);
-            if (sub !== false) {
-              return sub;
-            }
+        let [u2, d2] = l2, f2 = a2 ? n2 : n2 - d2;
+        for (; r2 <= f2; ) {
+          if (r2 <= c2[i2]) return false;
+          if (c2[i2] = r2, this.#E(e2, u2, a2, r2, 0, r2 + u2.length) && o2 < this.maxGlobstarRecursion) {
+            let l4 = this.#T(e2, t2, n2, r2 + u2.length, i2 + 1, a2, o2 + 1, s2, c2);
+            if (l4 !== false) return l4;
           }
-          if (fileIndex === after)
-            break;
-          const f = file[fileIndex];
-          if (f === "." || f === ".." || !this.options.dot && f.startsWith(".")) {
-            return false;
-          }
-          fileIndex++;
+          if (r2 === f2) break;
+          let l3 = e2[r2];
+          if (l3 === `.` || l3 === `..` || !this.options.dot && l3.startsWith(`.`)) return false;
+          r2++;
         }
-        return partial || null;
+        return a2 || null;
       }
-      #matchOne(file, pattern, partial, fileIndex, patternIndex, fileEnd = file.length) {
-        let fi;
-        let pi;
-        let pl;
-        let fl;
-        for (fi = fileIndex, pi = patternIndex, fl = Math.min(fileEnd, file.length), pl = pattern.length; fi < fl && pi < pl; fi++, pi++) {
-          let p = pattern[pi];
-          let f = file[fi];
-          if (p === false || p === GLOBSTAR) {
-            return false;
-          }
-          if (!portionMatch(p, f))
-            return false;
+      #E(e2, t2, n2, r2, i2, a2 = e2.length) {
+        let o2, s2, c2, l2;
+        for (o2 = r2, s2 = i2, l2 = Math.min(a2, e2.length), c2 = t2.length; o2 < l2 && s2 < c2; o2++, s2++) {
+          let n3 = t2[s2], r3 = e2[o2];
+          if (n3 === false || n3 === U || !q(n3, r3)) return false;
         }
-        if (fi === fl && pi === pl) {
-          return true;
-        } else if (fi === fl) {
-          return partial;
-        } else if (pi === pl) {
-          return fi === fl - 1 && file[fi] === "";
-        } else {
-          throw new Error("wtf?");
-        }
+        if (o2 === l2 && s2 === c2) return true;
+        if (o2 === l2) return n2;
+        if (s2 === c2) return o2 === l2 - 1 && e2[o2] === ``;
+        throw Error(`wtf?`);
       }
       braceExpand() {
-        return braceExpand(this.pattern, this.options);
+        return G(this.pattern, this.options);
       }
-      // Expand braces, except numeric ranges such as {0..999} with at
-      // least RANGE_MIN values. Each of those stays in its pattern as
-      // `<mark>0..999<mark>`, for the Matcher to test. If a range might
-      // be inside a [...] class, expand all of them instead.
-      #expandBraces() {
-        const { pattern } = this;
-        if (this.options.nobrace)
-          return this.braceExpand();
-        let code2 = 57344;
-        while (pattern.includes(String.fromCharCode(code2))) {
-          if (++code2 > 63743)
-            return this.braceExpand();
-        }
-        const mark = String.fromCharCode(code2);
-        let found = false;
-        const marked = pattern.replace(rangeRe, (m, lo, hi) => {
-          const a = Number(lo);
-          const b = Number(hi);
-          if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || Math.abs(a - b) + 1 < RANGE_MIN) {
-            return m;
-          }
-          found = true;
-          return `${mark}${lo}..${hi}${mark}`;
+      #D() {
+        let { pattern: e2 } = this;
+        if (this.options.nobrace) return this.braceExpand();
+        let t2 = 57344;
+        for (; e2.includes(String.fromCharCode(t2)); ) if (++t2 > 63743) return this.braceExpand();
+        let n2 = String.fromCharCode(t2), r2 = false, i2 = e2.replace(ra, (e3, t3, i3) => {
+          let a3 = Number(t3), o2 = Number(i3);
+          return !Number.isSafeInteger(a3) || !Number.isSafeInteger(o2) || Math.abs(a3 - o2) + 1 < 100 ? e3 : (r2 = true, `${n2}${t3}..${i3}${n2}`);
         });
-        if (!found)
-          return this.braceExpand();
-        const set = braceExpand(marked, this.options);
-        for (const p of set) {
-          for (const portion of p.split("/")) {
-            const c = portion.indexOf("[");
-            if (c !== -1 && c < portion.lastIndexOf(mark)) {
-              return this.braceExpand();
-            }
-            if (!this.options.noext && inRepeatOrNegExt(portion, mark)) {
-              return this.braceExpand();
-            }
-          }
+        if (!r2) return this.braceExpand();
+        let a2 = G(i2, this.options);
+        for (let e3 of a2) for (let t3 of e3.split(`/`)) {
+          let e4 = t3.indexOf(`[`);
+          if (e4 !== -1 && e4 < t3.lastIndexOf(n2) || !this.options.noext && ia(t3, n2)) return this.braceExpand();
         }
-        this.#rangeMark = mark;
-        return set;
+        return this.#l = n2, a2;
       }
-      parse(pattern) {
-        assertValidPattern(pattern);
-        const options = this.options;
-        if (pattern === "**")
-          return GLOBSTAR;
-        if (pattern === "")
-          return "";
-        const { nocase, nocaseMagicOnly, noext = false, dot, normalize: normalize3 } = options;
-        const rangeMark = this.#rangeMark;
-        const lit2 = rangeMark && pattern.includes(rangeMark) ? void 0 : literal(pattern, noext);
-        if (lit2 !== void 0 && !(nocase && !nocaseMagicOnly && pattern.toUpperCase() !== pattern.toLowerCase())) {
-          return this.#norm(lit2);
-        }
-        if (this.#pending)
-          return PENDING;
-        let m = this.#matchers.get(pattern);
-        if (!m) {
-          if (!noext)
-            assertValidExtglobs(pattern);
-          m = new Matcher(pattern, {
-            nocase,
-            noext,
-            dot,
-            normalize: normalize3,
-            ...rangeMark && { rangeMark }
-          });
-          this.#matchers.set(pattern, m);
-        }
-        return m;
+      #O(e2) {
+        let t2 = this.#l;
+        return t2 && e2.includes(t2) ? void 0 : sa(e2, !!this.options.noext);
       }
-      #slashSplit(p) {
-        if (this.preserveMultipleSlashes) {
-          return p.split("/");
-        } else if (this.isWindows && /^\/\/[^/]+/.test(p)) {
-          return ["", ...p.split(/\/+/)];
-        } else {
-          return p.split(/\/+/);
+      parse(e2) {
+        F(e2);
+        let t2 = this.options;
+        if (e2 === `**`) return U;
+        if (e2 === ``) return ``;
+        let { nocase: n2, nocaseMagicOnly: r2, noext: i2 = false, dot: a2, normalize: o2 } = t2, s2 = this.#O(e2);
+        if (s2 !== void 0) {
+          let e3 = this.#d(s2);
+          if (!n2 || r2 || e3.toUpperCase() === e3.toLowerCase()) return e3;
         }
+        if (this.#c) return oo;
+        let c2 = this.#s.get(e2);
+        return c2 || (i2 || la(e2), c2 = new lr(e2, { nocase: n2, noext: i2, dot: a2, normalize: o2, ...this.#l && { rangeMark: this.#l } }), this.#s.set(e2, c2)), c2;
       }
-      match(f, partial = this.partial) {
-        if (this.comment) {
-          return false;
-        }
-        if (this.empty) {
-          return f === "";
-        }
-        if (f === "/" && partial) {
-          return true;
-        }
-        const options = this.options;
-        let split = this.#cachedSplit(f);
-        if (!split) {
-          if (!partial && !this.#form && (this.#endCheck || this.#literalCheck) && lastChecked !== f) {
-            lastChecked = f;
-            const can = this.#canMatch(f);
-            if (can === "no")
-              return options.flipNegate ? false : this.negate;
-            if (can === "yes")
-              return options.flipNegate ? true : !this.negate;
-          }
-          split = this.#split(f);
-        }
-        const ff = split.parts;
-        const resolved = this.#level2 ? split.resolved ??= this.#levelTwoFileOptimize(ff) : ff;
-        const set = this.set;
-        let filename = ff[ff.length - 1];
-        if (!filename) {
-          for (let i = ff.length - 2; !filename && i >= 0; i--) {
-            filename = ff[i];
-          }
-        }
-        for (let r = 0; r < set.length; r++) {
-          const pattern = set[r];
-          const shape = partial ? void 0 : this.#shapes[r];
-          const hit = shape === "base" ? portionMatch(pattern[0], filename) : shape ? this.#matchShape(resolved, pattern, shape) : options.matchBase && pattern.length === 1 ? this.#matchRow([filename], [filename], pattern, partial) : this.#matchRow(ff, resolved, pattern, partial);
-          if (hit) {
-            if (options.flipNegate) {
-              return true;
-            }
-            return !this.negate;
-          }
-        }
-        if (options.flipNegate) {
-          return false;
-        }
-        return this.negate;
+      #k(e2) {
+        return this.preserveMultipleSlashes ? e2.split(`/`) : this.isWindows && /^\/\/[^/]+/.test(e2) ? [``, ...e2.split(/\/+/)] : e2.split(/\/+/);
       }
-      static defaults(def) {
-        return minimatch.defaults(def).Minimatch;
+      match(e2, t2 = this.partial) {
+        if (this.comment) return false;
+        if (this.empty) return e2 === ``;
+        if (e2 === `/` && t2) return true;
+        let n2 = this.options, r2 = this.#_(e2);
+        if (!r2) {
+          if (!t2 && !this.#r && (this.#e || this.#t) && eo !== e2) {
+            eo = e2;
+            let t3 = this.#m(e2);
+            if (t3 === `no`) return !n2.flipNegate && this.negate;
+            if (t3 === `yes`) return n2.flipNegate ? true : !this.negate;
+          }
+          r2 = this.#v(e2);
+        }
+        let i2 = r2.parts, a2 = this.#n ? r2.resolved ??= this.#b(i2) : i2, o2 = this.set, s2 = i2[i2.length - 1];
+        if (!s2) for (let e3 = i2.length - 2; !s2 && e3 >= 0; e3--) s2 = i2[e3];
+        for (let e3 = 0; e3 < o2.length; e3++) {
+          let r3 = o2[e3], c2 = t2 ? void 0 : this.#a[e3];
+          if (!t2 && r3.length === 1 && r3[0] === `` ? a2.length === 1 && a2[0] === `` : c2 === `base` ? q(r3[0], s2) : c2 ? this.#h(a2, r3, c2) : n2.matchBase && r3.length === 1 ? this.#S([s2], [s2], r3, t2) : this.#S(i2, a2, r3, t2)) return n2.flipNegate ? true : !this.negate;
+        }
+        return !n2.flipNegate && this.negate;
+      }
+      static defaults(e2) {
+        return R.defaults(e2).Minimatch;
       }
     };
-    minimatch.Minimatch = Minimatch;
-    minimatch.escape = escape;
-    minimatch.unescape = unescape;
+    R.Minimatch = $, R.escape = ur, R.unescape = dr;
   }
 });
 
@@ -5386,7 +4247,7 @@ function normalizeError(value) {
   try {
     const ErrorConstructor = name === "RuntimeError" ? _WebAssembly?.RuntimeError ?? Error : Error;
     error = new ErrorConstructor(message);
-  } catch (_) {
+  } catch (_2) {
     error = new Error(message);
   }
   error.name = name;
@@ -5471,11 +4332,11 @@ function deserializeErrorFromBuffer(sab) {
 function isSharedArrayBuffer(value) {
   return typeof SharedArrayBuffer === "function" && value instanceof SharedArrayBuffer || Object.prototype.toString.call(value) === "[object SharedArrayBuffer]";
 }
-function isTrapError(e) {
+function isTrapError(e2) {
   try {
-    return e instanceof _WebAssembly.RuntimeError || e?.name === "RuntimeError";
-  } catch (_) {
-    return e?.name === "RuntimeError";
+    return e2 instanceof _WebAssembly.RuntimeError || e2?.name === "RuntimeError";
+  } catch (_2) {
+    return e2?.name === "RuntimeError";
   }
 }
 function createMessage(type, payload) {
@@ -5538,8 +4399,8 @@ function createInstanceProxy(instance, memory) {
       "setPrototypeOf"
     ];
     const handler2 = {};
-    for (let i = 0; i < handlers.length; i++) {
-      const name = handlers[i];
+    for (let i2 = 0; i2 < handlers.length; i2++) {
+      const name = handlers[i2];
       handler2[name] = function() {
         const args = Array.prototype.slice.call(arguments, 1);
         args.unshift(target);
@@ -5552,33 +4413,33 @@ function createInstanceProxy(instance, memory) {
   const _initialize = () => {
   };
   const _start = () => 0;
-  handler.get = function(_target, p, receiver) {
-    if (p === "memory") {
-      return (typeof memory === "function" ? memory() : memory) ?? Reflect.get(originalExports, p, receiver);
+  handler.get = function(_target, p2, receiver) {
+    if (p2 === "memory") {
+      return (typeof memory === "function" ? memory() : memory) ?? Reflect.get(originalExports, p2, receiver);
     }
-    if (p === "_initialize") {
-      return p in originalExports ? _initialize : void 0;
+    if (p2 === "_initialize") {
+      return p2 in originalExports ? _initialize : void 0;
     }
-    if (p === "_start") {
-      return p in originalExports ? _start : void 0;
+    if (p2 === "_start") {
+      return p2 in originalExports ? _start : void 0;
     }
-    return Reflect.get(originalExports, p, receiver);
+    return Reflect.get(originalExports, p2, receiver);
   };
-  handler.has = function(_target, p) {
-    if (p === "memory")
+  handler.has = function(_target, p2) {
+    if (p2 === "memory")
       return true;
-    return Reflect.has(originalExports, p);
+    return Reflect.has(originalExports, p2);
   };
   const exportsProxy = new Proxy(/* @__PURE__ */ Object.create(null), handler);
   return new Proxy(instance, {
-    get(target, p, receiver) {
-      if (p === "exports") {
+    get(target, p2, receiver) {
+      if (p2 === "exports") {
         return exportsProxy;
       }
-      if (p === kIsProxy) {
+      if (p2 === kIsProxy) {
         return true;
       }
-      return Reflect.get(target, p, receiver);
+      return Reflect.get(target, p2, receiver);
     }
   });
 }
@@ -5588,7 +4449,7 @@ function isConclusivelySharedArrayBuffer(buffer) {
   try {
     sharedArrayBufferByteLength.call(buffer);
     return true;
-  } catch (_) {
+  } catch (_2) {
     return false;
   }
 }
@@ -5638,14 +4499,14 @@ function patchWasiInstance(wasiThreads, wasi) {
 }
 function getWasiSymbol(wasi, description) {
   const symbols = Object.getOwnPropertySymbols(wasi);
-  const selectDescription = (description2) => (s) => {
-    if (s.description) {
-      return s.description === description2;
+  const selectDescription = (description2) => (s2) => {
+    if (s2.description) {
+      return s2.description === description2;
     }
-    return s.toString() === `Symbol(${description2})`;
+    return s2.toString() === `Symbol(${description2})`;
   };
   if (Array.isArray(description)) {
-    return description.map((d) => symbols.filter(selectDescription(d))[0]);
+    return description.map((d2) => symbols.filter(selectDescription(d2))[0]);
   }
   return symbols.filter(selectDescription(description))[0];
 }
@@ -5724,18 +4585,18 @@ var init_wasi_threads = __esm({
       }
       loadWasmModuleToAllWorkers() {
         const promises = Array(this.unusedWorkers.length);
-        for (let i = 0; i < this.unusedWorkers.length; ++i) {
-          const worker = this.unusedWorkers[i];
+        for (let i2 = 0; i2 < this.unusedWorkers.length; ++i2) {
+          const worker = this.unusedWorkers[i2];
           if (ENVIRONMENT_IS_NODE)
             worker.ref();
-          promises[i] = this.loadWasmModuleToWorker(worker).then((w) => {
+          promises[i2] = this.loadWasmModuleToWorker(worker).then((w2) => {
             if (ENVIRONMENT_IS_NODE)
               worker.unref();
-            return w;
-          }, (e) => {
+            return w2;
+          }, (e2) => {
             if (ENVIRONMENT_IS_NODE)
               worker.unref();
-            throw e;
+            throw e2;
           });
         }
         return Promise.all(promises).catch((err) => {
@@ -5803,14 +4664,14 @@ var init_wasi_threads = __esm({
         const beforeLoad = this._beforeLoad;
         const _this = this;
         worker.whenLoaded = new Promise((resolve4, reject) => {
-          const handleError2 = function(e) {
+          const handleError2 = function(e2) {
             if (_this.expectedTerminations.has(worker))
               return;
             let message = "worker sent an error!";
             if (worker.__emnapi_tid !== void 0) {
               message = "worker (tid = " + worker.__emnapi_tid + ") sent an error!";
             }
-            const error = normalizeError(e);
+            const error = normalizeError(e2);
             if (error.message) {
               err(message + " " + error.message);
             } else {
@@ -5856,13 +4717,13 @@ var init_wasi_threads = __esm({
               }
             }
           };
-          worker.onmessage = (e) => {
-            handleMessage(e.data);
-            this.fireMessageEvent(worker, e);
+          worker.onmessage = (e2) => {
+            handleMessage(e2.data);
+            this.fireMessageEvent(worker, e2);
           };
           worker.onerror = handleError2;
-          worker.onmessageerror = (e) => {
-            handleError2(normalizeError(e));
+          worker.onmessageerror = (e2) => {
+            handleError2(normalizeError(e2));
           };
           if (ENVIRONMENT_IS_NODE) {
             worker.on("message", function(data) {
@@ -5870,11 +4731,11 @@ var init_wasi_threads = __esm({
                 data
               });
             });
-            worker.on("error", function(e) {
-              worker.onerror?.(e);
+            worker.on("error", function(e2) {
+              worker.onerror?.(e2);
             });
-            worker.on("messageerror", function(e) {
-              handleError2(normalizeError(e));
+            worker.on("messageerror", function(e2) {
+              handleError2(normalizeError(e2));
             });
             worker.on("exit", function(code2) {
               if (!_this.expectedTerminations.has(worker)) {
@@ -5981,9 +4842,9 @@ var init_wasi_threads = __esm({
         worker.terminate();
         this.messageEvents.get(worker)?.clear();
         this.messageEvents.delete(worker);
-        worker.onmessage = (e) => {
-          if (e.data.__emnapi__) {
-            const type = e.data.__emnapi__.type;
+        worker.onmessage = (e2) => {
+          if (e2.data.__emnapi__) {
+            const type = e2.data.__emnapi__.type;
             if (type === "loaded")
               return;
             const err = this.printErr;
@@ -6021,16 +4882,16 @@ var init_wasi_threads = __esm({
           listeners?.delete(onMessage);
         };
       }
-      fireMessageEvent(worker, e) {
+      fireMessageEvent(worker, e2) {
         const listeners = this.messageEvents.get(worker);
         if (!listeners)
           return;
         const err = this.printErr;
         listeners.forEach((listener) => {
           try {
-            listener(e);
-          } catch (e2) {
-            err(e2.stack);
+            listener(e2);
+          } catch (e3) {
+            err(e3.stack);
           }
         });
       }
@@ -6156,22 +5017,22 @@ var init_wasi_threads = __esm({
               } else {
                 Atomics.wait(sab, 0, 0);
               }
-              const r = Atomics.load(sab, 0);
-              if (r > 1) {
+              const r2 = Atomics.load(sab, 0);
+              if (r2 > 1) {
                 throw deserizeErrorFromBuffer(sab.buffer);
               }
             }
-          } catch (e) {
+          } catch (e2) {
             if (worker !== void 0 && tid !== void 0) {
               try {
                 PThread.cleanThread(worker, tid, true);
-              } catch (_) {
+              } catch (_2) {
               }
             }
             Atomics.store(struct, 0, 1);
             Atomics.store(struct, 1, EAGAIN);
             Atomics.notify(struct, 1);
-            PThread?.printErr(e.stack);
+            PThread?.printErr(e2.stack);
             if (isNewABI) {
               return 1;
             }
@@ -6234,7 +5095,7 @@ var init_wasi_threads = __esm({
             try {
               const kStarted2 = getWasiSymbol(wasi, "kStarted");
               wasi[kStarted2] = false;
-            } catch (_) {
+            } catch (_2) {
             }
           } else {
             setupInstance(wasi, instance);
@@ -6282,15 +5143,15 @@ var init_wasi_threads = __esm({
         }
         throw new Error("ThreadMessageHandler.prototype.instantiate is not implemented");
       }
-      handle(e) {
-        if (e?.data?.__emnapi__) {
-          const type = e.data.__emnapi__.type;
-          const payload = e.data.__emnapi__.payload;
+      handle(e2) {
+        if (e2?.data?.__emnapi__) {
+          const type = e2.data.__emnapi__.type;
+          const payload = e2.data.__emnapi__.payload;
           try {
             if (type === "load") {
               this._load(payload);
             } else if (type === "start") {
-              this.handleAfterLoad(e, () => {
+              this.handleAfterLoad(e2, () => {
                 this._start(payload);
               });
             }
@@ -6371,8 +5232,8 @@ var init_wasi_threads = __esm({
         postMessage2(createMessage("loaded", {}));
         const messages = this.messagesBeforeLoad;
         this.messagesBeforeLoad = [];
-        for (let i = 0; i < messages.length; i++) {
-          const data = messages[i];
+        for (let i2 = 0; i2 < messages.length; i2++) {
+          const data = messages[i2];
           this.handle({ data });
         }
       }
@@ -6384,11 +5245,11 @@ var init_wasi_threads = __esm({
           return false;
         });
       }
-      handleAfterLoad(e, f) {
+      handleAfterLoad(e2, f2) {
         if (this.instance !== void 0) {
-          f.call(this, e);
+          f2.call(this, e2);
         } else {
-          this.messagesBeforeLoad.push(e.data);
+          this.messagesBeforeLoad.push(e2.data);
         }
       }
       beforeReportError(_error, _type, _tid) {
@@ -6404,7 +5265,7 @@ var init_wasi_threads = __esm({
               phase,
               tid
             }));
-          } catch (_) {
+          } catch (_2) {
           }
         };
         if (ENVIRONMENT_IS_NODE) {
@@ -6452,7 +5313,7 @@ function load(wasmInput, imports) {
     if (typeof then === "function") {
       return then.call(wasmInput, (input) => load(input, imports));
     }
-  } catch (_) {
+  } catch (_2) {
   }
   if (wasmInput instanceof ArrayBuffer || ArrayBuffer.isView(wasmInput)) {
     return _WebAssembly2.instantiate(wasmInput, imports);
@@ -6480,7 +5341,7 @@ function load(wasmInput, imports) {
         return _WebAssembly2.instantiateStreaming(fetch(wasmInput), imports).catch(() => {
           return load(fetch(wasmInput), imports);
         });
-      } catch (_) {
+      } catch (_2) {
         return load(fetch(wasmInput), imports);
       }
     } else {
@@ -6509,8 +5370,8 @@ function loadSync(wasmInput, imports) {
 function createNapiModule(options) {
   var napiModule = (function() {
     function uleb128EncodeWithLen(arr) {
-      const n = arr.length;
-      return [n % 128 | 128, n >> 7, ...arr];
+      const n2 = arr.length;
+      return [n2 % 128 | 128, n2 >> 7, ...arr];
     }
     function sigToWasmTypes(sig) {
       const typeNames = {
@@ -6525,8 +5386,8 @@ function createNapiModule(options) {
         parameters: [],
         results: sig[0] === "v" ? [] : [typeNames[sig[0]]]
       };
-      for (let i = 1; i < sig.length; ++i) {
-        type.parameters.push(typeNames[sig[i]]);
+      for (let i2 = 1; i2 < sig.length; ++i2) {
+        type.parameters.push(typeNames[sig[i2]]);
       }
       return type;
     }
@@ -6621,10 +5482,10 @@ function createNapiModule(options) {
     }
     function updateTableMap(offset, count2) {
       if (functionsInTableMap) {
-        for (let i = offset; i < offset + count2; i++) {
-          const item = getWasmTableEntry(i);
+        for (let i2 = offset; i2 < offset + count2; i2++) {
+          const item = getWasmTableEntry(i2);
           if (item) {
-            functionsInTableMap.set(item, i);
+            functionsInTableMap.set(item, i2);
           }
         }
       }
@@ -6768,7 +5629,7 @@ function createNapiModule(options) {
             delete napiModule2.envObject;
             return napiModule2.exports;
           }
-          const find = Object.keys(instance.exports).filter((k) => k.startsWith("node_register_module_v"));
+          const find = Object.keys(instance.exports).filter((k2) => k2.startsWith("node_register_module_v"));
           if (find.length > 0) {
             throw new Error(`The module${napiModule2.filename ? ` '${napiModule2.filename}'` : ""}
     was compiled against a different Node.js version using
@@ -6814,9 +5675,9 @@ function createNapiModule(options) {
               const napiValue = napi_register_wasm_v1(env, exportsHandle);
               napiModule2.exports = !napiValue ? exports2 : emnapiCtx.jsValueFromNapiValue(napiValue);
             });
-          } catch (e) {
-            if (e !== "unwind") {
-              throw e;
+          } catch (e2) {
+            if (e2 !== "unwind") {
+              throw e2;
             }
           } finally {
             emnapiCtx.closeScope(envObject, scope);
@@ -6892,8 +5753,8 @@ function createNapiModule(options) {
         return false;
       if (worker._emnapiSendListener)
         return true;
-      const handler = function(e) {
-        const data = ENVIRONMENT_IS_NODE2 ? e : e.data;
+      const handler = function(e2) {
+        const data = ENVIRONMENT_IS_NODE2 ? e2 : e2.data;
         const __emnapi__ = data.__emnapi__;
         if (__emnapi__ && __emnapi__.type === "async-send") {
           if (ENVIRONMENT_IS_PTHREAD) {
@@ -7014,7 +5875,7 @@ function createNapiModule(options) {
       major >>>= 0;
       minor >>>= 0;
       patch >>>= 0;
-      const versions = typeof process === "object" && process !== null && typeof process.versions === "object" && process.versions !== null && typeof process.versions.node === "string" ? process.versions.node.split(".").map((n) => Number(n)) : [0, 0, 0];
+      const versions = typeof process === "object" && process !== null && typeof process.versions === "object" && process.versions !== null && typeof process.versions.node === "string" ? process.versions.node.split(".").map((n2) => Number(n2)) : [0, 0, 0];
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
       GET_HEAP_DATA_VIEW().setUint32(major, versions[0], true);
       GET_HEAP_DATA_VIEW().setUint32(minor, versions[1], true);
@@ -7167,24 +6028,24 @@ function createNapiModule(options) {
       };
     });
     uvThreadpoolReady.ready = false;
-    function _emnapi_after_uvthreadpool_ready(callback2, q, type) {
+    function _emnapi_after_uvthreadpool_ready(callback2, q2, type) {
       if (uvThreadpoolReady.ready) {
-        wasmTable.get(callback2)(q, type);
+        wasmTable.get(callback2)(q2, type);
       } else {
         uvThreadpoolReady.then(() => {
-          wasmTable.get(callback2)(q, type);
+          wasmTable.get(callback2)(q2, type);
         });
       }
     }
     function _emnapi_tell_js_uvthreadpool(threads, size) {
-      const p = [];
+      const p2 = [];
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      for (let i = 0; i < size; i++) {
-        const pthreadPtr = GET_HEAP_DATA_VIEW().getUint32(threads + i * 4, true);
+      for (let i2 = 0; i2 < size; i2++) {
+        const pthreadPtr = GET_HEAP_DATA_VIEW().getUint32(threads + i2 * 4, true);
         const worker = emnapiGetWorkerByPthreadPtr(pthreadPtr);
-        p.push(new Promise((resolve4) => {
-          const handler = function(e) {
-            const data = ENVIRONMENT_IS_NODE2 ? e : e.data;
+        p2.push(new Promise((resolve4) => {
+          const handler = function(e2) {
+            const data = ENVIRONMENT_IS_NODE2 ? e2 : e2.data;
             const __emnapi__ = data.__emnapi__;
             if (__emnapi__ && __emnapi__.type === "async-thread-ready") {
               resolve4();
@@ -7205,7 +6066,7 @@ function createNapiModule(options) {
           }
         }));
       }
-      Promise.all(p).then(uvThreadpoolReadyResolve);
+      Promise.all(p2).then(uvThreadpoolReadyResolve);
     }
     function _emnapi_emit_async_thread_ready() {
       if (!ENVIRONMENT_IS_PTHREAD)
@@ -7329,14 +6190,14 @@ function createNapiModule(options) {
           try {
             sharedArrayBuffer.byteLength.call(value);
             return true;
-          } catch (_) {
+          } catch (_2) {
             return false;
           }
         }
         try {
           emnapiExternalMemory.intrinsics.arrayBuffer.byteLength.call(value);
           return false;
-        } catch (_) {
+        } catch (_2) {
         }
         return Object.prototype.toString.call(value) === "[object SharedArrayBuffer]";
       },
@@ -7344,7 +6205,7 @@ function createNapiModule(options) {
         if (emnapiExternalMemory.bufferByteLength(arrayBuffer) === 0) {
           try {
             new Uint8Array(arrayBuffer);
-          } catch (_) {
+          } catch (_2) {
             return true;
           }
         }
@@ -7640,11 +6501,11 @@ function createNapiModule(options) {
               return String.fromCharCode.apply(null, bytes);
             }
             const chunks = [];
-            let i = 0;
+            let i2 = 0;
             let len = 0;
-            for (; i < bytes.length; i += len) {
-              len = Math.min(4096, bytes.length - i);
-              chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + len)));
+            for (; i2 < bytes.length; i2 += len) {
+              len = Math.min(4096, bytes.length - i2);
+              chunks.push(String.fromCharCode.apply(null, bytes.subarray(i2, i2 + len)));
             }
             return chunks.join("");
           }
@@ -7654,17 +6515,17 @@ function createNapiModule(options) {
         emnapiString.utf16Decoder = utf16Decoder;
       },
       lengthBytesUTF8(str2) {
-        let c;
+        let c2;
         let len = 0;
-        for (let i = 0; i < str2.length; ++i) {
-          c = str2.charCodeAt(i);
-          if (c <= 127) {
+        for (let i2 = 0; i2 < str2.length; ++i2) {
+          c2 = str2.charCodeAt(i2);
+          if (c2 <= 127) {
             len++;
-          } else if (c <= 2047) {
+          } else if (c2 <= 2047) {
             len += 2;
-          } else if (c >= 55296 && c <= 57343) {
+          } else if (c2 >= 55296 && c2 <= 57343) {
             len += 4;
-            ++i;
+            ++i2;
           } else {
             len += 3;
           }
@@ -7724,34 +6585,34 @@ function createNapiModule(options) {
         }
         var startIdx = outIdx;
         var endIdx = outIdx + maxBytesToWrite - 1;
-        for (var i = 0; i < str2.length; ++i) {
-          var u = str2.charCodeAt(i);
-          if (u >= 55296 && u <= 57343) {
-            var u1 = str2.charCodeAt(++i);
-            u = 65536 + ((u & 1023) << 10) | u1 & 1023;
+        for (var i2 = 0; i2 < str2.length; ++i2) {
+          var u2 = str2.charCodeAt(i2);
+          if (u2 >= 55296 && u2 <= 57343) {
+            var u1 = str2.charCodeAt(++i2);
+            u2 = 65536 + ((u2 & 1023) << 10) | u1 & 1023;
           }
-          if (u <= 127) {
+          if (u2 <= 127) {
             if (outIdx >= endIdx)
               break;
-            HEAPU8[outIdx++] = u;
-          } else if (u <= 2047) {
+            HEAPU8[outIdx++] = u2;
+          } else if (u2 <= 2047) {
             if (outIdx + 1 >= endIdx)
               break;
-            HEAPU8[outIdx++] = 192 | u >> 6;
-            HEAPU8[outIdx++] = 128 | u & 63;
-          } else if (u <= 65535) {
+            HEAPU8[outIdx++] = 192 | u2 >> 6;
+            HEAPU8[outIdx++] = 128 | u2 & 63;
+          } else if (u2 <= 65535) {
             if (outIdx + 2 >= endIdx)
               break;
-            HEAPU8[outIdx++] = 224 | u >> 12;
-            HEAPU8[outIdx++] = 128 | u >> 6 & 63;
-            HEAPU8[outIdx++] = 128 | u & 63;
+            HEAPU8[outIdx++] = 224 | u2 >> 12;
+            HEAPU8[outIdx++] = 128 | u2 >> 6 & 63;
+            HEAPU8[outIdx++] = 128 | u2 & 63;
           } else {
             if (outIdx + 3 >= endIdx)
               break;
-            HEAPU8[outIdx++] = 240 | u >> 18;
-            HEAPU8[outIdx++] = 128 | u >> 12 & 63;
-            HEAPU8[outIdx++] = 128 | u >> 6 & 63;
-            HEAPU8[outIdx++] = 128 | u & 63;
+            HEAPU8[outIdx++] = 240 | u2 >> 18;
+            HEAPU8[outIdx++] = 128 | u2 >> 12 & 63;
+            HEAPU8[outIdx++] = 128 | u2 >> 6 & 63;
+            HEAPU8[outIdx++] = 128 | u2 & 63;
           }
         }
         HEAPU8[outIdx] = 0;
@@ -7788,8 +6649,8 @@ function createNapiModule(options) {
         var startPtr = outPtr;
         var numCharsToWrite = maxBytesToWrite < str2.length * 2 ? maxBytesToWrite / 2 : str2.length;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        for (var i = 0; i < numCharsToWrite; ++i) {
-          var codeUnit = str2.charCodeAt(i);
+        for (var i2 = 0; i2 < numCharsToWrite; ++i2) {
+          var codeUnit = str2.charCodeAt(i2);
           GET_HEAP_DATA_VIEW().setInt16(outPtr, codeUnit, true);
           outPtr += 2;
         }
@@ -7926,9 +6787,9 @@ function createNapiModule(options) {
           );
         }
         result >>>= 0;
-        const v = jsValue.length >>> 0;
+        const v2 = jsValue.length >>> 0;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+        GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -7958,8 +6819,8 @@ function createNapiModule(options) {
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
       if (data) {
         data >>>= 0;
-        const p = emnapiExternalMemory.getArrayBufferPointer(jsValue, true).address;
-        GET_HEAP_DATA_VIEW().setUint32(data, p, true);
+        const p2 = emnapiExternalMemory.getArrayBufferPointer(jsValue, true).address;
+        GET_HEAP_DATA_VIEW().setUint32(data, p2, true);
       }
       if (byte_length) {
         byte_length >>>= 0;
@@ -7995,17 +6856,17 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
         const type = typeof obj;
-        let v;
+        let v2;
         try {
-          v = type === "object" && obj !== null || type === "function" ? obj : Object(obj);
-        } catch (_) {
+          v2 = type === "object" && obj !== null || type === "function" ? obj : Object(obj);
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
           );
         }
         const val = emnapiCtx.jsValueFromNapiValue(value);
-        Object.setPrototypeOf(v, val);
+        Object.setPrototypeOf(v2, val);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -8047,19 +6908,19 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
         const type = typeof jsValue;
-        let v;
+        let v2;
         try {
-          v = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
-        } catch (_) {
+          v2 = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
           );
         }
         result >>>= 0;
-        const p = emnapiCtx.napiValueFromJsValue(Object.getPrototypeOf(v));
+        const p2 = emnapiCtx.napiValueFromJsValue(Object.getPrototypeOf(v2));
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setUint32(result, p, true);
+        GET_HEAP_DATA_VIEW().setUint32(result, p2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -8086,47 +6947,47 @@ function createNapiModule(options) {
           /* napi_status.napi_invalid_arg */
         );
       }
-      let v = jsValue;
+      let v2 = jsValue;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
       if (type) {
         type >>>= 0;
-        let t;
-        switch (emnapiExternalMemory.intrinsics.typedArray.tag.call(v)) {
+        let t2;
+        switch (emnapiExternalMemory.intrinsics.typedArray.tag.call(v2)) {
           case "Int8Array":
-            t = 0;
+            t2 = 0;
             break;
           case "Uint8Array":
-            t = 1;
+            t2 = 1;
             break;
           case "Uint8ClampedArray":
-            t = 2;
+            t2 = 2;
             break;
           case "Int16Array":
-            t = 3;
+            t2 = 3;
             break;
           case "Uint16Array":
-            t = 4;
+            t2 = 4;
             break;
           case "Int32Array":
-            t = 5;
+            t2 = 5;
             break;
           case "Uint32Array":
-            t = 6;
+            t2 = 6;
             break;
           case "Float16Array":
-            t = 11;
+            t2 = 11;
             break;
           case "Float32Array":
-            t = 7;
+            t2 = 7;
             break;
           case "Float64Array":
-            t = 8;
+            t2 = 8;
             break;
           case "BigInt64Array":
-            t = 9;
+            t2 = 9;
             break;
           case "BigUint64Array":
-            t = 10;
+            t2 = 10;
             break;
           default:
             return envObject.setLastError(
@@ -8134,31 +6995,31 @@ function createNapiModule(options) {
               /* napi_status.napi_generic_failure */
             );
         }
-        GET_HEAP_DATA_VIEW().setInt32(type, t, true);
+        GET_HEAP_DATA_VIEW().setInt32(type, t2, true);
       }
-      v = emnapiExternalMemory.getOrUpdateMemoryView(v);
+      v2 = emnapiExternalMemory.getOrUpdateMemoryView(v2);
       if (length) {
         length >>>= 0;
-        const len = emnapiExternalMemory.viewLength(v);
+        const len = emnapiExternalMemory.viewLength(v2);
         GET_HEAP_DATA_VIEW().setUint32(length, len, true);
       }
       if (data || arraybuffer) {
         if (data) {
           data >>>= 0;
-          const vp = emnapiExternalMemory.getViewPointer(v, true);
-          v = vp.view;
-          const p = vp.address;
-          GET_HEAP_DATA_VIEW().setUint32(data, p, true);
+          const vp = emnapiExternalMemory.getViewPointer(v2, true);
+          v2 = vp.view;
+          const p2 = vp.address;
+          GET_HEAP_DATA_VIEW().setUint32(data, p2, true);
         }
         if (arraybuffer) {
           arraybuffer >>>= 0;
-          const ab = emnapiCtx.napiValueFromJsValue(emnapiExternalMemory.viewBuffer(v));
+          const ab = emnapiCtx.napiValueFromJsValue(emnapiExternalMemory.viewBuffer(v2));
           GET_HEAP_DATA_VIEW().setUint32(arraybuffer, ab, true);
         }
       }
       if (byte_offset) {
         byte_offset >>>= 0;
-        const offset = emnapiExternalMemory.viewByteOffset(v);
+        const offset = emnapiExternalMemory.viewByteOffset(v2);
         GET_HEAP_DATA_VIEW().setUint32(byte_offset, offset, true);
       }
       return envObject.clearLastError();
@@ -8203,36 +7064,36 @@ function createNapiModule(options) {
           /* napi_status.napi_invalid_arg */
         );
       }
-      let v = emnapiExternalMemory.getOrUpdateMemoryView(jsValue);
+      let v2 = emnapiExternalMemory.getOrUpdateMemoryView(jsValue);
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
       if (byte_length) {
         byte_length >>>= 0;
-        const len = emnapiExternalMemory.viewLength(v);
+        const len = emnapiExternalMemory.viewLength(v2);
         GET_HEAP_DATA_VIEW().setUint32(byte_length, len, true);
       }
       if (data || arraybuffer) {
         if (data) {
           data >>>= 0;
-          const vp = emnapiExternalMemory.getViewPointer(v, true);
-          v = vp.view;
-          const p = vp.address;
-          GET_HEAP_DATA_VIEW().setUint32(data, p, true);
+          const vp = emnapiExternalMemory.getViewPointer(v2, true);
+          v2 = vp.view;
+          const p2 = vp.address;
+          GET_HEAP_DATA_VIEW().setUint32(data, p2, true);
         }
         if (arraybuffer) {
           arraybuffer >>>= 0;
-          const ab = emnapiCtx.napiValueFromJsValue(emnapiExternalMemory.viewBuffer(v));
+          const ab = emnapiCtx.napiValueFromJsValue(emnapiExternalMemory.viewBuffer(v2));
           GET_HEAP_DATA_VIEW().setUint32(arraybuffer, ab, true);
         }
       }
       if (byte_offset) {
         byte_offset >>>= 0;
-        const offset = emnapiExternalMemory.viewByteOffset(v);
+        const offset = emnapiExternalMemory.viewByteOffset(v2);
         GET_HEAP_DATA_VIEW().setUint32(byte_offset, offset, true);
       }
       return envObject.clearLastError();
     }
     function napi_get_date_value(env, value, result) {
-      let v;
+      let v2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -8267,9 +7128,9 @@ function createNapiModule(options) {
           );
         }
         result >>>= 0;
-        v = jsValue.valueOf();
+        v2 = jsValue.valueOf();
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setFloat64(result, v, true);
+        GET_HEAP_DATA_VIEW().setFloat64(result, v2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -8302,9 +7163,9 @@ function createNapiModule(options) {
         );
       }
       result >>>= 0;
-      const r = jsValue ? 1 : 0;
+      const r2 = jsValue ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_get_value_double(env, value, result) {
@@ -8330,9 +7191,9 @@ function createNapiModule(options) {
         );
       }
       result >>>= 0;
-      const r = jsValue;
+      const r2 = jsValue;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setFloat64(result, r, true);
+      GET_HEAP_DATA_VIEW().setFloat64(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_get_value_bigint_int64(env, value, result, lossless) {
@@ -8483,12 +7344,12 @@ function createNapiModule(options) {
           );
         bigintValue = magnitude;
         const len = Math.min(word_count_int, wordCount);
-        for (let i = 0; i < len; i++) {
+        for (let i2 = 0; i2 < len; i2++) {
           const uint64 = BigInt.asUintN(64, bigintValue);
           const low = Number(uint64 & BigInt(4294967295));
           const high = Number(uint64 >> BigInt(32));
-          GET_HEAP_DATA_VIEW().setUint32(words + i * 8, low, true);
-          GET_HEAP_DATA_VIEW().setUint32(words + (i * 8 + 4), high, true);
+          GET_HEAP_DATA_VIEW().setUint32(words + i2 * 8, low, true);
+          GET_HEAP_DATA_VIEW().setUint32(words + (i2 * 8 + 4), high, true);
           bigintValue = bigintValue >> BigInt(64);
         }
         GET_HEAP_DATA_VIEW().setInt32(sign_bit, isMinus ? 1 : 0, true);
@@ -8519,9 +7380,9 @@ function createNapiModule(options) {
         );
       }
       result >>>= 0;
-      const p = emnapiCtx.getExternalValue(jsValue);
+      const p2 = emnapiCtx.getExternalValue(jsValue);
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setUint32(result, p, true);
+      GET_HEAP_DATA_VIEW().setUint32(result, p2, true);
       return envObject.clearLastError();
     }
     function napi_get_value_int32(env, value, result) {
@@ -8547,9 +7408,9 @@ function createNapiModule(options) {
         );
       }
       result >>>= 0;
-      const v = jsValue | 0;
+      const v2 = jsValue | 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt32(result, v, true);
+      GET_HEAP_DATA_VIEW().setInt32(result, v2, true);
       return envObject.clearLastError();
     }
     function napi_get_value_int64(env, value, result) {
@@ -8624,10 +7485,10 @@ function createNapiModule(options) {
         GET_HEAP_DATA_VIEW().setUint32(result, jsValue.length, true);
       } else if (buf_size !== 0) {
         const copied = Math.min(jsValue.length, buf_size - 1);
-        let v;
-        for (let i = 0; i < copied; ++i) {
-          v = jsValue.charCodeAt(i) & 255;
-          GET_HEAP_DATA_VIEW().setUint8(buf + i, v, true);
+        let v2;
+        for (let i2 = 0; i2 < copied; ++i2) {
+          v2 = jsValue.charCodeAt(i2) & 255;
+          GET_HEAP_DATA_VIEW().setUint8(buf + i2, v2, true);
         }
         GET_HEAP_DATA_VIEW().setUint8(buf + copied, 0, true);
         if (result) {
@@ -8740,9 +7601,9 @@ function createNapiModule(options) {
         );
       }
       result >>>= 0;
-      const v = jsValue >>> 0;
+      const v2 = jsValue >>> 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+      GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
       return envObject.clearLastError();
     }
     var convert2cMod = /* @__PURE__ */ Object.freeze({
@@ -8779,9 +7640,9 @@ function createNapiModule(options) {
           /* napi_status.napi_invalid_arg */
         );
       result >>>= 0;
-      const v = emnapiCtx.napiValueFromJsValue(value);
+      const v2 = emnapiCtx.napiValueFromJsValue(value);
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+      GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
       return envObject.clearLastError();
     }
     function napi_create_uint32(env, value, result) {
@@ -8795,9 +7656,9 @@ function createNapiModule(options) {
           /* napi_status.napi_invalid_arg */
         );
       result >>>= 0;
-      const v = emnapiCtx.napiValueFromJsValue(value >>> 0);
+      const v2 = emnapiCtx.napiValueFromJsValue(value >>> 0);
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+      GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
       return envObject.clearLastError();
     }
     function napi_create_int64(env, low, high, result) {
@@ -8829,14 +7690,14 @@ function createNapiModule(options) {
           /* napi_status.napi_invalid_arg */
         );
       result >>>= 0;
-      const v = emnapiCtx.napiValueFromJsValue(value);
+      const v2 = emnapiCtx.napiValueFromJsValue(value);
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+      GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
       return envObject.clearLastError();
     }
     function napi_create_string_latin1(env, str2, length, result) {
       return emnapiString.newString(env, str2, length, result, (str3, autoLength, sizeLength) => {
-        return emnapiString.encode(str3, autoLength, sizeLength, (c) => String.fromCharCode(c));
+        return emnapiString.encode(str3, autoLength, sizeLength, (c2) => String.fromCharCode(c2));
       });
     }
     function napi_create_string_utf16(env, str2, length, result) {
@@ -8913,7 +7774,7 @@ function createNapiModule(options) {
       return envObject.clearLastError();
     }
     function napi_create_bigint_words(env, sign_bit, word_count, words, result) {
-      let v, i;
+      let v2, i2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -8955,8 +7816,8 @@ function createNapiModule(options) {
         }
         let value = BigInt(0);
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        for (i = word_count; i > 0; --i) {
-          const wordIndex = i - 1;
+        for (i2 = word_count; i2 > 0; --i2) {
+          const wordIndex = i2 - 1;
           const low = GET_HEAP_DATA_VIEW().getUint32(words + wordIndex * 8, true);
           const high = GET_HEAP_DATA_VIEW().getUint32(words + (wordIndex * 8 + 4), true);
           const wordi = BigInt(low) | BigInt(high) << BigInt(32);
@@ -8966,8 +7827,8 @@ function createNapiModule(options) {
           value = -value;
         }
         result >>>= 0;
-        v = emnapiCtx.napiValueFromJsValue(value);
-        GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+        v2 = emnapiCtx.napiValueFromJsValue(value);
+        GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -9101,14 +7962,14 @@ function createNapiModule(options) {
         if (handleResult.status !== 0) {
           return envObject.setLastError(handleResult.status);
         }
-        const v = handleResult.value;
-        if (envObject.getObjectBinding(v).wrapped !== 0) {
+        const v2 = handleResult.value;
+        if (envObject.getObjectBinding(v2).wrapped !== 0) {
           return envObject.setLastError(
             1
             /* napi_status.napi_invalid_arg */
           );
         }
-        const id = emnapiCtx.napiValueFromJsValue(v);
+        const id = emnapiCtx.napiValueFromJsValue(v2);
         let reference;
         if (result) {
           if (!finalize_cb)
@@ -9128,7 +7989,7 @@ function createNapiModule(options) {
             reference = emnapiCtx.createReferenceWithData(envObject, id, 0, 0, native_object);
           }
         }
-        envObject.getObjectBinding(v).wrapped = reference.id;
+        envObject.getObjectBinding(v2).wrapped = reference.id;
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -9255,11 +8116,11 @@ function createNapiModule(options) {
         const fresult = emnapiCreateFunction(envObject, utf8name, length, constructor, callback_data);
         if (fresult.status !== 0)
           return envObject.setLastError(fresult.status);
-        const F = fresult.f;
+        const F2 = fresult.f;
         let propertyName2;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        for (let i = 0; i < property_count; i++) {
-          propPtr = properties + i * (4 * 8);
+        for (let i2 = 0; i2 < property_count; i2++) {
+          propPtr = properties + i2 * (4 * 8);
           const utf8Name = GET_HEAP_DATA_VIEW().getUint32(propPtr, true);
           const name = GET_HEAP_DATA_VIEW().getUint32(propPtr + 4, true);
           const method = GET_HEAP_DATA_VIEW().getUint32(propPtr + 8, true);
@@ -9287,12 +8148,12 @@ function createNapiModule(options) {
             }
           }
           if ((attributes & 1024) !== 0) {
-            emnapiDefineProperty(envObject, F, propertyName2, method, getter, setter, value, attributes, data);
+            emnapiDefineProperty(envObject, F2, propertyName2, method, getter, setter, value, attributes, data);
             continue;
           }
-          emnapiDefineProperty(envObject, F.prototype, propertyName2, method, getter, setter, value, attributes, data);
+          emnapiDefineProperty(envObject, F2.prototype, propertyName2, method, getter, setter, value, attributes, data);
         }
-        valueHandleId = emnapiCtx.napiValueFromJsValue(F);
+        valueHandleId = emnapiCtx.napiValueFromJsValue(F2);
         result >>>= 0;
         GET_HEAP_DATA_VIEW().setUint32(result, valueHandleId, true);
         return 0;
@@ -9705,7 +8566,7 @@ function createNapiModule(options) {
       throw new TypeError("emnapiSyncMemory expect ArrayBuffer or ArrayBufferView as first parameter");
     }
     function emnapi_sync_memory(env, js_to_wasm, arraybuffer_or_view, offset, len) {
-      let v;
+      let v2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -9745,8 +8606,8 @@ function createNapiModule(options) {
         const ret = $emnapiSyncMemory(Boolean(js_to_wasm), jsValue, offset, len);
         if (jsValue !== ret) {
           arraybuffer_or_view >>>= 0;
-          v = emnapiCtx.napiValueFromJsValue(ret);
-          GET_HEAP_DATA_VIEW().setUint32(arraybuffer_or_view, v, true);
+          v2 = emnapiCtx.napiValueFromJsValue(ret);
+          GET_HEAP_DATA_VIEW().setUint32(arraybuffer_or_view, v2, true);
         }
         return 0;
       } catch (err2) {
@@ -9777,7 +8638,7 @@ function createNapiModule(options) {
       };
     }
     function emnapi_get_memory_address(env, arraybuffer_or_view, address, ownership, runtime_allocated) {
-      let p, runtimeAllocated, ownershipOut;
+      let p2, runtimeAllocated, ownershipOut;
       let info;
       if (!env)
         return 1;
@@ -9808,11 +8669,11 @@ function createNapiModule(options) {
         }
         const value = emnapiCtx.jsValueFromNapiValue(arraybuffer_or_view);
         info = $emnapiGetMemoryAddress(value);
-        p = info.address;
+        p2 = info.address;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
         if (address) {
           address >>>= 0;
-          GET_HEAP_DATA_VIEW().setUint32(address, p, true);
+          GET_HEAP_DATA_VIEW().setUint32(address, p2, true);
         }
         if (ownership) {
           ownership >>>= 0;
@@ -9845,13 +8706,13 @@ function createNapiModule(options) {
       let runtimeVersion;
       try {
         runtimeVersion = emnapiCtx.getRuntimeVersions().version;
-      } catch (_) {
+      } catch (_2) {
         return envObject.setLastError(
           9
           /* napi_status.napi_generic_failure */
         );
       }
-      const versions = runtimeVersion.split(".").map((n) => Number(n));
+      const versions = runtimeVersion.split(".").map((n2) => Number(n2));
       version3 >>>= 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
       GET_HEAP_DATA_VIEW().setUint32(version3, versions[0], true);
@@ -9901,9 +8762,9 @@ function createNapiModule(options) {
             /* napi_status.napi_invalid_arg */
           );
         }
-        let p = metaPtr;
+        let p2 = metaPtr;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setUint32(handle, p, true);
+        GET_HEAP_DATA_VIEW().setUint32(handle, p2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -10011,9 +8872,9 @@ function createNapiModule(options) {
       const arrayBuffer = shared2 ? new SharedArrayBuffer(byte_length) : new ArrayBuffer(byte_length);
       if (data) {
         data >>>= 0;
-        const p = emnapiExternalMemory.getArrayBufferPointer(arrayBuffer, true).address;
+        const p2 = emnapiExternalMemory.getArrayBufferPointer(arrayBuffer, true).address;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setUint32(data, p, true);
+        GET_HEAP_DATA_VIEW().setUint32(data, p2, true);
       }
       return arrayBuffer;
     }
@@ -10211,7 +9072,7 @@ function createNapiModule(options) {
             const MessageChannel2 = emnapiCtx.features.MessageChannel;
             const messageChannel = new MessageChannel2();
             messageChannel.port1.postMessage(arrayBuffer, [arrayBuffer]);
-          } catch (_) {
+          } catch (_2) {
           }
         } else {
           const u8arr = new Uint8Array(arrayBuffer);
@@ -10363,15 +9224,15 @@ function createNapiModule(options) {
       property_names >>>= 0;
       property_values >>>= 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      for (let i = 0; i < property_count; i++) {
-        const name_value = emnapiCtx.jsValueFromNapiValue(GET_HEAP_DATA_VIEW().getUint32(property_names + i * 4, true));
+      for (let i2 = 0; i2 < property_count; i2++) {
+        const name_value = emnapiCtx.jsValueFromNapiValue(GET_HEAP_DATA_VIEW().getUint32(property_names + i2 * 4, true));
         if (!(typeof name_value === "string" || typeof name_value === "symbol"))
           return envObject.setLastError(
             4
             /* napi_status.napi_name_expected */
           );
         properties[name_value] = {
-          value: emnapiCtx.jsValueFromNapiValue(GET_HEAP_DATA_VIEW().getUint32(property_values + i * 4, true)),
+          value: emnapiCtx.jsValueFromNapiValue(GET_HEAP_DATA_VIEW().getUint32(property_values + i2 * 4, true)),
           writable: true,
           enumerable: true,
           configurable: true
@@ -10380,7 +9241,7 @@ function createNapiModule(options) {
       let obj;
       try {
         obj = Object.defineProperties(Object.create(v8_prototype_or_null), properties);
-      } catch (_) {
+      } catch (_2) {
         return envObject.setLastError(
           9
           /* napi_status.napi_generic_failure */
@@ -10414,8 +9275,8 @@ function createNapiModule(options) {
             /* napi_status.napi_string_expected */
           );
         }
-        const v = emnapiCtx.napiValueFromJsValue(Symbol(desc));
-        GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+        const v2 = emnapiCtx.napiValueFromJsValue(Symbol(desc));
+        GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
       }
       return envObject.clearLastError();
     }
@@ -10781,9 +9642,9 @@ function createNapiModule(options) {
             }
           }
           result >>>= 0;
-          let v = emnapiCtx.napiValueFromJsValue(dataview);
+          let v2 = emnapiCtx.napiValueFromJsValue(dataview);
           var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-          GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+          GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
           return 0;
         };
         if (value instanceof ArrayBuffer || emnapiExternalMemory.isSharedArrayBuffer(value)) {
@@ -10868,9 +9729,9 @@ function createNapiModule(options) {
           /* napi_status.napi_invalid_arg */
         );
       result >>>= 0;
-      const v = value === 0 ? 4 : 5;
+      const v2 = value === 0 ? 4 : 5;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+      GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
       return envObject.clearLastError();
     }
     function napi_get_global(env, result) {
@@ -11148,10 +10009,10 @@ function createNapiModule(options) {
           1
           /* napi_status.napi_invalid_arg */
         );
-      const r = !envObject.lastException.isEmpty();
+      const r2 = !envObject.lastException.isEmpty();
       result >>>= 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r ? 1 : 0, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2 ? 1 : 0, true);
       return envObject.clearLastError();
     }
     function napi_create_error(env, code2, msg, result) {
@@ -11371,7 +10232,7 @@ function createNapiModule(options) {
         const error = emnapiCtx.jsValueFromNapiValue(err2);
         try {
           envObject.triggerFatalException(error);
-        } catch (_) {
+        } catch (_2) {
           return envObject.setLastError(
             9
             /* napi_status.napi_generic_failure */
@@ -11407,8 +10268,8 @@ function createNapiModule(options) {
       const fresult = emnapiCreateFunction(emnapiEnv, utf8name, length, cb, data);
       if (fresult.status !== 0)
         return emnapiEnv.setLastError(fresult.status);
-      const f = fresult.f;
-      const value = emnapiCtx.napiValueFromJsValue(f);
+      const f2 = fresult.f;
+      const value = emnapiCtx.napiValueFromJsValue(f2);
       result >>>= 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
       GET_HEAP_DATA_VIEW().setUint32(result, value, true);
@@ -11473,14 +10334,14 @@ function createNapiModule(options) {
         argcValue >>>= 0;
         const len = cbinfoValue.args.length;
         const arrlen = argcValue < len ? argcValue : len;
-        let i = 0;
-        for (; i < arrlen; i++) {
-          const argVal = emnapiCtx.napiValueFromJsValue(cbinfoValue.args[i]);
-          GET_HEAP_DATA_VIEW().setUint32(argv + i * 4, argVal, true);
+        let i2 = 0;
+        for (; i2 < arrlen; i2++) {
+          const argVal = emnapiCtx.napiValueFromJsValue(cbinfoValue.args[i2]);
+          GET_HEAP_DATA_VIEW().setUint32(argv + i2 * 4, argVal, true);
         }
-        if (i < argcValue) {
-          for (; i < argcValue; i++) {
-            GET_HEAP_DATA_VIEW().setUint32(argv + i * 4, 1, true);
+        if (i2 < argcValue) {
+          for (; i2 < argcValue; i2++) {
+            GET_HEAP_DATA_VIEW().setUint32(argv + i2 * 4, 1, true);
           }
         }
       }
@@ -11489,8 +10350,8 @@ function createNapiModule(options) {
       }
       if (this_arg) {
         this_arg >>>= 0;
-        const v = emnapiCtx.napiValueFromJsValue(cbinfoValue.thiz);
-        GET_HEAP_DATA_VIEW().setUint32(this_arg, v, true);
+        const v2 = emnapiCtx.napiValueFromJsValue(cbinfoValue.thiz);
+        GET_HEAP_DATA_VIEW().setUint32(this_arg, v2, true);
       }
       if (data) {
         data >>>= 0;
@@ -11499,8 +10360,8 @@ function createNapiModule(options) {
       return envObject.clearLastError();
     }
     function napi_call_function(env, recv, func, argc, argv, result) {
-      let i = 0;
-      let v;
+      let i2 = 0;
+      let v2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -11547,14 +10408,14 @@ function createNapiModule(options) {
           );
         const args = [];
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        for (; i < argc; i++) {
-          const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i * 4, true);
+        for (; i2 < argc; i2++) {
+          const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i2 * 4, true);
           args.push(emnapiCtx.jsValueFromNapiValue(argVal));
         }
         const ret = v8func.apply(v8recv, args);
         if (result) {
-          v = emnapiCtx.napiValueFromJsValue(ret);
-          GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+          v2 = emnapiCtx.napiValueFromJsValue(ret);
+          GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
         }
         return envObject.clearLastError();
       } catch (err2) {
@@ -11566,8 +10427,8 @@ function createNapiModule(options) {
       }
     }
     function napi_new_instance(env, constructor, argc, argv, result) {
-      let i;
-      let v;
+      let i2;
+      let v2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -11615,24 +10476,24 @@ function createNapiModule(options) {
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
         if (emnapiCtx.features.Reflect) {
           const argList = Array(argc);
-          for (i = 0; i < argc; i++) {
-            const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i * 4, true);
-            argList[i] = emnapiCtx.jsValueFromNapiValue(argVal);
+          for (i2 = 0; i2 < argc; i2++) {
+            const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i2 * 4, true);
+            argList[i2] = emnapiCtx.jsValueFromNapiValue(argVal);
           }
           ret = emnapiCtx.features.Reflect.construct(Ctor, argList, Ctor);
         } else {
           const args = Array(argc + 1);
           args[0] = void 0;
-          for (i = 0; i < argc; i++) {
-            const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i * 4, true);
-            args[i + 1] = emnapiCtx.jsValueFromNapiValue(argVal);
+          for (i2 = 0; i2 < argc; i2++) {
+            const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i2 * 4, true);
+            args[i2 + 1] = emnapiCtx.jsValueFromNapiValue(argVal);
           }
           const BoundCtor = Ctor.bind.apply(Ctor, args);
           ret = new BoundCtor();
         }
         if (result) {
-          v = emnapiCtx.napiValueFromJsValue(ret);
-          GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+          v2 = emnapiCtx.napiValueFromJsValue(ret);
+          GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
         }
         return 0;
       } catch (err2) {
@@ -11985,8 +10846,8 @@ function createNapiModule(options) {
       });
     }
     function _emnapi_node_make_callback(env, async_resource, cb, argv, size, async_id, trigger_async_id, result) {
-      let i = 0;
-      let v;
+      let i2 = 0;
+      let v2;
       const resource = emnapiCtx.jsValueFromNapiValue(async_resource);
       const callback2 = emnapiCtx.jsValueFromNapiValue(cb);
       argv >>>= 0;
@@ -11994,17 +10855,17 @@ function createNapiModule(options) {
       size = size >>> 0;
       const arr = Array(size);
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      for (; i < size; i++) {
-        const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i * 4, true);
-        arr[i] = emnapiCtx.jsValueFromNapiValue(argVal);
+      for (; i2 < size; i2++) {
+        const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i2 * 4, true);
+        arr[i2] = emnapiCtx.jsValueFromNapiValue(argVal);
       }
       if (!emnapiNodeBinding) {
         try {
           const ret2 = callback2.apply(resource, arr);
           if (result) {
             result >>>= 0;
-            const v2 = emnapiCtx.napiValueFromJsValue(ret2);
-            GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
+            const v3 = emnapiCtx.napiValueFromJsValue(ret2);
+            GET_HEAP_DATA_VIEW().setUint32(result, v3, true);
           }
           return 0;
         } catch (err2) {
@@ -12018,8 +10879,8 @@ function createNapiModule(options) {
       });
       if (result) {
         result >>>= 0;
-        v = emnapiCtx.napiValueFromJsValue(ret);
-        GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+        v2 = emnapiCtx.napiValueFromJsValue(ret);
+        GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
       }
       return 0;
     }
@@ -12071,8 +10932,8 @@ function createNapiModule(options) {
       throw new Error("napi_close_callback_scope has not been implemented yet");
     }
     function napi_make_callback(env, async_context, recv, func, argc, argv, result) {
-      let i = 0;
-      let v;
+      let i2 = 0;
+      let v2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -12124,9 +10985,9 @@ function createNapiModule(options) {
         argc >>>= 0;
         argc = argc >>> 0;
         const arr = Array(argc);
-        for (; i < argc; i++) {
-          const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i * 4, true);
-          arr[i] = emnapiCtx.jsValueFromNapiValue(argVal);
+        for (; i2 < argc; i2++) {
+          const argVal = GET_HEAP_DATA_VIEW().getUint32(argv + i2 * 4, true);
+          arr[i2] = emnapiCtx.jsValueFromNapiValue(argVal);
         }
         const ret = emnapiNodeBinding.napi.makeCallback(ctx, v8recv, v8func, arr);
         if (ret.error) {
@@ -12136,8 +10997,8 @@ function createNapiModule(options) {
           return envObject.setLastError(ret.status);
         if (result) {
           result >>>= 0;
-          v = emnapiCtx.napiValueFromJsValue(ret.value);
-          GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+          v2 = emnapiCtx.napiValueFromJsValue(ret.value);
+          GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
         }
         return 0;
       } catch (err2) {
@@ -12306,9 +11167,9 @@ function createNapiModule(options) {
         );
       const promise2 = emnapiCtx.jsValueFromNapiValue(value);
       is_promise >>>= 0;
-      const r = promise2 instanceof Promise ? 1 : 0;
+      const r2 = promise2 instanceof Promise ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(is_promise, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(is_promise, r2, true);
       return envObject.clearLastError();
     }
     var promiseMod = /* @__PURE__ */ Object.freeze({
@@ -12354,7 +11215,7 @@ function createNapiModule(options) {
         let obj;
         try {
           obj = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
-        } catch (_) {
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
@@ -12375,23 +11236,23 @@ function createNapiModule(options) {
         const props = [];
         let names;
         let symbols;
-        let i;
+        let i2;
         let own = true;
         const integerIndiceRegex = /^(0|[1-9][0-9]*)$/;
         do {
           names = Object.getOwnPropertyNames(obj);
           symbols = Object.getOwnPropertySymbols(obj);
-          for (i = 0; i < names.length; i++) {
+          for (i2 = 0; i2 < names.length; i2++) {
             props.push({
-              name: integerIndiceRegex.test(names[i]) ? Number(names[i]) : names[i],
-              desc: Object.getOwnPropertyDescriptor(obj, names[i]),
+              name: integerIndiceRegex.test(names[i2]) ? Number(names[i2]) : names[i2],
+              desc: Object.getOwnPropertyDescriptor(obj, names[i2]),
               own
             });
           }
-          for (i = 0; i < symbols.length; i++) {
+          for (i2 = 0; i2 < symbols.length; i2++) {
             props.push({
-              name: symbols[i],
-              desc: Object.getOwnPropertyDescriptor(obj, symbols[i]),
+              name: symbols[i2],
+              desc: Object.getOwnPropertyDescriptor(obj, symbols[i2]),
               own
             });
           }
@@ -12418,8 +11279,8 @@ function createNapiModule(options) {
             }
           }
         };
-        for (i = 0; i < props.length; i++) {
-          const prop = props[i];
+        for (i2 = 0; i2 < props.length; i2++) {
+          const prop = props[i2];
           const name = prop.name;
           const desc = prop.desc;
           if (key_filter === 0) {
@@ -12534,7 +11395,7 @@ function createNapiModule(options) {
       }
     }
     function napi_has_property(env, object2, key, result) {
-      let r;
+      let r2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -12571,19 +11432,19 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
         const type = typeof jsValue;
-        let v;
+        let v2;
         try {
-          v = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
-        } catch (_) {
+          v2 = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
           );
         }
         result >>>= 0;
-        r = emnapiCtx.jsValueFromNapiValue(key) in v ? 1 : 0;
+        r2 = emnapiCtx.jsValueFromNapiValue(key) in v2 ? 1 : 0;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+        GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -12631,17 +11492,17 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
         const type = typeof jsValue;
-        let v;
+        let v2;
         try {
-          v = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
-        } catch (_) {
+          v2 = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
           );
         }
         result >>>= 0;
-        value = emnapiCtx.napiValueFromJsValue(v[emnapiCtx.jsValueFromNapiValue(key)]);
+        value = emnapiCtx.napiValueFromJsValue(v2[emnapiCtx.jsValueFromNapiValue(key)]);
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
         GET_HEAP_DATA_VIEW().setUint32(result, value, true);
         return 0;
@@ -12654,7 +11515,7 @@ function createNapiModule(options) {
       }
     }
     function napi_delete_property(env, object2, key, result) {
-      let r;
+      let r2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -12691,18 +11552,18 @@ function createNapiModule(options) {
         }
         const propertyKey2 = emnapiCtx.jsValueFromNapiValue(key);
         if (emnapiCtx.features.Reflect) {
-          r = emnapiCtx.features.Reflect.deleteProperty(jsValue, propertyKey2);
+          r2 = emnapiCtx.features.Reflect.deleteProperty(jsValue, propertyKey2);
         } else {
           try {
-            r = delete jsValue[propertyKey2];
-          } catch (_) {
-            r = false;
+            r2 = delete jsValue[propertyKey2];
+          } catch (_2) {
+            r2 = false;
           }
         }
         if (result) {
           result >>>= 0;
           var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-          GET_HEAP_DATA_VIEW().setInt8(result, r ? 1 : 0, true);
+          GET_HEAP_DATA_VIEW().setInt8(result, r2 ? 1 : 0, true);
         }
         return 0;
       } catch (err2) {
@@ -12714,7 +11575,7 @@ function createNapiModule(options) {
       }
     }
     function napi_has_own_property(env, object2, key, result) {
-      let r;
+      let r2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -12751,10 +11612,10 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
         const type = typeof jsValue;
-        let v;
+        let v2;
         try {
-          v = type === "object" && jsValue !== null || type !== "function" ? jsValue : Object(jsValue);
-        } catch (_) {
+          v2 = type === "object" && jsValue !== null || type !== "function" ? jsValue : Object(jsValue);
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
@@ -12767,10 +11628,10 @@ function createNapiModule(options) {
             /* napi_status.napi_name_expected */
           );
         }
-        r = Object.prototype.hasOwnProperty.call(v, emnapiCtx.jsValueFromNapiValue(key));
+        r2 = Object.prototype.hasOwnProperty.call(v2, emnapiCtx.jsValueFromNapiValue(key));
         result >>>= 0;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setInt8(result, r ? 1 : 0, true);
+        GET_HEAP_DATA_VIEW().setInt8(result, r2 ? 1 : 0, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -12833,7 +11694,7 @@ function createNapiModule(options) {
       }
     }
     function napi_has_named_property(env, object2, utf8name, result) {
-      let r;
+      let r2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -12871,10 +11732,10 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
         const type = typeof jsValue;
-        let v;
+        let v2;
         try {
-          v = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
-        } catch (_) {
+          v2 = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
@@ -12882,9 +11743,9 @@ function createNapiModule(options) {
         }
         utf8name >>>= 0;
         result >>>= 0;
-        r = emnapiString.UTF8ToString(utf8name, -1) in v;
+        r2 = emnapiString.UTF8ToString(utf8name, -1) in v2;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setInt8(result, r ? 1 : 0, true);
+        GET_HEAP_DATA_VIEW().setInt8(result, r2 ? 1 : 0, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -12933,10 +11794,10 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
         const type = typeof jsValue;
-        let v;
+        let v2;
         try {
-          v = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
-        } catch (_) {
+          v2 = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
@@ -12944,7 +11805,7 @@ function createNapiModule(options) {
         }
         utf8name >>>= 0;
         result >>>= 0;
-        value = emnapiCtx.napiValueFromJsValue(v[emnapiString.UTF8ToString(utf8name, -1)]);
+        value = emnapiCtx.napiValueFromJsValue(v2[emnapiString.UTF8ToString(utf8name, -1)]);
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
         GET_HEAP_DATA_VIEW().setUint32(result, value, true);
         return 0;
@@ -13002,7 +11863,7 @@ function createNapiModule(options) {
       }
     }
     function napi_has_element(env, object2, index2, result) {
-      let r;
+      let r2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -13033,20 +11894,20 @@ function createNapiModule(options) {
         if (jsValue == null) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
-        let v;
+        let v2;
         const type = typeof jsValue;
         try {
-          v = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
-        } catch (_) {
+          v2 = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
           );
         }
         result >>>= 0;
-        r = index2 >>> 0 in v ? 1 : 0;
+        r2 = index2 >>> 0 in v2 ? 1 : 0;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+        GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -13089,17 +11950,17 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
         const type = typeof jsValue;
-        let v;
+        let v2;
         try {
-          v = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
-        } catch (_) {
+          v2 = type === "object" && jsValue !== null || type === "function" ? jsValue : Object(jsValue);
+        } catch (_2) {
           return envObject.setLastError(
             2
             /* napi_status.napi_object_expected */
           );
         }
         result >>>= 0;
-        value = emnapiCtx.napiValueFromJsValue(v[index2 >>> 0]);
+        value = emnapiCtx.napiValueFromJsValue(v2[index2 >>> 0]);
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
         GET_HEAP_DATA_VIEW().setUint32(result, value, true);
         return 0;
@@ -13112,7 +11973,7 @@ function createNapiModule(options) {
       }
     }
     function napi_delete_element(env, object2, index2, result) {
-      let r;
+      let r2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -13143,18 +12004,18 @@ function createNapiModule(options) {
           );
         }
         if (emnapiCtx.features.Reflect) {
-          r = emnapiCtx.features.Reflect.deleteProperty(jsValue, index2 >>> 0);
+          r2 = emnapiCtx.features.Reflect.deleteProperty(jsValue, index2 >>> 0);
         } else {
           try {
-            r = delete jsValue[index2 >>> 0];
-          } catch (_) {
-            r = false;
+            r2 = delete jsValue[index2 >>> 0];
+          } catch (_2) {
+            r2 = false;
           }
         }
         if (result) {
           result >>>= 0;
           var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-          GET_HEAP_DATA_VIEW().setInt8(result, r ? 1 : 0, true);
+          GET_HEAP_DATA_VIEW().setInt8(result, r2 ? 1 : 0, true);
         }
         return 0;
       } catch (err2) {
@@ -13208,8 +12069,8 @@ function createNapiModule(options) {
         }
         let propertyName2;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        for (let i = 0; i < property_count; i++) {
-          propPtr = properties + i * (4 * 8);
+        for (let i2 = 0; i2 < property_count; i2++) {
+          propPtr = properties + i2 * (4 * 8);
           const utf8Name = GET_HEAP_DATA_VIEW().getUint32(propPtr, true);
           const name = GET_HEAP_DATA_VIEW().getUint32(propPtr + 4, true);
           const method = GET_HEAP_DATA_VIEW().getUint32(propPtr + 8, true);
@@ -13383,11 +12244,11 @@ function createNapiModule(options) {
             /* napi_status.napi_string_expected */
           );
         }
-        const g = emnapiCtx.jsValueFromNapiValue(
+        const g2 = emnapiCtx.jsValueFromNapiValue(
           6
           /* Constant.GLOBAL */
         );
-        const ret = g.eval(v8Script);
+        const ret = g2.eval(v8Script);
         result >>>= 0;
         value = emnapiCtx.napiValueFromJsValue(ret);
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
@@ -13421,30 +12282,30 @@ function createNapiModule(options) {
           1
           /* napi_status.napi_invalid_arg */
         );
-      const v = emnapiCtx.jsValueFromNapiValue(value);
-      const type = typeof v;
+      const v2 = emnapiCtx.jsValueFromNapiValue(value);
+      const type = typeof v2;
       result >>>= 0;
-      let r;
+      let r2;
       if (type === "number") {
-        r = 3;
+        r2 = 3;
       } else if (type === "bigint") {
-        r = 9;
+        r2 = 9;
       } else if (type === "string") {
-        r = 4;
+        r2 = 4;
       } else if (type === "function") {
-        r = 7;
-      } else if (emnapiCtx.isExternal(v)) {
-        r = 8;
-      } else if (type === "object" && v !== null) {
-        r = 6;
+        r2 = 7;
+      } else if (emnapiCtx.isExternal(v2)) {
+        r2 = 8;
+      } else if (type === "object" && v2 !== null) {
+        r2 = 6;
       } else if (type === "boolean") {
-        r = 2;
+        r2 = 2;
       } else if (type === "undefined") {
-        r = 0;
+        r2 = 0;
       } else if (type === "symbol") {
-        r = 5;
-      } else if (v === null) {
-        r = 1;
+        r2 = 5;
+      } else if (v2 === null) {
+        r2 = 1;
       } else {
         return envObject.setLastError(
           1
@@ -13452,11 +12313,11 @@ function createNapiModule(options) {
         );
       }
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt32(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt32(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_coerce_to_bool(env, value, result) {
-      let v;
+      let v2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -13485,9 +12346,9 @@ function createNapiModule(options) {
           );
         const jsValue = emnapiCtx.jsValueFromNapiValue(value);
         result >>>= 0;
-        v = jsValue ? 5 : 4;
+        v2 = jsValue ? 5 : 4;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+        GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -13498,7 +12359,7 @@ function createNapiModule(options) {
       }
     }
     function napi_coerce_to_number(env, value, result) {
-      let v;
+      let v2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -13530,9 +12391,9 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert a BigInt value to a number");
         }
         result >>>= 0;
-        v = emnapiCtx.napiValueFromJsValue(Number(jsValue));
+        v2 = emnapiCtx.napiValueFromJsValue(Number(jsValue));
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+        GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -13543,7 +12404,7 @@ function createNapiModule(options) {
       }
     }
     function napi_coerce_to_object(env, value, result) {
-      let v;
+      let v2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -13575,9 +12436,9 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert undefined or null to object");
         }
         result >>>= 0;
-        v = emnapiCtx.napiValueFromJsValue(Object(jsValue));
+        v2 = emnapiCtx.napiValueFromJsValue(Object(jsValue));
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+        GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -13588,7 +12449,7 @@ function createNapiModule(options) {
       }
     }
     function napi_coerce_to_string(env, value, result) {
-      let v;
+      let v2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -13620,9 +12481,9 @@ function createNapiModule(options) {
           throw new TypeError("Cannot convert a Symbol value to a string");
         }
         result >>>= 0;
-        v = emnapiCtx.napiValueFromJsValue(String(jsValue));
+        v2 = emnapiCtx.napiValueFromJsValue(String(jsValue));
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setUint32(result, v, true);
+        GET_HEAP_DATA_VIEW().setUint32(result, v2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -13633,7 +12494,7 @@ function createNapiModule(options) {
       }
     }
     function napi_instanceof(env, object2, constructor, result) {
-      let r;
+      let r2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -13677,8 +12538,8 @@ function createNapiModule(options) {
         }
         const val = emnapiCtx.jsValueFromNapiValue(object2);
         const ret = val instanceof ctor;
-        r = ret ? 1 : 0;
-        GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+        r2 = ret ? 1 : 0;
+        GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -13705,9 +12566,9 @@ function createNapiModule(options) {
         );
       const jsValue = emnapiCtx.jsValueFromNapiValue(value);
       result >>>= 0;
-      const r = Array.isArray(jsValue) ? 1 : 0;
+      const r2 = Array.isArray(jsValue) ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_is_arraybuffer(env, value, result) {
@@ -13725,11 +12586,11 @@ function createNapiModule(options) {
           1
           /* napi_status.napi_invalid_arg */
         );
-      const h = emnapiCtx.jsValueFromNapiValue(value);
+      const h2 = emnapiCtx.jsValueFromNapiValue(value);
       result >>>= 0;
-      const r = h instanceof ArrayBuffer ? 1 : 0;
+      const r2 = h2 instanceof ArrayBuffer ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
       return envObject.clearLastError();
     }
     function node_api_is_sharedarraybuffer(env, value, result) {
@@ -13747,11 +12608,11 @@ function createNapiModule(options) {
           1
           /* napi_status.napi_invalid_arg */
         );
-      const h = emnapiCtx.jsValueFromNapiValue(value);
+      const h2 = emnapiCtx.jsValueFromNapiValue(value);
       result >>>= 0;
-      const r = typeof SharedArrayBuffer === "function" && h instanceof SharedArrayBuffer || Object.prototype.toString.call(h) === "[object SharedArrayBuffer]" ? 1 : 0;
+      const r2 = typeof SharedArrayBuffer === "function" && h2 instanceof SharedArrayBuffer || Object.prototype.toString.call(h2) === "[object SharedArrayBuffer]" ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_is_date(env, value, result) {
@@ -13769,11 +12630,11 @@ function createNapiModule(options) {
           1
           /* napi_status.napi_invalid_arg */
         );
-      const h = emnapiCtx.jsValueFromNapiValue(value);
+      const h2 = emnapiCtx.jsValueFromNapiValue(value);
       result >>>= 0;
-      const r = h instanceof Date ? 1 : 0;
+      const r2 = h2 instanceof Date ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_is_error(env, value, result) {
@@ -13793,9 +12654,9 @@ function createNapiModule(options) {
         );
       const val = emnapiCtx.jsValueFromNapiValue(value);
       result >>>= 0;
-      const r = val instanceof Error ? 1 : 0;
+      const r2 = val instanceof Error ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_is_typedarray(env, value, result) {
@@ -13813,11 +12674,11 @@ function createNapiModule(options) {
           1
           /* napi_status.napi_invalid_arg */
         );
-      const h = emnapiCtx.jsValueFromNapiValue(value);
+      const h2 = emnapiCtx.jsValueFromNapiValue(value);
       result >>>= 0;
-      const r = ArrayBuffer.isView(h) && !(h instanceof DataView) ? 1 : 0;
+      const r2 = ArrayBuffer.isView(h2) && !(h2 instanceof DataView) ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_is_buffer(env, value, result) {
@@ -13835,12 +12696,12 @@ function createNapiModule(options) {
           1
           /* napi_status.napi_invalid_arg */
         );
-      const h = emnapiCtx.jsValueFromNapiValue(value);
+      const h2 = emnapiCtx.jsValueFromNapiValue(value);
       result >>>= 0;
       const Buffer2 = emnapiCtx.features.Buffer;
-      const r = ArrayBuffer.isView(h) || typeof Buffer2 === "function" && Buffer2.isBuffer(h) ? 1 : 0;
+      const r2 = ArrayBuffer.isView(h2) || typeof Buffer2 === "function" && Buffer2.isBuffer(h2) ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_is_dataview(env, value, result) {
@@ -13858,15 +12719,15 @@ function createNapiModule(options) {
           1
           /* napi_status.napi_invalid_arg */
         );
-      const h = emnapiCtx.jsValueFromNapiValue(value);
+      const h2 = emnapiCtx.jsValueFromNapiValue(value);
       result >>>= 0;
-      const r = h instanceof DataView ? 1 : 0;
+      const r2 = h2 instanceof DataView ? 1 : 0;
       var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-      GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+      GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
       return envObject.clearLastError();
     }
     function napi_strict_equals(env, lhs, rhs, result) {
-      let r;
+      let r2;
       if (!env)
         return 1;
       const envObject = emnapiEnv;
@@ -13901,9 +12762,9 @@ function createNapiModule(options) {
         const lv = emnapiCtx.jsValueFromNapiValue(lhs);
         const rv = emnapiCtx.jsValueFromNapiValue(rhs);
         result >>>= 0;
-        r = lv === rv ? 1 : 0;
+        r2 = lv === rv ? 1 : 0;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        GET_HEAP_DATA_VIEW().setInt8(result, r, true);
+        GET_HEAP_DATA_VIEW().setInt8(result, r2, true);
         return 0;
       } catch (err2) {
         envObject.lastException.resetTo(err2);
@@ -13940,7 +12801,7 @@ function createNapiModule(options) {
         const MessageChannel2 = emnapiCtx.features.MessageChannel;
         const messageChannel = new MessageChannel2();
         messageChannel.port1.postMessage(value, [value]);
-      } catch (_) {
+      } catch (_2) {
         return envObject.setLastError(
           9
           /* napi_status.napi_generic_failure */
@@ -13975,13 +12836,13 @@ function createNapiModule(options) {
             1
             /* napi_status.napi_invalid_arg */
           );
-        const h = emnapiCtx.jsValueFromNapiValue(arraybuffer);
+        const h2 = emnapiCtx.jsValueFromNapiValue(arraybuffer);
         result >>>= 0;
         var HEAP_DATA_VIEW = new DataView(wasmMemory.buffer), GET_HEAP_DATA_VIEW = () => HEAP_DATA_VIEW.buffer === wasmMemory.buffer ? HEAP_DATA_VIEW : HEAP_DATA_VIEW = new DataView(wasmMemory.buffer);
-        if (h instanceof ArrayBuffer && h.byteLength === 0) {
+        if (h2 instanceof ArrayBuffer && h2.byteLength === 0) {
           try {
-            new Uint8Array(h);
-          } catch (_) {
+            new Uint8Array(h2);
+          } catch (_2) {
             GET_HEAP_DATA_VIEW().setInt8(result, 1, true);
             return 0;
           }
@@ -14043,16 +12904,16 @@ function createNapiModule(options) {
     napiModule2.emnapi.acquireExternalSharedArrayBuffer = $emnapiAcquireExternalSharedArrayBuffer;
     function addImports(mod) {
       const keys = Object.keys(mod);
-      for (let i = 0; i < keys.length; ++i) {
-        const k = keys[i];
-        if (k.indexOf("$") === 0)
+      for (let i2 = 0; i2 < keys.length; ++i2) {
+        const k2 = keys[i2];
+        if (k2.indexOf("$") === 0)
           continue;
-        if (k.indexOf("emnapi_") === 0) {
-          napiModule2.imports.emnapi[k] = mod[k];
-        } else if (k.indexOf("_emnapi_") === 0 || k.indexOf("_v8_") === 0 || k === "napi_set_last_error" || k === "napi_clear_last_error") {
-          napiModule2.imports.env[k] = mod[k];
+        if (k2.indexOf("emnapi_") === 0) {
+          napiModule2.imports.emnapi[k2] = mod[k2];
+        } else if (k2.indexOf("_emnapi_") === 0 || k2.indexOf("_v8_") === 0 || k2 === "napi_set_last_error" || k2 === "napi_clear_last_error") {
+          napiModule2.imports.env[k2] = mod[k2];
         } else {
-          napiModule2.imports.napi[k] = mod[k];
+          napiModule2.imports.napi[k2] = mod[k2];
         }
       }
     }
@@ -14080,23 +12941,23 @@ function createNapiModule(options) {
       emnapiString,
       emnapiExternalMemory
     };
-    Object.keys(initMod).forEach((k) => {
-      Object.defineProperty(pluginCtx, k, {
-        get: () => initMod[k],
+    Object.keys(initMod).forEach((k2) => {
+      Object.defineProperty(pluginCtx, k2, {
+        get: () => initMod[k2],
         enumerable: true,
         configurable: true
       });
     });
-    Object.keys(nodeMod).forEach((k) => {
-      Object.defineProperty(pluginCtx, k, {
-        get: () => nodeMod[k],
+    Object.keys(nodeMod).forEach((k2) => {
+      Object.defineProperty(pluginCtx, k2, {
+        get: () => nodeMod[k2],
         enumerable: true,
         configurable: true
       });
     });
-    Object.keys(utilMod).forEach((k) => {
-      Object.defineProperty(pluginCtx, k, {
-        get: () => utilMod[k],
+    Object.keys(utilMod).forEach((k2) => {
+      Object.defineProperty(pluginCtx, k2, {
+        get: () => utilMod[k2],
         enumerable: true,
         configurable: true
       });
@@ -14228,8 +13089,8 @@ function loadNapiModuleImpl(loadFn, userNapiModule, wasmInput, options) {
       }
       const PThread = napiModule.PThread;
       const workers = PThread.unusedWorkers.slice();
-      for (let i = 0; i < workers.length; ++i) {
-        const worker = workers[i];
+      for (let i2 = 0; i2 < workers.length; ++i2) {
+        const worker = workers[i2];
         if (!worker.whenLoaded) {
           PThread.loadWasmModuleToWorker(worker).then(void 0, () => {
           });
@@ -14315,14 +13176,14 @@ var init_emnapi_core = __esm({
         this.napiModule = source.napiModule;
         return source;
       }
-      handle(e) {
-        super.handle(e);
-        if (e?.data?.__emnapi__) {
-          const type = e.data.__emnapi__.type;
-          const payload = e.data.__emnapi__.payload;
+      handle(e2) {
+        super.handle(e2);
+        if (e2?.data?.__emnapi__) {
+          const type = e2.data.__emnapi__.type;
+          const payload = e2.data.__emnapi__.payload;
           try {
             if (type === "async-worker-init") {
-              this.handleAfterLoad(e, () => {
+              this.handleAfterLoad(e2, () => {
                 this.napiModule.initWorker(payload.arg, payload.func);
               });
             }
@@ -14394,18 +13255,18 @@ function detectFinalizer() {
 }
 function detectFeatures(features) {
   const supportNewFunction = (function() {
-    let f;
+    let f2;
     try {
-      f = new Function();
-    } catch (_) {
+      f2 = new Function();
+    } catch (_2) {
       return false;
     }
-    return typeof f === "function";
+    return typeof f2 === "function";
   })();
   const canSetFunctionName = (function() {
     try {
       return Boolean(Object.getOwnPropertyDescriptor(Function.prototype, "name")?.configurable);
-    } catch (_) {
+    } catch (_2) {
       return false;
     }
   })();
@@ -14414,7 +13275,7 @@ function detectFeatures(features) {
       const sym = /* @__PURE__ */ Symbol();
       new WeakRef(sym);
       (/* @__PURE__ */ new WeakMap()).set(sym, void 0);
-    } catch (_) {
+    } catch (_2) {
       return false;
     }
     return true;
@@ -14435,16 +13296,16 @@ function detectFeatures(features) {
   function defaultGetGlobalThis() {
     if (typeof globalThis !== "undefined")
       return globalThis;
-    let g = /* @__PURE__ */ (function() {
+    let g2 = /* @__PURE__ */ (function() {
       return this;
     })();
-    if (!g && supportNewFunction) {
+    if (!g2 && supportNewFunction) {
       try {
-        g = new Function("return this")();
-      } catch (_) {
+        g2 = new Function("return this")();
+      } catch (_2) {
       }
     }
-    if (!g) {
+    if (!g2) {
       if (typeof __webpack_public_path__ === "undefined") {
         if (typeof global !== "undefined")
           return global;
@@ -14470,8 +13331,8 @@ function detectFeatures(features) {
   const getBuiltinModule = getGlobalThis?.().process?.getBuiltinModule ?? _require;
   const ret = {
     makeDynamicFunction: supportNewFunction ? (...args) => new Function(...args) : void 0,
-    setFunctionName: canSetFunctionName ? (f, name) => {
-      Object.defineProperty(f, "name", { value: name });
+    setFunctionName: canSetFunctionName ? (f2, name) => {
+      Object.defineProperty(f2, "name", { value: name });
     } : void 0,
     Reflect: typeof Reflect === "object" ? Reflect : void 0,
     finalizer: detectFinalizer(),
@@ -14480,7 +13341,7 @@ function detectFeatures(features) {
     MessageChannel: typeof MessageChannel === "function" ? MessageChannel : (function() {
       try {
         return getBuiltinModule("worker_threads").MessageChannel;
-      } catch (_) {
+      } catch (_2) {
       }
       return void 0;
     })(),
@@ -14503,7 +13364,7 @@ function detectFeatures(features) {
     Buffer: typeof Buffer === "function" ? Buffer : (function() {
       try {
         return getBuiltinModule("buffer").Buffer;
-      } catch (_) {
+      } catch (_2) {
       }
       return void 0;
     })(),
@@ -14513,8 +13374,8 @@ function detectFeatures(features) {
   };
   return ret;
 }
-function isReferenceType(v) {
-  return typeof v === "object" && v !== null || typeof v === "function";
+function isReferenceType(v2) {
+  return typeof v2 === "object" && v2 !== null || typeof v2 === "function";
 }
 function getDylinkMetadata(binary2) {
   let offset = 0;
@@ -14651,8 +13512,8 @@ function findHolder(obj, target) {
   let value = obj;
   while (value != null) {
     const keys = Reflect.ownKeys(value);
-    for (let i = 0; i < keys.length; i++) {
-      const key = keys[i];
+    for (let i2 = 0; i2 < keys.length; i2++) {
+      const key = keys[i2];
       const desc = Object.getOwnPropertyDescriptor(value, key);
       if (desc && (desc.value === target || desc.get === target || desc.set === target)) {
         return value;
@@ -14682,42 +13543,42 @@ function setPrivate(obj, key, value) {
   if (!(key instanceof Private)) {
     throw new TypeError("Expected key to be an instance of Private");
   }
-  let m = map.get(key);
-  if (!m) {
-    m = /* @__PURE__ */ new WeakMap();
-    map.set(key, m);
+  let m2 = map.get(key);
+  if (!m2) {
+    m2 = /* @__PURE__ */ new WeakMap();
+    map.set(key, m2);
   }
-  m.set(obj, value);
+  m2.set(obj, value);
 }
 function getPrivate(obj, key) {
   if (!(key instanceof Private)) {
     throw new TypeError("Expected key to be an instance of Private");
   }
-  const m = map.get(key);
-  if (!m) {
+  const m2 = map.get(key);
+  if (!m2) {
     return void 0;
   }
-  return m.get(obj);
+  return m2.get(obj);
 }
 function hasPrivate(obj, key) {
   if (!(key instanceof Private)) {
     throw new TypeError("Expected key to be an instance of Private");
   }
-  const m = map.get(key);
-  if (!m) {
+  const m2 = map.get(key);
+  if (!m2) {
     return false;
   }
-  return m.has(obj);
+  return m2.has(obj);
 }
 function deletePrivate(obj, key) {
   if (!(key instanceof Private)) {
     throw new TypeError("Expected key to be an instance of Private");
   }
-  const m = map.get(key);
-  if (!m || !m.has(obj)) {
+  const m2 = map.get(key);
+  if (!m2 || !m2.has(obj)) {
     return true;
   }
-  return m.delete(obj);
+  return m2.delete(obj);
 }
 function createContext(options) {
   return new Context(options);
@@ -14894,7 +13755,7 @@ var init_emnapi = __esm({
       aquire() {
         return this.next++;
       }
-      release(_) {
+      release(_2) {
       }
       dispose() {
       }
@@ -14929,7 +13790,7 @@ var init_emnapi = __esm({
       constructor(initialCapacity = 1) {
         super();
         this._values = [void 0];
-        for (let i = 1; i < initialCapacity; i++) {
+        for (let i2 = 1; i2 < initialCapacity; i2++) {
           this._values.push(void 0);
         }
       }
@@ -14947,7 +13808,7 @@ var init_emnapi = __esm({
         this._values[id] = void 0;
       }
       dispose() {
-        this._values.forEach((_, i) => this.dealloc(i));
+        this._values.forEach((_2, i2) => this.dealloc(i2));
       }
     };
     ArrayStore = class extends BaseArrayStore {
@@ -15099,14 +13960,14 @@ var init_emnapi = __esm({
         }
         return target;
       }
-      move(to) {
-        if (this === to)
+      move(to2) {
+        if (this === to2)
           return;
-        to.reset();
-        to._param = this._param;
-        to._callback = this._callback;
-        to._isolate = this._isolate;
-        to.setSlot(this.getSlot());
+        to2.reset();
+        to2._param = this._param;
+        to2._callback = this._callback;
+        to2._isolate = this._isolate;
+        to2.setSlot(this.getSlot());
         this.reset();
         this.setSlot(void 0);
       }
@@ -15148,7 +14009,7 @@ var init_emnapi = __esm({
         if (ref2 instanceof WeakRef) {
           try {
             _Persistent._registry.unregister(this);
-          } catch (_) {
+          } catch (_2) {
           }
           this._param = void 0;
           this._callback = void 0;
@@ -15164,7 +14025,7 @@ var init_emnapi = __esm({
         if (supportFinalizer) {
           try {
             _Persistent._registry.unregister(this);
-          } catch (_) {
+          } catch (_2) {
           }
         }
         this._param = void 0;
@@ -15244,7 +14105,7 @@ var init_emnapi = __esm({
       callIntoModule(fn, handleException = handleThrow) {
         const openHandleScopesBefore = this.openHandleScopes;
         this.clearLastError();
-        const r = fn(this);
+        const r2 = fn(this);
         if (openHandleScopesBefore !== this.openHandleScopes) {
           this.bridge.abort("open_handle_scopes != open_handle_scopes_before");
         }
@@ -15253,7 +14114,7 @@ var init_emnapi = __esm({
           this.lastException.reset();
           handleException(this, err);
         }
-        return r;
+        return r2;
       }
       invokeFinalizerFromGC(finalizer) {
         if (this.moduleApiVersion !== NAPI_VERSION_EXPERIMENTAL) {
@@ -15360,8 +14221,8 @@ var init_emnapi = __esm({
               if (warning instanceof Error) {
                 console.warn(warning.toString());
               } else {
-                const prefix2 = code2 ? `[${code2}] ` : "";
-                console.warn(`${prefix2}${type || "Warning"}: ${warning}`);
+                const prefix = code2 ? `[${code2}] ` : "";
+                console.warn(`${prefix}${type || "Warning"}: ${warning}`);
               }
             };
             warn("Uncaught Node-API callback exception detected, please run node with option --force-node-api-uncaught-exceptions-policy=true to handle those exceptions properly.", "DeprecationWarning", "DEP0168");
@@ -15374,12 +14235,12 @@ var init_emnapi = __esm({
         this.callFinalizerInternal(1, cb, data, hint);
       }
       callFinalizerInternal(forceUncaught, cb, data, hint) {
-        const f = this.bridge.makeDynCall_vppp(cb);
+        const f2 = this.bridge.makeDynCall_vppp(cb);
         const env = this.address;
         const scope = this.ctx.openScope(this);
         try {
           this.callbackIntoModule(Boolean(forceUncaught), () => {
-            f(env, data, hint);
+            f2(env, data, hint);
           });
         } finally {
           this.ctx.closeScope(this, scope);
@@ -15628,19 +14489,19 @@ var init_emnapi = __esm({
         this._values[6] = features.getGlobalThis();
         this._values[7] = "";
         const _erase = (start, end) => {
-          for (let i = start; i < end; ++i) {
-            this.dealloc(i);
+          for (let i2 = start; i2 < end; ++i2) {
+            this.dealloc(i2);
           }
         };
         this._erase = this._features.finalizer ? this._features.weakSymbol ? (start, end, weak) => {
           if (!weak) {
             _erase(start, end);
           } else {
-            for (let i = start; i < end; ++i) {
-              const value = this._values[i];
+            for (let i2 = start; i2 < end; ++i2) {
+              const value = this._values[i2];
               const type = typeof value;
               if (type === "object" && value !== null || type === "function" || type === "symbol" && Symbol.keyFor(value) === void 0) {
-                this._values[i] = new WeakRef(value);
+                this._values[i2] = new WeakRef(value);
               }
             }
           }
@@ -15648,11 +14509,11 @@ var init_emnapi = __esm({
           if (!weak) {
             _erase(start, end);
           } else {
-            for (let i = start; i < end; ++i) {
-              const value = this._values[i];
+            for (let i2 = start; i2 < end; ++i2) {
+              const value = this._values[i2];
               const type = typeof value;
               if (type === "object" && value !== null || type === "function") {
-                this._values[i] = new WeakRef(value);
+                this._values[i2] = new WeakRef(value);
               }
             }
           }
@@ -15697,11 +14558,11 @@ var init_emnapi = __esm({
         this._allocator.next = start;
         this._erase(start, end, weak);
       }
-      swap(a, b) {
+      swap(a2, b2) {
         const values = this._values;
-        const h = values[a];
-        values[a] = values[b];
-        values[b] = h;
+        const h2 = values[a2];
+        values[a2] = values[b2];
+        values[b2] = h2;
       }
     };
     HandleStore.MIN_ID = 8;
@@ -15742,9 +14603,9 @@ var init_emnapi = __esm({
         this._escapeCalled = false;
       }
       add(value) {
-        const h = this.handleStore.push(value);
-        this.end = h + 1;
-        return h;
+        const h2 = this.handleStore.push(value);
+        this.end = h2 + 1;
+        return h2;
       }
       addExternal(data) {
         return this.add(new External(data));
@@ -15843,9 +14704,9 @@ var init_emnapi = __esm({
       }
       rethrow(ctx) {
         if (this._caught) {
-          const e = this.extractException();
-          ctx.setLastException(e);
-          return e;
+          const e2 = this.extractException();
+          ctx.setLastException(e2);
+          return e2;
         }
         return void 0;
       }
@@ -15858,9 +14719,9 @@ var init_emnapi = __esm({
         this._exception = void 0;
       }
       extractException() {
-        const e = this._exception;
+        const e2 = this._exception;
         this.reset();
-        return e;
+        return e2;
       }
     };
     TryCatch.top = null;
@@ -15881,18 +14742,18 @@ var init_emnapi = __esm({
       }
       _addPropertiesToInstance(instance) {
         this._properties.forEach((property2, name) => {
-          const [v, attr] = property2;
-          if (v instanceof _Template) {
-            if ("newInstance" in v) {
+          const [v2, attr] = property2;
+          if (v2 instanceof _Template) {
+            if ("newInstance" in v2) {
               Object.defineProperty(instance, name, {
-                value: v.newInstance(6),
+                value: v2.newInstance(6),
                 writable: !(attr & 1),
                 enumerable: !(attr & 2),
                 configurable: !(attr & 4)
               });
-            } else if ("getFunction" in v) {
+            } else if ("getFunction" in v2) {
               Object.defineProperty(instance, name, {
-                value: v.getFunction(),
+                value: v2.getFunction(),
                 writable: !(attr & 1),
                 enumerable: !(attr & 2),
                 configurable: !(attr & 4)
@@ -15900,7 +14761,7 @@ var init_emnapi = __esm({
             }
           } else {
             Object.defineProperty(instance, name, {
-              value: v,
+              value: v2,
               writable: !(attr & 1),
               enumerable: !(attr & 2),
               configurable: !(attr & 4)
@@ -16234,10 +15095,10 @@ var init_emnapi = __esm({
         }
         const { ctx, callback: callback2, v8FunctionCallback, data, signature, _instanceTemplate } = this;
         const callHandler = this.callHandler;
-        function _() {
+        function _2() {
           if (signature && signature.receiver) {
-            const f = signature.receiver.getFunction();
-            if (!(this instanceof f)) {
+            const f2 = signature.receiver.getFunction();
+            if (!(this instanceof f2)) {
               throw new TypeError("Illegal invocation");
             }
           }
@@ -16245,12 +15106,12 @@ var init_emnapi = __esm({
           const callbackInfo = scope.callbackInfo;
           let returnValue;
           try {
-            const callbackThis = _instanceTemplate && this instanceof _ ? _instanceTemplate.applyToInstance(this) : this;
+            const callbackThis = _instanceTemplate && this instanceof _2 ? _instanceTemplate.applyToInstance(this) : this;
             callbackInfo.data = callHandler ? callHandler.data : data;
             callbackInfo.args = arguments;
             callbackInfo.thiz = callbackThis;
-            callbackInfo.holder = signature ? callbackThis : findHolder(callbackThis, _) || callbackThis;
-            callbackInfo.fn = _;
+            callbackInfo.holder = signature ? callbackThis : findHolder(callbackThis, _2) || callbackThis;
+            callbackInfo.fn = _2;
             const ret = callHandler ? callHandler.callbackWrap(ctx.getCurrentScope().id, callHandler.callback) : callback2 ? callback2(ctx.getCurrentScope().id, v8FunctionCallback) : 0;
             if (callHandler) {
               const retNumber = typeof ret === "bigint" ? Number(ret) : ret;
@@ -16280,14 +15141,14 @@ var init_emnapi = __esm({
           return returnValue;
         }
         if (typeof this.className === "string") {
-          this.ctx.features.setFunctionName?.(_, this.className);
+          this.ctx.features.setFunctionName?.(_2, this.className);
         }
         if (this._prototypeTemplate) {
-          this._prototypeTemplate.applyToInstance(_.prototype);
+          this._prototypeTemplate.applyToInstance(_2.prototype);
         }
-        this._addPropertiesToInstance(_);
-        this._cached[0] = _;
-        return _;
+        this._addPropertiesToInstance(_2);
+        this._cached[0] = _2;
+        return _2;
       }
     };
     globalPrivateRegistry = /* @__PURE__ */ new Map();
@@ -16516,9 +15377,9 @@ var init_emnapi = __esm({
       callbackInfo.fn = getFunction;
       try {
         return wrapper(envObject, callback2);
-      } catch (e) {
-        if (e !== "unwind") {
-          throw e;
+      } catch (e2) {
+        if (e2 !== "unwind") {
+          throw e2;
         }
       } finally {
         envObject.ctx.closeScope(envObject, scope);
@@ -16540,8 +15401,8 @@ var init_emnapi = __esm({
       }
       add(envObject, fn, arg) {
         if (this._cleanupHookIndex === void 0) {
-          for (let i = 0; i < this._cleanupHooks.length; ++i) {
-            const hook = this._cleanupHooks[i];
+          for (let i2 = 0; i2 < this._cleanupHooks.length; ++i2) {
+            const hook = this._cleanupHooks[i2];
             if (hook.envObject === envObject && hook.fn === fn && hook.arg === arg) {
               throw new Error("Can not add same fn and arg twice");
             }
@@ -16568,10 +15429,10 @@ var init_emnapi = __esm({
         this._cleanupHooks.push(new CleanupHookCallback(envObject, fn, arg));
       }
       remove(envObject, fn, arg) {
-        for (let i = 0; i < this._cleanupHooks.length; ++i) {
-          const hook = this._cleanupHooks[i];
+        for (let i2 = 0; i2 < this._cleanupHooks.length; ++i2) {
+          const hook = this._cleanupHooks[i2];
           if (hook.envObject === envObject && hook.fn === fn && hook.arg === arg) {
-            this._cleanupHooks.splice(i, 1);
+            this._cleanupHooks.splice(i2, 1);
             this._deleteIndex(hook);
             return;
           }
@@ -16579,8 +15440,8 @@ var init_emnapi = __esm({
       }
       drain() {
         const hooks = this._cleanupHooks.slice();
-        for (let i = hooks.length - 1; i >= 0; --i) {
-          const cb = hooks[i];
+        for (let i2 = hooks.length - 1; i2 >= 0; --i2) {
+          const cb = hooks[i2];
           if (typeof cb.fn === "number") {
             cb.envObject.bridge.makeDynCall_vp(cb.fn)(cb.arg);
           } else {
@@ -16604,8 +15465,8 @@ var init_emnapi = __esm({
       }
       _createIndex() {
         const index = /* @__PURE__ */ new WeakMap();
-        for (let i = 0; i < this._cleanupHooks.length; ++i) {
-          const hook = this._cleanupHooks[i];
+        for (let i2 = 0; i2 < this._cleanupHooks.length; ++i2) {
+          const hook = this._cleanupHooks[i2];
           let envHooks = index.get(hook.envObject);
           if (envHooks === void 0) {
             envHooks = /* @__PURE__ */ new Map();
@@ -16740,27 +15601,27 @@ var init_emnapi = __esm({
         const callback2 = (envObject2) => {
           return napiCallback(envObject2.address, envObject2.ctx.getCurrentScope().id);
         };
-        let _;
+        let _2;
         const staticFunctionWrapper = (withScope2, envObject2, data2, callbackWrapper2, callback3) => {
           return function() {
-            return withScope2(envObject2, this, arguments, data2, _, callbackWrapper2, callback3);
+            return withScope2(envObject2, this, arguments, data2, _2, callbackWrapper2, callback3);
           };
         };
         let functionWrapper;
         if (name && dynamicExecution && this.features.makeDynamicFunction) {
           try {
             functionWrapper = this.features.makeDynamicFunction("withScope", "envObject", "data", "callbackWrapper", "callback", "return function " + name + "(){return withScope(envObject,this,arguments,data," + name + ",callbackWrapper,callback)};");
-          } catch (_2) {
+          } catch (_3) {
             functionWrapper = staticFunctionWrapper;
           }
         } else {
           functionWrapper = staticFunctionWrapper;
         }
-        _ = functionWrapper(withScope, envObject, data, callbackWrapper, callback2);
+        _2 = functionWrapper(withScope, envObject, data, callbackWrapper, callback2);
         if (functionWrapper === staticFunctionWrapper && this.features.setFunctionName && name) {
-          this.features.setFunctionName(_, name);
+          this.features.setFunctionName(_2, name);
         }
-        return _;
+        return _2;
       }
       createTrackedFinalizer(envObject, finalize_callback, finalize_data, finalize_hint) {
         return TrackedFinalizer.create(envObject, finalize_callback, finalize_data, finalize_hint);
@@ -16900,15 +15761,28 @@ var require_runtime = __commonJS({
 });
 
 // node_modules/@napi-rs/wasm-runtime/dist/emnapi-pairing.js
-function realpath2(b, file) {
+function canInstantiate(core) {
+  return isFunction(core.instantiateNapiModuleSync) && isFunction(core.instantiateNapiModule) || isFunction(core.instantiateAddonSync) && isFunction(core.instantiateAddon);
+}
+function withNapiModule(source) {
+  source.napiModule = source.addonModule;
+  return source;
+}
+function instantiateNapiModuleSyncWith(core, wasmInput, options) {
+  return isFunction(core.instantiateNapiModuleSync) ? core.instantiateNapiModuleSync(wasmInput, options) : withNapiModule(core.instantiateAddonSync(wasmInput, options));
+}
+function instantiateNapiModuleWith(core, wasmInput, options) {
+  return isFunction(core.instantiateNapiModule) ? core.instantiateNapiModule(wasmInput, options) : core.instantiateAddon(wasmInput, options).then(withNapiModule);
+}
+function realpath2(b2, file) {
   try {
-    return b.fs.realpathSync(file);
+    return b2.fs.realpathSync(file);
   } catch {
     return file;
   }
 }
-function isUnder(b, file, directory) {
-  return file.startsWith(directory + b.path.sep);
+function isUnder(b2, file, directory) {
+  return file.startsWith(directory + b2.path.sep);
 }
 function createdBy(context, runtime) {
   try {
@@ -16927,20 +15801,20 @@ function contextGeneration(context) {
   if (createEnv.length === 6) return 1;
   if (createEnv.length === 4) return 2;
 }
-function sameRuntime(a, b) {
-  return a === b || typeof a.Context === "function" && a.Context === b.Context;
+function sameRuntime(a2, b2) {
+  return a2 === b2 || typeof a2.Context === "function" && a2.Context === b2.Context;
 }
 function declaresOwnEmnapi(manifest) {
   const dependencies = manifest.dependencies;
   return Boolean(dependencies !== null && typeof dependencies === "object" && dependencies["@emnapi/core"] && dependencies["@emnapi/runtime"]);
 }
-function resolvePair(b, anchor, runtime) {
+function resolvePair(b2, anchor, runtime) {
   try {
-    const anchorRequire = b.createRequire(anchor);
+    const anchorRequire = b2.createRequire(anchor);
     const resolvedRuntime = anchorRequire("@emnapi/runtime");
     if (runtime !== void 0 && !sameRuntime(resolvedRuntime, runtime)) return;
     const core = anchorRequire("@emnapi/core");
-    if (typeof core.instantiateNapiModuleSync !== "function" || typeof core.instantiateNapiModule !== "function" || typeof core.MessageHandler !== "function" || typeof resolvedRuntime.createContext !== "function" || typeof resolvedRuntime.getDefaultContext !== "function") return;
+    if (!canInstantiate(core) || typeof core.MessageHandler !== "function" || typeof resolvedRuntime.createContext !== "function" || typeof resolvedRuntime.getDefaultContext !== "function") return;
     return {
       core,
       runtime: resolvedRuntime,
@@ -16960,12 +15834,12 @@ function createPairedRuntime({ ownCore: ownCore2, ownRuntime: ownRuntime2, ownRe
   const knownPairs = [ownPair];
   const packages = /* @__PURE__ */ new Map();
   function cachedModules() {
-    const cache2 = typeof ownRequire2 === "function" ? ownRequire2.cache : void 0;
-    if (cache2 === null || typeof cache2 !== "object") return [];
-    return Object.values(cache2).filter((entry) => entry !== null && typeof entry === "object" && typeof entry.filename === "string");
+    const cache = typeof ownRequire2 === "function" ? ownRequire2.cache : void 0;
+    if (cache === null || typeof cache !== "object") return [];
+    return Object.values(cache).filter((entry) => entry !== null && typeof entry === "object" && typeof entry.filename === "string");
   }
-  function packageOf(b, file) {
-    let directory = b.path.dirname(file);
+  function packageOf(b2, file) {
+    let directory = b2.path.dirname(file);
     const visited = [];
     let found = null;
     for (; ; ) {
@@ -16976,7 +15850,7 @@ function createPairedRuntime({ ownCore: ownCore2, ownRuntime: ownRuntime2, ownRe
       visited.push(directory);
       let manifest;
       try {
-        manifest = JSON.parse(b.fs.readFileSync(b.path.join(directory, "package.json"), "utf8"));
+        manifest = JSON.parse(b2.fs.readFileSync(b2.path.join(directory, "package.json"), "utf8"));
       } catch {
       }
       if (manifest !== null && typeof manifest === "object" && typeof manifest.name === "string") {
@@ -16986,49 +15860,49 @@ function createPairedRuntime({ ownCore: ownCore2, ownRuntime: ownRuntime2, ownRe
         };
         break;
       }
-      const parent = b.path.dirname(directory);
-      if (parent === directory || b.path.basename(directory) === "node_modules") break;
+      const parent = b2.path.dirname(directory);
+      if (parent === directory || b2.path.basename(directory) === "node_modules") break;
       directory = parent;
     }
     for (const each of visited) packages.set(each, found);
     return found;
   }
   function internPair(candidate) {
-    for (const pair3 of knownPairs) if (pair3.core === candidate.core && sameRuntime(pair3.runtime, candidate.runtime)) return pair3;
-    const pair2 = {
+    for (const pair2 of knownPairs) if (pair2.core === candidate.core && sameRuntime(pair2.runtime, candidate.runtime)) return pair2;
+    const pair = {
       ...candidate,
       plugins: void 0
     };
-    knownPairs.push(pair2);
-    return pair2;
+    knownPairs.push(pair);
+    return pair;
   }
   function pairOfContext(context) {
-    for (const pair2 of knownPairs) if (createdBy(context, pair2.runtime) && pair2.core.version === pair2.runtime.version) return pair2;
-    const b = getBuiltins();
-    if (b === null) return void 0;
+    for (const pair of knownPairs) if (createdBy(context, pair.runtime) && pair.core.version === pair.runtime.version) return pair;
+    const b2 = getBuiltins();
+    if (b2 === null) return void 0;
     const modules = cachedModules();
     for (const runtimeModule of modules) {
       if (!EMNAPI_RUNTIME_PATH.test(runtimeModule.filename)) continue;
       if (!createdBy(context, runtimeModule.exports)) continue;
-      const runtimePackage = packageOf(b, runtimeModule.filename);
+      const runtimePackage = packageOf(b2, runtimeModule.filename);
       if (runtimePackage === null || runtimePackage.manifest.name !== "@emnapi/runtime") continue;
       const runtimeDirectory = runtimePackage.directory;
       const runtimeVersion = runtimePackage.manifest.version;
       const runtime = runtimeModule.exports;
       for (const parent of modules) {
-        if (!Array.isArray(parent.children) || isUnder(b, parent.filename, runtimeDirectory) || !parent.children.some((child2) => child2 !== null && typeof child2 === "object" && typeof child2.filename === "string" && isUnder(b, child2.filename, runtimeDirectory))) continue;
-        const candidate = resolvePair(b, parent.filename, runtime);
+        if (!Array.isArray(parent.children) || isUnder(b2, parent.filename, runtimeDirectory) || !parent.children.some((child2) => child2 !== null && typeof child2 === "object" && typeof child2.filename === "string" && isUnder(b2, child2.filename, runtimeDirectory))) continue;
+        const candidate = resolvePair(b2, parent.filename, runtime);
         if (candidate !== void 0 && candidate.core.version === runtimeVersion) return internPair(candidate);
       }
-      const coreDirectory = b.path.join(b.path.dirname(runtimeDirectory), "core");
+      const coreDirectory = b2.path.join(b2.path.dirname(runtimeDirectory), "core");
       try {
-        const manifest = JSON.parse(b.fs.readFileSync(b.path.join(coreDirectory, "package.json"), "utf8"));
+        const manifest = JSON.parse(b2.fs.readFileSync(b2.path.join(coreDirectory, "package.json"), "utf8"));
         if (manifest.name === "@emnapi/core" && manifest.version === runtimeVersion) {
-          const anchor = b.path.join(coreDirectory, "package.json");
-          const coreRequire = b.createRequire(anchor);
-          if (isUnder(b, realpath2(b, coreRequire.resolve("@emnapi/core")), realpath2(b, coreDirectory))) {
+          const anchor = b2.path.join(coreDirectory, "package.json");
+          const coreRequire = b2.createRequire(anchor);
+          if (isUnder(b2, realpath2(b2, coreRequire.resolve("@emnapi/core")), realpath2(b2, coreDirectory))) {
             const core = coreRequire("@emnapi/core");
-            if (typeof core.instantiateNapiModuleSync === "function") return internPair({
+            if (canInstantiate(core)) return internPair({
               core,
               runtime,
               require: coreRequire
@@ -17040,50 +15914,50 @@ function createPairedRuntime({ ownCore: ownCore2, ownRuntime: ownRuntime2, ownRe
     }
   }
   function pairOfCaller() {
-    const b = getBuiltins();
-    if (b === null) return ownPair;
+    const b2 = getBuiltins();
+    if (b2 === null) return ownPair;
     const files = [];
     if (ownModule !== void 0) {
       for (const entry of cachedModules()) if (entry !== ownModule && entry.loaded === false && Array.isArray(entry.children) && entry.children.includes(ownModule)) files.push(entry.filename);
     }
-    if (files.length === 0 && b.workerThreads && b.workerThreads.isMainThread === false && typeof process.argv[1] === "string") {
+    if (files.length === 0 && b2.workerThreads && b2.workerThreads.isMainThread === false && typeof process.argv[1] === "string") {
       let entry = process.argv[1];
-      if (entry.startsWith("file:") && b.url) try {
-        entry = b.url.fileURLToPath(entry);
+      if (entry.startsWith("file:") && b2.url) try {
+        entry = b2.url.fileURLToPath(entry);
       } catch {
       }
       files.push(entry);
     }
     let found;
     for (const file of files) {
-      if (!b.path.isAbsolute(file)) continue;
-      const filename = realpath2(b, file);
-      const callerPackage = packageOf(b, filename);
+      if (!b2.path.isAbsolute(file)) continue;
+      const filename = realpath2(b2, file);
+      const callerPackage = packageOf(b2, filename);
       if (callerPackage === null || !declaresOwnEmnapi(callerPackage.manifest)) continue;
-      const candidate = resolvePair(b, filename);
+      const candidate = resolvePair(b2, filename);
       if (candidate === void 0 || candidate.core.version !== candidate.runtime.version) continue;
       if (found === void 0) found = candidate;
       else if (found.core !== candidate.core || !sameRuntime(found.runtime, candidate.runtime)) return ownPair;
     }
     return found === void 0 ? ownPair : internPair(found);
   }
-  function pluginsOf(pair2) {
-    if (pair2.plugins === void 0) {
-      pair2.plugins = null;
-      if ((generationOf(pair2.core.version) ?? 0) >= 2) try {
-        if (pair2.require("@emnapi/core") !== pair2.core) return null;
-        const b = getBuiltins();
-        if (b !== null) {
-          const corePackage = packageOf(b, realpath2(b, pair2.require.resolve("@emnapi/core")));
-          const pluginsPackage = packageOf(b, realpath2(b, pair2.require.resolve("@emnapi/core/plugins")));
+  function pluginsOf(pair) {
+    if (pair.plugins === void 0) {
+      pair.plugins = null;
+      if ((generationOf(pair.core.version) ?? 0) >= 2) try {
+        if (pair.require("@emnapi/core") !== pair.core) return null;
+        const b2 = getBuiltins();
+        if (b2 !== null) {
+          const corePackage = packageOf(b2, realpath2(b2, pair.require.resolve("@emnapi/core")));
+          const pluginsPackage = packageOf(b2, realpath2(b2, pair.require.resolve("@emnapi/core/plugins")));
           if (corePackage === null || pluginsPackage === null || corePackage.directory !== pluginsPackage.directory) return null;
         }
-        const plugins = pair2.require("@emnapi/core/plugins");
-        if (typeof plugins.asyncWork === "function" && typeof plugins.tsfn === "function") pair2.plugins = plugins;
+        const plugins = pair.require("@emnapi/core/plugins");
+        if (typeof plugins.asyncWork === "function" && typeof plugins.tsfn === "function") pair.plugins = plugins;
       } catch {
       }
     }
-    return pair2.plugins;
+    return pair.plugins;
   }
   function withPlugins(options, plugins) {
     return new Proxy(/* @__PURE__ */ Object.create(null), {
@@ -17128,14 +16002,14 @@ function createPairedRuntime({ ownCore: ownCore2, ownRuntime: ownRuntime2, ownRe
   }
   function prepare(options) {
     const context = options != null ? options.context : void 0;
-    let pair2;
-    if (context !== null && typeof context === "object") pair2 = pairOfContext(context) ?? ownPair;
-    else pair2 = pairOfCaller();
-    const coreGeneration = generationOf(pair2.core.version);
+    let pair;
+    if (context !== null && typeof context === "object") pair = pairOfContext(context) ?? ownPair;
+    else pair = pairOfCaller();
+    const coreGeneration = generationOf(pair.core.version);
     const ctxGeneration = context !== null && typeof context === "object" ? contextGeneration(context) : void 0;
-    if (coreGeneration !== void 0 && ctxGeneration !== void 0 && coreGeneration !== ctxGeneration) throw new TypeError(`@napi-rs/wasm-runtime: the emnapi context was created by @emnapi/runtime v${ctxGeneration}, but @emnapi/core ${pair2.core.version} would load the module. @emnapi/core and @emnapi/runtime must be the same copy; this usually means a package manager installed this package's @emnapi/core peer separately from the binding's own emnapi dependencies.`);
+    if (coreGeneration !== void 0 && ctxGeneration !== void 0 && coreGeneration !== ctxGeneration) throw new TypeError(`@napi-rs/wasm-runtime: the emnapi context was created by @emnapi/runtime v${ctxGeneration}, but @emnapi/core ${pair.core.version} would load the module. @emnapi/core and @emnapi/runtime must be the same copy; this usually means a package manager installed this package's @emnapi/core peer separately from the binding's own emnapi dependencies.`);
     if (options != null && Array.isArray(options.plugins)) {
-      const own = pluginsOf(pair2);
+      const own = pluginsOf(pair);
       if (own !== null) {
         let changed2 = false;
         const plugins = options.plugins.map((plugin) => {
@@ -17153,13 +16027,13 @@ function createPairedRuntime({ ownCore: ownCore2, ownRuntime: ownRuntime2, ownRe
       }
     }
     return {
-      core: pair2.core,
+      core: pair.core,
       options
     };
   }
   function instantiateNapiModuleSync3(wasmInput, options) {
     const prepared = prepare(options);
-    return prepared.core.instantiateNapiModuleSync(wasmInput, prepared.options);
+    return instantiateNapiModuleSyncWith(prepared.core, wasmInput, prepared.options);
   }
   function instantiateNapiModule3(wasmInput, options) {
     let prepared;
@@ -17168,7 +16042,7 @@ function createPairedRuntime({ ownCore: ownCore2, ownRuntime: ownRuntime2, ownRe
     } catch (error) {
       return Promise.reject(error);
     }
-    return prepared.core.instantiateNapiModule(wasmInput, prepared.options);
+    return instantiateNapiModuleWith(prepared.core, wasmInput, prepared.options);
   }
   function createContext3(...args) {
     return pairOfCaller().runtime.createContext(...args);
@@ -17189,9 +16063,10 @@ function createPairedRuntime({ ownCore: ownCore2, ownRuntime: ownRuntime2, ownRe
     instantiateNapiModuleSync: instantiateNapiModuleSync3
   };
 }
-var EMNAPI_RUNTIME_PATH;
+var isFunction, EMNAPI_RUNTIME_PATH;
 var init_emnapi_pairing = __esm({
   "node_modules/@napi-rs/wasm-runtime/dist/emnapi-pairing.js"() {
+    isFunction = (value) => typeof value === "function";
     EMNAPI_RUNTIME_PATH = /[\\/]@emnapi[\\/]runtime[\\/]/;
   }
 });
@@ -17407,17 +16282,17 @@ function asyncWork(emnapiPluginCtx) {
           Object.values(emscripten_runtime.PThread.pthreads).forEach(emnapiAWMT.addListener);
           const __original_getNewWorker = emscripten_runtime.PThread.getNewWorker;
           emscripten_runtime.PThread.getNewWorker = function() {
-            const r = __original_getNewWorker.apply(this, arguments);
-            emnapiAWMT.addListener(r);
-            return r;
+            const r2 = __original_getNewWorker.apply(this, arguments);
+            emnapiAWMT.addListener(r2);
+            return r2;
           };
         }
       },
       addListener(worker) {
         if (!worker) return false;
         if (worker._emnapiAWMTListener) return true;
-        const handler = function(e) {
-          const __emnapi__ = (emscripten_runtime.ENVIRONMENT_IS_NODE ? e : e.data).__emnapi__;
+        const handler = function(e2) {
+          const __emnapi__ = (emscripten_runtime.ENVIRONMENT_IS_NODE ? e2 : e2.data).__emnapi__;
           if (__emnapi__) {
             const type = __emnapi__.type;
             const payload = __emnapi__.payload;
@@ -17452,21 +16327,21 @@ function asyncWork(emnapiPluginCtx) {
         }
       },
       terminateWorkers() {
-        emnapiAWMT.pool.forEach((w) => {
-          w._emnapiAWMTListener?.dispose();
-          w._emnapiTSFNListener?.dispose();
-          w.terminate();
+        emnapiAWMT.pool.forEach((w2) => {
+          w2._emnapiAWMTListener?.dispose();
+          w2._emnapiTSFNListener?.dispose();
+          w2.terminate();
         });
         emnapiAWMT.pool.length = 0;
       },
-      initWorkers(n) {
+      initWorkers(n2) {
         if (emscripten_runtime.ENVIRONMENT_IS_PTHREAD) return emnapiAWMT.workerReady || (emnapiAWMT.workerReady = Promise.resolve());
         if (emnapiAWMT.workerReady) return emnapiAWMT.workerReady;
         if (!("emnapi_async_worker_create" in emscripten_runtime.wasmInstance.exports)) throw new TypeError("`emnapi_async_worker_create` is not exported, please try to add `--export=emnapi_async_worker_create` to linker flags");
         const emnapi_async_worker_create = emscripten_runtime.wasmInstance.exports.emnapi_async_worker_create;
         const args = [];
         emnapiAWMT.initGlobal();
-        for (let i = 0; i < n; ++i) args.push(emnapi_async_worker_create(1, emnapiAWMT.globalAddress));
+        for (let i2 = 0; i2 < n2; ++i2) args.push(emnapi_async_worker_create(1, emnapiAWMT.globalAddress));
         const promises = args.map((index) => {
           if (index === 0) return Promise.reject(/* @__PURE__ */ new Error("Failed to create async worker"));
           let worker;
@@ -17550,31 +16425,31 @@ function asyncWork(emnapiPluginCtx) {
           }
         };
       },
-      queueInit(q) {
-        emnapiAWMT.ensureBufferFor(q + 4 + 4);
-        GET_HEAP_DATA_VIEW().setUint32(q, q, true);
-        GET_HEAP_DATA_VIEW().setUint32(q + 4, q, true);
+      queueInit(q2) {
+        emnapiAWMT.ensureBufferFor(q2 + 4 + 4);
+        GET_HEAP_DATA_VIEW().setUint32(q2, q2, true);
+        GET_HEAP_DATA_VIEW().setUint32(q2 + 4, q2, true);
       },
-      queueInsertTail(h, q) {
-        emnapiAWMT.ensureBufferFor(h + 4 + 4);
-        emnapiAWMT.ensureBufferFor(q + 4 + 4);
-        GET_HEAP_DATA_VIEW().setUint32(q, h, true);
-        const tempValue = GET_HEAP_DATA_VIEW().getUint32(h + 4, true);
-        GET_HEAP_DATA_VIEW().setUint32(q + 4, tempValue, true);
-        const qprev = GET_HEAP_DATA_VIEW().getUint32(q + 4, true);
-        GET_HEAP_DATA_VIEW().setUint32(qprev, q, true);
-        GET_HEAP_DATA_VIEW().setUint32(h + 4, q, true);
+      queueInsertTail(h2, q2) {
+        emnapiAWMT.ensureBufferFor(h2 + 4 + 4);
+        emnapiAWMT.ensureBufferFor(q2 + 4 + 4);
+        GET_HEAP_DATA_VIEW().setUint32(q2, h2, true);
+        const tempValue = GET_HEAP_DATA_VIEW().getUint32(h2 + 4, true);
+        GET_HEAP_DATA_VIEW().setUint32(q2 + 4, tempValue, true);
+        const qprev = GET_HEAP_DATA_VIEW().getUint32(q2 + 4, true);
+        GET_HEAP_DATA_VIEW().setUint32(qprev, q2, true);
+        GET_HEAP_DATA_VIEW().setUint32(h2 + 4, q2, true);
       },
-      queueRemove(q) {
-        emnapiAWMT.ensureBufferFor(q + 4 + 4);
-        const qprev = GET_HEAP_DATA_VIEW().getUint32(q + 4, true);
-        const qnext = GET_HEAP_DATA_VIEW().getUint32(q, true);
+      queueRemove(q2) {
+        emnapiAWMT.ensureBufferFor(q2 + 4 + 4);
+        const qprev = GET_HEAP_DATA_VIEW().getUint32(q2 + 4, true);
+        const qnext = GET_HEAP_DATA_VIEW().getUint32(q2, true);
         GET_HEAP_DATA_VIEW().setUint32(qprev, qnext, true);
         GET_HEAP_DATA_VIEW().setUint32(qnext + 4, qprev, true);
       },
-      queueEmpty(q) {
-        emnapiAWMT.ensureBufferFor(q + 4);
-        return q == GET_HEAP_DATA_VIEW().getUint32(q, true);
+      queueEmpty(q2) {
+        emnapiAWMT.ensureBufferFor(q2 + 4);
+        return q2 == GET_HEAP_DATA_VIEW().getUint32(q2, true);
       },
       scheduleWork: function(work) {
         if (!emnapiAWMT.workerReady?.ready) emnapiAWMT.initWorkers(emnapi_shared._emnapi_async_work_pool_size()).then(() => {
@@ -17684,10 +16559,10 @@ function asyncWork(emnapiPluginCtx) {
       if (!aw) return envObject.setLastError(9);
       aw >>>= 0;
       new Uint8Array(emnapiAWMT.ensureBufferFor(aw + sizeofAW)).subarray(aw, aw + sizeofAW).fill(0);
-      const s = emnapiCtx.napiValueFromJsValue(resourceObject);
-      const resource_ = emnapiCtx.createReference(envObject, s, 1, 1).id;
+      const s2 = emnapiCtx.napiValueFromJsValue(resourceObject);
+      const resource_ = emnapiCtx.createReference(envObject, s2, 1, 1).id;
       GET_HEAP_DATA_VIEW().setUint32(aw, resource_, true);
-      _emnapi_node_emit_async_init(s, resource_name, -1, aw + emnapiAWMT.offset.async_id);
+      _emnapi_node_emit_async_init(s2, resource_name, -1, aw + emnapiAWMT.offset.async_id);
       GET_HEAP_DATA_VIEW().setUint32(aw + emnapiAWMT.offset.env, env, true);
       GET_HEAP_DATA_VIEW().setUint32(aw + emnapiAWMT.offset.execute, execute, true);
       GET_HEAP_DATA_VIEW().setUint32(aw + emnapiAWMT.offset.complete, complete, true);
@@ -17770,15 +16645,15 @@ function asyncWork(emnapiPluginCtx) {
           cond.wait();
           Atomics.sub(new Int32Array(emnapiAWMT.ensureBufferFor(idleThreadsAddr + 4), idleThreadsAddr, 1), 0, 1);
         }
-        const q = GET_HEAP_DATA_VIEW().getUint32(workerQueueAddr, true);
-        if (q === exitMessageAddr) {
+        const q2 = GET_HEAP_DATA_VIEW().getUint32(workerQueueAddr, true);
+        if (q2 === exitMessageAddr) {
           cond.signal();
           mutex.unlock();
           break;
         }
-        const work = q - emnapiAWMT.offset.queue;
-        emnapiAWMT.queueRemove(q);
-        emnapiAWMT.queueInit(q);
+        const work = q2 - emnapiAWMT.offset.queue;
+        emnapiAWMT.queueRemove(q2);
+        emnapiAWMT.queueInit(q2);
         mutex.unlock();
         const statusBuffer = new Int32Array(emnapiAWMT.ensureBufferFor(work + emnapiAWMT.offset.status + 4), work + emnapiAWMT.offset.status, 1);
         if (Atomics.load(statusBuffer, 0) === 1) emscripten_runtime.abort("unreachable");
@@ -17795,7 +16670,7 @@ function asyncWork(emnapiPluginCtx) {
       }
       return 0;
     }
-    function _emnapi_spawn_worker(f, globalAddress) {
+    function _emnapi_spawn_worker(f2, globalAddress) {
       if (typeof emnapi_shared.onCreateWorker !== "function") throw new TypeError("`options.onCreateWorker` is not a function");
       const promises = [];
       const args = [];
@@ -17816,10 +16691,10 @@ function asyncWork(emnapiPluginCtx) {
         };
         if (emscripten_runtime.ENVIRONMENT_IS_NODE) worker.on("error", handleError2);
         else worker.addEventListener("error", handleError2, false);
-        const p = emscripten_runtime.PThread.loadWasmModuleToWorker(worker);
+        const p2 = emscripten_runtime.PThread.loadWasmModuleToWorker(worker);
         emnapiAWMT.addListener(worker);
         if (typeof emnapiPluginCtx.emnapiTSFN !== "undefined") emnapiPluginCtx.emnapiTSFN.addListener(worker);
-        promises.push(p.then(() => {
+        promises.push(p2.then(() => {
           if (typeof worker.unref === "function") worker.unref();
         }));
         ret = emnapiAWMT.pool.push(worker) - 1;
@@ -17829,7 +16704,7 @@ function asyncWork(emnapiPluginCtx) {
           type: "async-worker-init",
           payload: {
             arg,
-            func: [f, globalAddress]
+            func: [f2, globalAddress]
           }
         } });
       } catch (err) {
@@ -17929,17 +16804,17 @@ function threadsafeFunction(emnapiPluginCtx) {
           Object.values(emscripten_runtime.PThread.pthreads).forEach(emnapiTSFN.addListener);
           const __original_getNewWorker = emscripten_runtime.PThread.getNewWorker;
           emscripten_runtime.PThread.getNewWorker = function() {
-            const r = __original_getNewWorker.apply(this, arguments);
-            emnapiTSFN.addListener(r);
-            return r;
+            const r2 = __original_getNewWorker.apply(this, arguments);
+            emnapiTSFN.addListener(r2);
+            return r2;
           };
         }
       },
       addListener(worker) {
         if (!worker) return false;
         if (worker._emnapiTSFNListener) return true;
-        const handler = function(e) {
-          const __emnapi__ = (emscripten_runtime.ENVIRONMENT_IS_NODE ? e : e.data).__emnapi__;
+        const handler = function(e2) {
+          const __emnapi__ = (emscripten_runtime.ENVIRONMENT_IS_NODE ? e2 : e2.data).__emnapi__;
           if (__emnapi__) {
             const type = __emnapi__.type;
             const payload = __emnapi__.payload;
@@ -18296,9 +17171,9 @@ function threadsafeFunction(emnapiPluginCtx) {
         const callJsCb = emnapiTSFN.getCallJSCb(func);
         const context = emnapiTSFN.getContext(func);
         let data;
-        for (let i = 0; i < drainQueue.length; i++) {
+        for (let i2 = 0; i2 < drainQueue.length; i2++) {
           if (emnapiCtx?.isAborted?.()) return;
-          data = drainQueue[i];
+          data = drainQueue[i2];
           if (callJsCb) emnapiPluginCtx.wasmTable.get(callJsCb)(0, 0, context, data);
         }
       },
@@ -18320,7 +17195,7 @@ function threadsafeFunction(emnapiPluginCtx) {
         const finalize = emnapiTSFN.getFinalizeCb(func);
         const data = emnapiTSFN.getFinalizeData(func);
         const context = emnapiTSFN.getContext(func);
-        const f = () => {
+        const f2 = () => {
           envObject.callFinalizerInternal(0, finalize, data, context);
         };
         try {
@@ -18334,11 +17209,11 @@ function threadsafeFunction(emnapiPluginCtx) {
               const view = new DataView(emnapiTSFN.ensureBufferFor(func + emnapiTSFN.offset.trigger_async_id + 8));
               const asyncId = view.getFloat64(func + emnapiTSFN.offset.async_id, true);
               const triggerAsyncId = view.getFloat64(func + emnapiTSFN.offset.trigger_async_id, true);
-              emnapiNodeBinding.node.makeCallback(resourceObject, f, [], {
+              emnapiNodeBinding.node.makeCallback(resourceObject, f2, [], {
                 asyncId,
                 triggerAsyncId
               });
-            } else f();
+            } else f2();
           }
           if (emnapiCtx?.isAborted?.()) return;
           emnapiTSFN.maybeDelete(func);
@@ -18403,7 +17278,7 @@ function threadsafeFunction(emnapiPluginCtx) {
           const env = emnapiTSFN.getEnv(func);
           const envObject = emnapi_shared.emnapiEnv;
           emnapiCtx.openScope(envObject);
-          const f = () => {
+          const f2 = () => {
             envObject.callbackIntoModule(false, () => {
               const callJsCb = emnapiTSFN.getCallJSCb(func);
               const ref2 = emnapiTSFN.getRef(func);
@@ -18423,11 +17298,11 @@ function threadsafeFunction(emnapiPluginCtx) {
               const resource_value = emnapiCtx.getRef(resource).get();
               const resourceObject = emnapiCtx.jsValueFromNapiValue(resource_value);
               const view = new DataView(emnapiTSFN.ensureBufferFor(func + emnapiTSFN.offset.trigger_async_id + 8));
-              emnapiNodeBinding.node.makeCallback(resourceObject, f, [], {
+              emnapiNodeBinding.node.makeCallback(resourceObject, f2, [], {
                 asyncId: view.getFloat64(func + emnapiTSFN.offset.async_id, true),
                 triggerAsyncId: view.getFloat64(func + emnapiTSFN.offset.trigger_async_id, true)
               });
-            } else f();
+            } else f2();
           } finally {
             emnapiCtx.closeScope(envObject);
           }
@@ -18748,49 +17623,45 @@ var init_emnapi_plugins = __esm({
   }
 });
 
-// node_modules/@tybys/wasm-util/dist/wasm-util.esm-bundler.js
-function validateObject(value, name) {
-  if (value === null || typeof value !== "object") {
-    throw new TypeError(`${name} must be an object. Received ${value === null ? "null" : typeof value}`);
+// node_modules/@napi-rs/wasm-runtime/emnapi-instantiate.js
+function canInstantiate2(core) {
+  return isFunction2(core.instantiateNapiModuleSync) && isFunction2(core.instantiateNapiModule) || isFunction2(core.instantiateAddonSync) && isFunction2(core.instantiateAddon);
+}
+var isFunction2;
+var init_emnapi_instantiate = __esm({
+  "node_modules/@napi-rs/wasm-runtime/emnapi-instantiate.js"() {
+    isFunction2 = (value) => typeof value === "function";
   }
+});
+
+// node_modules/@tybys/wasm-util/dist/wasm-util.js
+function validateObject(value, name) {
+  if (value === null || typeof value !== "object") throw new TypeError(`${name} must be an object. Received ${value === null ? "null" : typeof value}`);
 }
 function validateArray(value, name) {
-  if (!Array.isArray(value)) {
-    throw new TypeError(`${name} must be an array. Received ${value === null ? "null" : typeof value}`);
-  }
+  if (!Array.isArray(value)) throw new TypeError(`${name} must be an array. Received ${value === null ? "null" : typeof value}`);
 }
 function validateBoolean(value, name) {
-  if (typeof value !== "boolean") {
-    throw new TypeError(`${name} must be a boolean. Received ${value === null ? "null" : typeof value}`);
-  }
+  if (typeof value !== "boolean") throw new TypeError(`${name} must be a boolean. Received ${value === null ? "null" : typeof value}`);
 }
 function validateString(value, name) {
-  if (typeof value !== "string") {
-    throw new TypeError(`${name} must be a string. Received ${value === null ? "null" : typeof value}`);
-  }
+  if (typeof value !== "string") throw new TypeError(`${name} must be a string. Received ${value === null ? "null" : typeof value}`);
 }
 function validateFunction(value, name) {
-  if (typeof value !== "function") {
-    throw new TypeError(`${name} must be a function. Received ${value === null ? "null" : typeof value}`);
-  }
+  if (typeof value !== "function") throw new TypeError(`${name} must be a function. Received ${value === null ? "null" : typeof value}`);
 }
 function validateUndefined(value, name) {
-  if (value !== void 0) {
-    throw new TypeError(`${name} must be undefined. Received ${value === null ? "null" : typeof value}`);
-  }
+  if (value !== void 0) throw new TypeError(`${name} must be undefined. Received ${value === null ? "null" : typeof value}`);
 }
 function isPromiseLike(obj) {
   return !!(obj && (typeof obj === "object" || typeof obj === "function") && typeof obj.then === "function");
 }
 function sleepBreakIf(delay, breakIf) {
-  const start = Date.now();
-  const end = start + delay;
+  const end = Date.now() + delay;
   let ret = false;
-  while (Date.now() < end) {
-    if (breakIf()) {
-      ret = true;
-      break;
-    }
+  while (Date.now() < end) if (breakIf()) {
+    ret = true;
+    break;
   }
   return ret;
 }
@@ -18807,28 +17678,24 @@ function resolveWin32(args) {
   let resolvedDevice = "";
   let resolvedTail = "";
   let resolvedAbsolute = false;
-  for (let i = args.length - 1; i >= -1; i--) {
-    let path22;
-    if (i >= 0) {
-      path22 = args[i];
-      validateString(path22, "path");
-      if (path22.length === 0)
-        continue;
-    } else if (resolvedDevice.length === 0) {
-      path22 = typeof process !== "undefined" && typeof process.cwd === "function" ? process.cwd() : "";
-    } else {
+  for (let i2 = args.length - 1; i2 >= -1; i2--) {
+    let path21;
+    if (i2 >= 0) {
+      path21 = args[i2];
+      validateString(path21, "path");
+      if (path21.length === 0) continue;
+    } else if (resolvedDevice.length === 0) path21 = typeof process !== "undefined" && typeof process.cwd === "function" ? process.cwd() : "";
+    else {
       const envKey = `=${resolvedDevice}`;
       const env = typeof process !== "undefined" ? process.env : void 0;
-      path22 = env && typeof env[envKey] === "string" ? env[envKey] : typeof process !== "undefined" && typeof process.cwd === "function" ? process.cwd() : "";
-      if (path22 === void 0 || path22.slice(0, 2).toLowerCase() !== resolvedDevice.toLowerCase() && path22.charCodeAt(2) === CHAR_BACKWARD_SLASH) {
-        path22 = `${resolvedDevice}\\`;
-      }
+      path21 = env && typeof env[envKey] === "string" ? env[envKey] : typeof process !== "undefined" && typeof process.cwd === "function" ? process.cwd() : "";
+      if (path21 === void 0 || path21.slice(0, 2).toLowerCase() !== resolvedDevice.toLowerCase() && path21.charCodeAt(2) === CHAR_BACKWARD_SLASH) path21 = `${resolvedDevice}\\`;
     }
-    const len = path22.length;
+    const len = path21.length;
     let rootEnd = 0;
     let device = "";
     let isAbsolute3 = false;
-    const code2 = path22.charCodeAt(0);
+    const code2 = path21.charCodeAt(0);
     if (len === 1) {
       if (isPathSeparatorWin(code2)) {
         rootEnd = 1;
@@ -18836,53 +17703,43 @@ function resolveWin32(args) {
       }
     } else if (isPathSeparatorWin(code2)) {
       isAbsolute3 = true;
-      if (isPathSeparatorWin(path22.charCodeAt(1))) {
-        let j = 2;
-        let last = j;
-        while (j < len && !isPathSeparatorWin(path22.charCodeAt(j)))
-          j++;
-        if (j < len && j !== last) {
-          const firstPart = path22.slice(last, j);
-          last = j;
-          while (j < len && isPathSeparatorWin(path22.charCodeAt(j)))
-            j++;
-          if (j < len && j !== last) {
-            last = j;
-            while (j < len && !isPathSeparatorWin(path22.charCodeAt(j)))
-              j++;
-            if (j === len || j !== last) {
-              device = `\\\\${firstPart}\\${path22.slice(last, j)}`;
-              rootEnd = j;
+      if (isPathSeparatorWin(path21.charCodeAt(1))) {
+        let j2 = 2;
+        let last = j2;
+        while (j2 < len && !isPathSeparatorWin(path21.charCodeAt(j2))) j2++;
+        if (j2 < len && j2 !== last) {
+          const firstPart = path21.slice(last, j2);
+          last = j2;
+          while (j2 < len && isPathSeparatorWin(path21.charCodeAt(j2))) j2++;
+          if (j2 < len && j2 !== last) {
+            last = j2;
+            while (j2 < len && !isPathSeparatorWin(path21.charCodeAt(j2))) j2++;
+            if (j2 === len || j2 !== last) {
+              device = `\\\\${firstPart}\\${path21.slice(last, j2)}`;
+              rootEnd = j2;
             }
           }
         }
-      } else {
-        rootEnd = 1;
-      }
-    } else if (isWindowsDeviceRoot(code2) && path22.charCodeAt(1) === CHAR_COLON) {
-      device = path22.slice(0, 2);
+      } else rootEnd = 1;
+    } else if (isWindowsDeviceRoot(code2) && path21.charCodeAt(1) === CHAR_COLON) {
+      device = path21.slice(0, 2);
       rootEnd = 2;
-      if (len > 2 && isPathSeparatorWin(path22.charCodeAt(2))) {
+      if (len > 2 && isPathSeparatorWin(path21.charCodeAt(2))) {
         isAbsolute3 = true;
         rootEnd = 3;
       }
     }
     if (device.length > 0) {
       if (resolvedDevice.length > 0) {
-        if (device.toLowerCase() !== resolvedDevice.toLowerCase())
-          continue;
-      } else {
-        resolvedDevice = device;
-      }
+        if (device.toLowerCase() !== resolvedDevice.toLowerCase()) continue;
+      } else resolvedDevice = device;
     }
     if (resolvedAbsolute) {
-      if (resolvedDevice.length > 0)
-        break;
+      if (resolvedDevice.length > 0) break;
     } else {
-      resolvedTail = `${path22.slice(rootEnd)}\\${resolvedTail}`;
+      resolvedTail = `${path21.slice(rootEnd)}\\${resolvedTail}`;
       resolvedAbsolute = isAbsolute3;
-      if (isAbsolute3 && resolvedDevice.length > 0)
-        break;
+      if (isAbsolute3 && resolvedDevice.length > 0) break;
     }
   }
   resolvedTail = normalizeString(resolvedTail, !resolvedAbsolute, "\\", isPathSeparatorWin);
@@ -18891,23 +17748,19 @@ function resolveWin32(args) {
 function isPosixPathSeparator(code2) {
   return code2 === CHAR_FORWARD_SLASH;
 }
-function normalizeString(path22, allowAboveRoot, separator, isPathSeparator) {
+function normalizeString(path21, allowAboveRoot, separator, isPathSeparator) {
   let res = "";
   let lastSegmentLength = 0;
   let lastSlash = -1;
   let dots = 0;
   let code2 = 0;
-  for (let i = 0; i <= path22.length; ++i) {
-    if (i < path22.length) {
-      code2 = path22.charCodeAt(i);
-    } else if (isPathSeparator(code2)) {
-      break;
-    } else {
-      code2 = CHAR_FORWARD_SLASH;
-    }
+  for (let i2 = 0; i2 <= path21.length; ++i2) {
+    if (i2 < path21.length) code2 = path21.charCodeAt(i2);
+    else if (isPathSeparator(code2)) break;
+    else code2 = CHAR_FORWARD_SLASH;
     if (isPathSeparator(code2)) {
-      if (lastSlash === i - 1 || dots === 1) ;
-      else if (dots === 2) {
+      if (lastSlash === i2 - 1 || dots === 1) {
+      } else if (dots === 2) {
         if (res.length < 2 || lastSegmentLength !== 2 || res.charCodeAt(res.length - 1) !== CHAR_DOT || res.charCodeAt(res.length - 2) !== CHAR_DOT) {
           if (res.length > 2) {
             const lastSlashIndex = res.indexOf(separator);
@@ -18918,13 +17771,13 @@ function normalizeString(path22, allowAboveRoot, separator, isPathSeparator) {
               res = res.slice(0, lastSlashIndex);
               lastSegmentLength = res.length - 1 - res.indexOf(separator);
             }
-            lastSlash = i;
+            lastSlash = i2;
             dots = 0;
             continue;
           } else if (res.length !== 0) {
             res = "";
             lastSegmentLength = 0;
-            lastSlash = i;
+            lastSlash = i2;
             dots = 0;
             continue;
           }
@@ -18934,198 +17787,187 @@ function normalizeString(path22, allowAboveRoot, separator, isPathSeparator) {
           lastSegmentLength = 2;
         }
       } else {
-        if (res.length > 0) {
-          res += `${separator}${path22.slice(lastSlash + 1, i)}`;
-        } else {
-          res = path22.slice(lastSlash + 1, i);
-        }
-        lastSegmentLength = i - lastSlash - 1;
+        if (res.length > 0) res += `${separator}${path21.slice(lastSlash + 1, i2)}`;
+        else res = path21.slice(lastSlash + 1, i2);
+        lastSegmentLength = i2 - lastSlash - 1;
       }
-      lastSlash = i;
+      lastSlash = i2;
       dots = 0;
-    } else if (code2 === CHAR_DOT && dots !== -1) {
-      ++dots;
-    } else {
-      dots = -1;
-    }
+    } else if (code2 === CHAR_DOT && dots !== -1) ++dots;
+    else dots = -1;
   }
   return res;
 }
 function resolve3(...args) {
-  if (_isWin32)
-    return resolveWin32(args);
+  if (_isWin32) return resolveWin32(args);
   let resolvedPath = "";
   let resolvedAbsolute = false;
-  for (let i = args.length - 1; i >= -1 && !resolvedAbsolute; i--) {
-    const path22 = i >= 0 ? args[i] : "/";
-    validateString(path22, "path");
-    if (path22.length === 0) {
-      continue;
-    }
-    resolvedPath = `${path22}/${resolvedPath}`;
-    resolvedAbsolute = path22.charCodeAt(0) === CHAR_FORWARD_SLASH;
+  for (let i2 = args.length - 1; i2 >= -1 && !resolvedAbsolute; i2--) {
+    const path21 = i2 >= 0 ? args[i2] : "/";
+    validateString(path21, "path");
+    if (path21.length === 0) continue;
+    resolvedPath = `${path21}/${resolvedPath}`;
+    resolvedAbsolute = path21.charCodeAt(0) === CHAR_FORWARD_SLASH;
   }
   resolvedPath = normalizeString(resolvedPath, !resolvedAbsolute, "/", isPosixPathSeparator);
-  if (resolvedAbsolute) {
-    return `/${resolvedPath}`;
-  }
+  if (resolvedAbsolute) return `/${resolvedPath}`;
   return resolvedPath.length > 0 ? resolvedPath : ".";
 }
 function strerror(errno) {
   switch (errno) {
-    case 0:
+    case WasiErrno.ESUCCESS:
       return "Success";
-    case 1:
+    case WasiErrno.E2BIG:
       return "Argument list too long";
-    case 2:
+    case WasiErrno.EACCES:
       return "Permission denied";
-    case 3:
+    case WasiErrno.EADDRINUSE:
       return "Address in use";
-    case 4:
+    case WasiErrno.EADDRNOTAVAIL:
       return "Address not available";
-    case 5:
+    case WasiErrno.EAFNOSUPPORT:
       return "Address family not supported by protocol";
-    case 6:
+    case WasiErrno.EAGAIN:
       return "Resource temporarily unavailable";
-    case 7:
+    case WasiErrno.EALREADY:
       return "Operation already in progress";
-    case 8:
+    case WasiErrno.EBADF:
       return "Bad file descriptor";
-    case 9:
+    case WasiErrno.EBADMSG:
       return "Bad message";
-    case 10:
+    case WasiErrno.EBUSY:
       return "Resource busy";
-    case 11:
+    case WasiErrno.ECANCELED:
       return "Operation canceled";
-    case 12:
+    case WasiErrno.ECHILD:
       return "No child process";
-    case 13:
+    case WasiErrno.ECONNABORTED:
       return "Connection aborted";
-    case 14:
+    case WasiErrno.ECONNREFUSED:
       return "Connection refused";
-    case 15:
+    case WasiErrno.ECONNRESET:
       return "Connection reset by peer";
-    case 16:
+    case WasiErrno.EDEADLK:
       return "Resource deadlock would occur";
-    case 17:
+    case WasiErrno.EDESTADDRREQ:
       return "Destination address required";
-    case 18:
+    case WasiErrno.EDOM:
       return "Domain error";
-    case 19:
+    case WasiErrno.EDQUOT:
       return "Quota exceeded";
-    case 20:
+    case WasiErrno.EEXIST:
       return "File exists";
-    case 21:
+    case WasiErrno.EFAULT:
       return "Bad address";
-    case 22:
+    case WasiErrno.EFBIG:
       return "File too large";
-    case 23:
+    case WasiErrno.EHOSTUNREACH:
       return "Host is unreachable";
-    case 24:
+    case WasiErrno.EIDRM:
       return "Identifier removed";
-    case 25:
+    case WasiErrno.EILSEQ:
       return "Illegal byte sequence";
-    case 26:
+    case WasiErrno.EINPROGRESS:
       return "Operation in progress";
-    case 27:
+    case WasiErrno.EINTR:
       return "Interrupted system call";
-    case 28:
+    case WasiErrno.EINVAL:
       return "Invalid argument";
-    case 29:
+    case WasiErrno.EIO:
       return "I/O error";
-    case 30:
+    case WasiErrno.EISCONN:
       return "Socket is connected";
-    case 31:
+    case WasiErrno.EISDIR:
       return "Is a directory";
-    case 32:
+    case WasiErrno.ELOOP:
       return "Symbolic link loop";
-    case 33:
+    case WasiErrno.EMFILE:
       return "No file descriptors available";
-    case 34:
+    case WasiErrno.EMLINK:
       return "Too many links";
-    case 35:
+    case WasiErrno.EMSGSIZE:
       return "Message too large";
-    case 36:
+    case WasiErrno.EMULTIHOP:
       return "Multihop attempted";
-    case 37:
+    case WasiErrno.ENAMETOOLONG:
       return "Filename too long";
-    case 38:
+    case WasiErrno.ENETDOWN:
       return "Network is down";
-    case 39:
+    case WasiErrno.ENETRESET:
       return "Connection reset by network";
-    case 40:
+    case WasiErrno.ENETUNREACH:
       return "Network unreachable";
-    case 41:
+    case WasiErrno.ENFILE:
       return "Too many files open in system";
-    case 42:
+    case WasiErrno.ENOBUFS:
       return "No buffer space available";
-    case 43:
+    case WasiErrno.ENODEV:
       return "No such device";
-    case 44:
+    case WasiErrno.ENOENT:
       return "No such file or directory";
-    case 45:
+    case WasiErrno.ENOEXEC:
       return "Exec format error";
-    case 46:
+    case WasiErrno.ENOLCK:
       return "No locks available";
-    case 47:
+    case WasiErrno.ENOLINK:
       return "Link has been severed";
-    case 48:
+    case WasiErrno.ENOMEM:
       return "Out of memory";
-    case 49:
+    case WasiErrno.ENOMSG:
       return "No message of the desired type";
-    case 50:
+    case WasiErrno.ENOPROTOOPT:
       return "Protocol not available";
-    case 51:
+    case WasiErrno.ENOSPC:
       return "No space left on device";
-    case 52:
+    case WasiErrno.ENOSYS:
       return "Function not implemented";
-    case 53:
+    case WasiErrno.ENOTCONN:
       return "Socket not connected";
-    case 54:
+    case WasiErrno.ENOTDIR:
       return "Not a directory";
-    case 55:
+    case WasiErrno.ENOTEMPTY:
       return "Directory not empty";
-    case 56:
+    case WasiErrno.ENOTRECOVERABLE:
       return "State not recoverable";
-    case 57:
+    case WasiErrno.ENOTSOCK:
       return "Not a socket";
-    case 58:
+    case WasiErrno.ENOTSUP:
       return "Not supported";
-    case 59:
+    case WasiErrno.ENOTTY:
       return "Not a tty";
-    case 60:
+    case WasiErrno.ENXIO:
       return "No such device or address";
-    case 61:
+    case WasiErrno.EOVERFLOW:
       return "Value too large for data type";
-    case 62:
+    case WasiErrno.EOWNERDEAD:
       return "Previous owner died";
-    case 63:
+    case WasiErrno.EPERM:
       return "Operation not permitted";
-    case 64:
+    case WasiErrno.EPIPE:
       return "Broken pipe";
-    case 65:
+    case WasiErrno.EPROTO:
       return "Protocol error";
-    case 66:
+    case WasiErrno.EPROTONOSUPPORT:
       return "Protocol not supported";
-    case 67:
+    case WasiErrno.EPROTOTYPE:
       return "Protocol wrong type for socket";
-    case 68:
+    case WasiErrno.ERANGE:
       return "Result not representable";
-    case 69:
+    case WasiErrno.EROFS:
       return "Read-only file system";
-    case 70:
+    case WasiErrno.ESPIPE:
       return "Invalid seek";
-    case 71:
+    case WasiErrno.ESRCH:
       return "No such process";
-    case 72:
+    case WasiErrno.ESTALE:
       return "Stale file handle";
-    case 73:
+    case WasiErrno.ETIMEDOUT:
       return "Operation timed out";
-    case 74:
+    case WasiErrno.ETXTBSY:
       return "Text file busy";
-    case 75:
+    case WasiErrno.EXDEV:
       return "Cross-device link";
-    case 76:
+    case WasiErrno.ENOTCAPABLE:
       return "Capabilities insufficient";
     default:
       return "Unknown error";
@@ -19136,28 +17978,22 @@ function getRights(stdio, fd, flags, type) {
     base: BigInt(0),
     inheriting: BigInt(0)
   };
-  if (type === 0) {
-    throw new WasiError(
-      "Unknown file type",
-      28
-      /* WasiErrno.EINVAL */
-    );
-  }
+  if (type === WasiFileType.UNKNOWN) throw new WasiError("Unknown file type", WasiErrno.EINVAL);
   switch (type) {
-    case 4:
+    case WasiFileType.REGULAR_FILE:
       ret.base = REGULAR_FILE_BASE;
       ret.inheriting = REGULAR_FILE_INHERITING;
       break;
-    case 3:
+    case WasiFileType.DIRECTORY:
       ret.base = DIRECTORY_BASE;
       ret.inheriting = DIRECTORY_INHERITING;
       break;
-    case 6:
-    case 5:
+    case WasiFileType.SOCKET_STREAM:
+    case WasiFileType.SOCKET_DGRAM:
       ret.base = SOCKET_BASE;
       ret.inheriting = SOCKET_INHERITING;
       break;
-    case 2:
+    case WasiFileType.CHARACTER_DEVICE:
       if (stdio.indexOf(fd) !== -1) {
         ret.base = TTY_BASE;
         ret.inheriting = TTY_INHERITING;
@@ -19166,7 +18002,7 @@ function getRights(stdio, fd, flags, type) {
         ret.inheriting = CHARACTER_DEVICE_INHERITING;
       }
       break;
-    case 1:
+    case WasiFileType.BLOCK_DEVICE:
       ret.base = BLOCK_DEVICE_BASE;
       ret.inheriting = BLOCK_DEVICE_INHERITING;
       break;
@@ -19174,47 +18010,35 @@ function getRights(stdio, fd, flags, type) {
       ret.base = BigInt(0);
       ret.inheriting = BigInt(0);
   }
-  const read_or_write_only = flags & (0 | 1 | 2);
-  if (read_or_write_only === 0) {
-    ret.base &= ~WasiRights.FD_WRITE;
-  } else if (read_or_write_only === 1) {
-    ret.base &= ~WasiRights.FD_READ;
-  }
+  const read_or_write_only = flags & 3;
+  if (read_or_write_only === 0) ret.base &= ~WasiRights.FD_WRITE;
+  else if (read_or_write_only === 1) ret.base &= ~WasiRights.FD_READ;
   return ret;
 }
 function concatBuffer(buffers, size) {
   let total = 0;
-  if (typeof size === "number" && size >= 0) {
-    total = size;
-  } else {
-    for (let i = 0; i < buffers.length; i++) {
-      const buffer = buffers[i];
-      total += buffer.length;
-    }
+  if (typeof size === "number" && size >= 0) total = size;
+  else for (let i2 = 0; i2 < buffers.length; i2++) {
+    const buffer = buffers[i2];
+    total += buffer.length;
   }
   let pos = 0;
   const ret = new Uint8Array(total);
-  for (let i = 0; i < buffers.length; i++) {
-    const buffer = buffers[i];
+  for (let i2 = 0; i2 < buffers.length; i2++) {
+    const buffer = buffers[i2];
     ret.set(buffer, pos);
     pos += buffer.length;
   }
   return ret;
 }
 function toFileType(stat2) {
-  if (stat2.isBlockDevice())
-    return 1;
-  if (stat2.isCharacterDevice())
-    return 2;
-  if (stat2.isDirectory())
-    return 3;
-  if (stat2.isSocket())
-    return 6;
-  if (stat2.isFile())
-    return 4;
-  if (stat2.isSymbolicLink())
-    return 7;
-  return 0;
+  if (stat2.isBlockDevice()) return WasiFileType.BLOCK_DEVICE;
+  if (stat2.isCharacterDevice()) return WasiFileType.CHARACTER_DEVICE;
+  if (stat2.isDirectory()) return WasiFileType.DIRECTORY;
+  if (stat2.isSocket()) return WasiFileType.SOCKET_STREAM;
+  if (stat2.isFile()) return WasiFileType.REGULAR_FILE;
+  if (stat2.isSymbolicLink()) return WasiFileType.SYMBOLIC_LINK;
+  return WasiFileType.UNKNOWN;
 }
 function toFileStat(view, buf, stat2) {
   view.setBigUint64(buf, stat2.dev, true);
@@ -19227,46 +18051,47 @@ function toFileStat(view, buf, stat2) {
   view.setBigUint64(buf + 56, stat2.ctimeMs * BigInt(1e6), true);
 }
 function extendMemory(memory) {
-  if (Object.getPrototypeOf(memory) === _WebAssembly3.Memory.prototype) {
-    Object.setPrototypeOf(memory, Memory.prototype);
-  }
+  if (Object.getPrototypeOf(memory) === _WebAssembly3.Memory.prototype) Object.setPrototypeOf(memory, Memory.prototype);
   return memory;
 }
-function checkWebAssemblyFunction() {
-  const WebAssemblyFunction = _WebAssembly3.Function;
-  if (typeof WebAssemblyFunction !== "function") {
-    throw new Error('WebAssembly.Function is not supported in this environment. If you are using V8 based browser like Chrome, try to specify --js-flags="--wasm-staging --experimental-wasm-stack-switching"');
-  }
-  return WebAssemblyFunction;
+function checkWebAssemblySuspending() {
+  const WebAssemblySuspending = _WebAssembly3.Suspending;
+  if (typeof WebAssemblySuspending !== "function") throw new Error("WebAssembly.Suspending is not supported in this environment.");
+  return WebAssemblySuspending;
 }
-function wrapAsyncImport(f, parameterType, returnType) {
-  const WebAssemblyFunction = checkWebAssemblyFunction();
-  if (typeof f !== "function") {
-    throw new TypeError("Function required");
-  }
-  const parameters = parameterType.slice(0);
-  parameters.unshift("externref");
-  return new WebAssemblyFunction({ parameters, results: returnType }, f, { suspending: "first" });
+function wrapAsyncImport(f2) {
+  return new (checkWebAssemblySuspending())(f2);
 }
-function _toWinOpenFlags(f) {
-  let r = f & 3;
-  if ((f & 64) !== 0)
-    r |= 256;
-  if ((f & 128) !== 0)
-    r |= 1024;
-  if ((f & 512) !== 0)
-    r |= 512;
-  if ((f & 1024) !== 0)
-    r |= 8;
-  return r;
+function _toFsOpenFlags(f2, fs2) {
+  var _constants$O_RDONLY, _constants$O_WRONLY, _constants$O_RDWR, _constants$O_CREAT, _constants$O_EXCL, _constants$O_TRUNC, _constants$O_APPEND, _constants$O_DIRECTOR, _constants$O_NONBLOCK, _constants$O_SYNC;
+  const constants = fs2.constants;
+  if (constants == null) {
+    if (typeof process === "undefined" || process.platform !== "win32") return f2;
+    let r3 = f2 & 3;
+    if ((f2 & FileControlFlag.O_CREAT) !== 0) r3 |= 256;
+    if ((f2 & FileControlFlag.O_EXCL) !== 0) r3 |= 1024;
+    if ((f2 & FileControlFlag.O_TRUNC) !== 0) r3 |= 512;
+    if ((f2 & FileControlFlag.O_APPEND) !== 0) r3 |= 8;
+    return r3;
+  }
+  let r2 = (_constants$O_RDONLY = constants.O_RDONLY) !== null && _constants$O_RDONLY !== void 0 ? _constants$O_RDONLY : FileControlFlag.O_RDONLY;
+  if ((f2 & 3) === FileControlFlag.O_WRONLY) r2 = (_constants$O_WRONLY = constants.O_WRONLY) !== null && _constants$O_WRONLY !== void 0 ? _constants$O_WRONLY : FileControlFlag.O_WRONLY;
+  if ((f2 & 3) === FileControlFlag.O_RDWR) r2 = (_constants$O_RDWR = constants.O_RDWR) !== null && _constants$O_RDWR !== void 0 ? _constants$O_RDWR : FileControlFlag.O_RDWR;
+  if ((f2 & FileControlFlag.O_CREAT) !== 0) r2 |= (_constants$O_CREAT = constants.O_CREAT) !== null && _constants$O_CREAT !== void 0 ? _constants$O_CREAT : 0;
+  if ((f2 & FileControlFlag.O_EXCL) !== 0) r2 |= (_constants$O_EXCL = constants.O_EXCL) !== null && _constants$O_EXCL !== void 0 ? _constants$O_EXCL : 0;
+  if ((f2 & FileControlFlag.O_TRUNC) !== 0) r2 |= (_constants$O_TRUNC = constants.O_TRUNC) !== null && _constants$O_TRUNC !== void 0 ? _constants$O_TRUNC : 0;
+  if ((f2 & FileControlFlag.O_APPEND) !== 0) r2 |= (_constants$O_APPEND = constants.O_APPEND) !== null && _constants$O_APPEND !== void 0 ? _constants$O_APPEND : 0;
+  if ((f2 & FileControlFlag.O_DIRECTORY) !== 0) r2 |= (_constants$O_DIRECTOR = constants.O_DIRECTORY) !== null && _constants$O_DIRECTOR !== void 0 ? _constants$O_DIRECTOR : 0;
+  if ((f2 & FileControlFlag.O_NONBLOCK) !== 0) r2 |= (_constants$O_NONBLOCK = constants.O_NONBLOCK) !== null && _constants$O_NONBLOCK !== void 0 ? _constants$O_NONBLOCK : 0;
+  if ((f2 & FileControlFlag.O_SYNC) !== 0) r2 |= (_constants$O_SYNC = constants.O_SYNC) !== null && _constants$O_SYNC !== void 0 ? _constants$O_SYNC : 0;
+  return r2;
 }
 function copyMemory(targets, src) {
-  if (targets.length === 0 || src.length === 0)
-    return 0;
+  if (targets.length === 0 || src.length === 0) return 0;
   let copied = 0;
   let left = src.length - copied;
-  for (let i = 0; i < targets.length; ++i) {
-    const target = targets[i];
+  for (let i2 = 0; i2 < targets.length; ++i2) {
+    const target = targets[i2];
     if (left < target.length) {
       target.set(src.subarray(copied, copied + left), 0);
       copied += left;
@@ -19294,106 +18119,88 @@ function getMemory(wasi, end = 0) {
 }
 function getFs(wasi) {
   const fs2 = _fs.get(wasi);
-  if (!fs2)
-    throw new Error("filesystem is unavailable");
+  if (!fs2) throw new Error("filesystem is unavailable");
   return fs2;
 }
 function handleError(err) {
-  if (err instanceof WasiError) {
-    if (process.env.NODE_ENV !== "production") {
-      console.warn(err);
-    }
-    return err.errno;
-  }
+  if (err instanceof WasiError) return err.errno;
   switch (err.code) {
     case "ENOENT":
-      return 44;
+      return WasiErrno.ENOENT;
     case "EBADF":
-      return 8;
+      return WasiErrno.EBADF;
     case "EINVAL":
-      return 28;
+      return WasiErrno.EINVAL;
     case "EPERM":
-      return 63;
+      return WasiErrno.EPERM;
     case "EPROTO":
-      return 65;
+      return WasiErrno.EPROTO;
     case "EEXIST":
-      return 20;
+      return WasiErrno.EEXIST;
     case "ENOTDIR":
-      return 54;
+      return WasiErrno.ENOTDIR;
     case "EMFILE":
-      return 33;
+      return WasiErrno.EMFILE;
     case "EACCES":
-      return 2;
+      return WasiErrno.EACCES;
     case "EISDIR":
-      return 31;
+      return WasiErrno.EISDIR;
     case "ENOTEMPTY":
-      return 55;
+      return WasiErrno.ENOTEMPTY;
     case "ENOSYS":
-      return 52;
+      return WasiErrno.ENOSYS;
   }
   throw err;
 }
-function defineName(name, f) {
-  Object.defineProperty(f, "name", { value: name });
-  return f;
+function defineName(name, f2) {
+  Object.defineProperty(f2, "name", { value: name });
+  return f2;
 }
-function tryCall(f, wasi, args) {
-  let r;
+function tryCall(f2, wasi, args) {
+  let r2;
   try {
-    r = f.apply(wasi, args);
+    r2 = f2.apply(wasi, args);
   } catch (err) {
     return handleError(err);
   }
-  if (isPromiseLike(r)) {
-    return r.then((_) => _, handleError);
-  }
-  return r;
+  if (isPromiseLike(r2)) return r2.then((_2) => _2, handleError);
+  return r2;
 }
-function syscallWrap(self2, name, f) {
+function syscallWrap(self2, name, f2) {
   let debug = false;
   const NODE_DEBUG_NATIVE = (() => {
     try {
-      return process.env.NODE_DEBUG_NATIVE;
-    } catch (_) {
-      return void 0;
+      return;
+    } catch (_2) {
+      return;
     }
   })();
-  if (typeof NODE_DEBUG_NATIVE === "string" && NODE_DEBUG_NATIVE.split(",").includes("wasi")) {
-    debug = true;
-  }
+  if (typeof NODE_DEBUG_NATIVE === "string" && NODE_DEBUG_NATIVE.split(",").includes("wasi")) debug = true;
   return debug ? defineName(name, function() {
     const args = Array.prototype.slice.call(arguments);
     let debugArgs = [`${name}(${Array.from({ length: arguments.length }).map(() => "%d").join(", ")})`];
     debugArgs = debugArgs.concat(args);
     console.debug.apply(console, debugArgs);
-    return tryCall(f, self2, args);
+    return tryCall(f2, self2, args);
   }) : defineName(name, function() {
-    return tryCall(f, self2, arguments);
+    return tryCall(f2, self2, arguments);
   });
 }
-function resolvePathSync(fs2, fileDescriptor, path22, flags) {
-  let resolvedPath = resolve3(fileDescriptor.realPath, path22);
-  if ((flags & 1) === 1) {
-    try {
-      resolvedPath = fs2.readlinkSync(resolvedPath);
-    } catch (err) {
-      if (err.code !== "EINVAL" && err.code !== "ENOENT") {
-        throw err;
-      }
-    }
+function resolvePathSync(fs2, fileDescriptor, path21, flags) {
+  let resolvedPath = resolve3(fileDescriptor.realPath, path21);
+  if ((flags & 1) === 1) try {
+    resolvedPath = fs2.readlinkSync(resolvedPath);
+  } catch (err) {
+    if (err.code !== "EINVAL" && err.code !== "ENOENT") throw err;
   }
   return resolvedPath;
 }
-async function resolvePathAsync(fs2, fileDescriptor, path22, flags) {
-  let resolvedPath = resolve3(fileDescriptor.realPath, path22);
-  if ((flags & 1) === 1) {
-    try {
-      resolvedPath = await fs2.promises.readlink(resolvedPath);
-    } catch (err) {
-      if (err.code !== "EINVAL" && err.code !== "ENOENT") {
-        throw err;
-      }
-    }
+async function resolvePathAsync(fs2, fileDescriptor, path21, flags) {
+  let resolvedPath = resolve3(fileDescriptor.realPath, path21);
+  if ((flags & 1) === 1) try {
+    resolvedPath = await fs2.promises.readlink(resolvedPath);
+  } catch (err) {
+    if (err.code !== "EINVAL" && err.code !== "ENOENT") throw err;
   }
   return resolvedPath;
 }
@@ -19404,16 +18211,14 @@ function nanosecondsToSeconds(nanoseconds) {
 }
 function readStdin() {
   const value = window.prompt();
-  if (value === null)
-    return new Uint8Array();
-  const buffer = new TextEncoder().encode(value + "\n");
-  return buffer;
+  if (value === null) return /* @__PURE__ */ new Uint8Array();
+  return new TextEncoder().encode(value + "\n");
 }
 function validateFstFlagsOrReturn(flags) {
-  return Boolean(flags & ~(1 | 2 | 4 | 8)) || (flags & (1 | 2)) === (1 | 2) || (flags & (4 | 8)) === (4 | 8);
+  return Boolean(flags & ~(WasiFstFlag.SET_ATIM | WasiFstFlag.SET_ATIM_NOW | WasiFstFlag.SET_MTIM | WasiFstFlag.SET_MTIM_NOW)) || (flags & (WasiFstFlag.SET_ATIM | WasiFstFlag.SET_ATIM_NOW)) === (WasiFstFlag.SET_ATIM | WasiFstFlag.SET_ATIM_NOW) || (flags & (WasiFstFlag.SET_MTIM | WasiFstFlag.SET_MTIM_NOW)) === (WasiFstFlag.SET_MTIM | WasiFstFlag.SET_MTIM_NOW);
 }
 function validateOptions(options) {
-  var _a;
+  var _options$args;
   validateObject(options, "options");
   let _WASI;
   if (options.version !== void 0) {
@@ -19434,47 +18239,43 @@ function validateOptions(options) {
     _WASI = WASI$1;
     this[kBindingName] = "wasi_snapshot_preview1";
   }
-  if (options.args !== void 0) {
-    validateArray(options.args, "options.args");
-  }
-  const args = ((_a = options.args) !== null && _a !== void 0 ? _a : []).map(String);
+  if (options.args !== void 0) validateArray(options.args, "options.args");
+  const args = ((_options$args = options.args) !== null && _options$args !== void 0 ? _options$args : []).map(String);
   const env = [];
   if (options.env !== void 0) {
     validateObject(options.env, "options.env");
     Object.entries(options.env).forEach(({ 0: key, 1: value }) => {
-      if (value !== void 0) {
-        env.push(`${key}=${value}`);
-      }
+      if (value !== void 0) env.push(`${key}=${value}`);
     });
   }
   const preopens = [];
   if (options.preopens !== void 0) {
     validateObject(options.preopens, "options.preopens");
-    Object.entries(options.preopens).forEach(({ 0: key, 1: value }) => preopens.push({ mappedPath: String(key), realPath: String(value) }));
+    Object.entries(options.preopens).forEach(({ 0: key, 1: value }) => preopens.push({
+      mappedPath: String(key),
+      realPath: String(value)
+    }));
   }
   if (preopens.length > 0) {
-    if (options.fs === void 0) {
-      throw new Error("filesystem is disabled, can not preopen directory");
-    }
+    if (options.fs === void 0) throw new Error("filesystem is disabled, can not preopen directory");
     try {
       validateObject(options.fs, "options.fs");
-    } catch (_) {
+    } catch (_2) {
       throw new TypeError("Node.js fs like implementation is not provided");
     }
   }
-  if (options.print !== void 0)
-    validateFunction(options.print, "options.print");
-  if (options.printErr !== void 0)
-    validateFunction(options.printErr, "options.printErr");
-  if (options.returnOnExit !== void 0) {
-    validateBoolean(options.returnOnExit, "options.returnOnExit");
-  }
-  const stdio = [0, 1, 2];
+  if (options.print !== void 0) validateFunction(options.print, "options.print");
+  if (options.printErr !== void 0) validateFunction(options.printErr, "options.printErr");
+  if (options.returnOnExit !== void 0) validateBoolean(options.returnOnExit, "options.returnOnExit");
   return {
     args,
     env,
     preopens,
-    stdio,
+    stdio: [
+      0,
+      1,
+      2
+    ],
     _WASI
   };
 }
@@ -19489,13 +18290,11 @@ function wasiReturnOnProcExit(rval) {
   this[kExitCode] = rval;
   throw kExitCode;
 }
-var _WebAssembly3, CHAR_DOT, CHAR_FORWARD_SLASH, CHAR_BACKWARD_SLASH, CHAR_COLON, CHAR_UPPERCASE_A, CHAR_UPPERCASE_Z, CHAR_LOWERCASE_A, CHAR_LOWERCASE_Z, _isWin32, FD_DATASYNC, FD_READ, FD_SEEK, FD_FDSTAT_SET_FLAGS, FD_SYNC, FD_TELL, FD_WRITE, FD_ADVISE, FD_ALLOCATE, PATH_CREATE_DIRECTORY, PATH_CREATE_FILE, PATH_LINK_SOURCE, PATH_LINK_TARGET, PATH_OPEN, FD_READDIR, PATH_READLINK, PATH_RENAME_SOURCE, PATH_RENAME_TARGET, PATH_FILESTAT_GET, PATH_FILESTAT_SET_SIZE, PATH_FILESTAT_SET_TIMES, FD_FILESTAT_GET, FD_FILESTAT_SET_SIZE, FD_FILESTAT_SET_TIMES, PATH_SYMLINK, PATH_REMOVE_DIRECTORY, PATH_UNLINK_FILE, POLL_FD_READWRITE, SOCK_SHUTDOWN, SOCK_ACCEPT, WasiRights, WasiError, RIGHTS_ALL, BLOCK_DEVICE_BASE, BLOCK_DEVICE_INHERITING, CHARACTER_DEVICE_BASE, CHARACTER_DEVICE_INHERITING, REGULAR_FILE_BASE, REGULAR_FILE_INHERITING, DIRECTORY_BASE, DIRECTORY_INHERITING, SOCKET_BASE, SOCKET_INHERITING, TTY_BASE, TTY_INHERITING, FileDescriptor, StandardOutput, FileDescriptorTable, SyncTable, AsyncTable, WebAssemblyMemory, Memory, _isWin32Flags, _memory, _wasi, _fs, encoder, decoder, INT64_MAX, NANOSECONDS_PER_SECOND, WASI$1, kEmptyObject, kExitCode, kSetMemory, kStarted, kInstance, kBindingName, WASI;
-var init_wasm_util_esm_bundler = __esm({
-  "node_modules/@tybys/wasm-util/dist/wasm-util.esm-bundler.js"() {
+var _WebAssembly3, CHAR_DOT, CHAR_FORWARD_SLASH, CHAR_BACKWARD_SLASH, CHAR_COLON, CHAR_UPPERCASE_A, CHAR_UPPERCASE_Z, CHAR_LOWERCASE_A, CHAR_LOWERCASE_Z, _isWin32, WasiErrno, WasiFileType, WasiRights, WasiWhence, FileControlFlag, WasiFileControlFlag, WasiFdFlag, WasiClockid, WasiFstFlag, WasiEventType, WasiSubclockflags, WasiError, RIGHTS_ALL, BLOCK_DEVICE_BASE, BLOCK_DEVICE_INHERITING, CHARACTER_DEVICE_BASE, CHARACTER_DEVICE_INHERITING, REGULAR_FILE_BASE, REGULAR_FILE_INHERITING, DIRECTORY_BASE, DIRECTORY_INHERITING, SOCKET_BASE, SOCKET_INHERITING, TTY_BASE, TTY_INHERITING, FileDescriptor, StandardOutput, FileDescriptorTable, SyncTable, AsyncTable, WebAssemblyMemory, Memory, _memory, _wasi, _fs, encoder, decoder, INT64_MAX, NANOSECONDS_PER_SECOND, WASI$1, kEmptyObject, kExitCode, kSetMemory, kStarted, kInstance, kBindingName, WASI;
+var init_wasm_util = __esm({
+  "node_modules/@tybys/wasm-util/dist/wasm-util.js"() {
     _WebAssembly3 = typeof WebAssembly !== "undefined" ? WebAssembly : typeof WXWebAssembly !== "undefined" ? WXWebAssembly : void 0;
-    if (!_WebAssembly3) {
-      throw new Error("WebAssembly is not supported in this environment");
-    }
+    if (!_WebAssembly3) throw new Error("WebAssembly is not supported in this environment");
     CHAR_DOT = 46;
     CHAR_FORWARD_SLASH = 47;
     CHAR_BACKWARD_SLASH = 92;
@@ -19505,68 +18304,191 @@ var init_wasm_util_esm_bundler = __esm({
     CHAR_LOWERCASE_A = 97;
     CHAR_LOWERCASE_Z = 122;
     _isWin32 = typeof process !== "undefined" && process.platform === "win32";
-    FD_DATASYNC = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(0);
-    FD_READ = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(1);
-    FD_SEEK = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(2);
-    FD_FDSTAT_SET_FLAGS = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(3);
-    FD_SYNC = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(4);
-    FD_TELL = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(5);
-    FD_WRITE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(6);
-    FD_ADVISE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(7);
-    FD_ALLOCATE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(8);
-    PATH_CREATE_DIRECTORY = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(9);
-    PATH_CREATE_FILE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(10);
-    PATH_LINK_SOURCE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(11);
-    PATH_LINK_TARGET = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(12);
-    PATH_OPEN = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(13);
-    FD_READDIR = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(14);
-    PATH_READLINK = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(15);
-    PATH_RENAME_SOURCE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(16);
-    PATH_RENAME_TARGET = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(17);
-    PATH_FILESTAT_GET = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(18);
-    PATH_FILESTAT_SET_SIZE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(19);
-    PATH_FILESTAT_SET_TIMES = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(20);
-    FD_FILESTAT_GET = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(21);
-    FD_FILESTAT_SET_SIZE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(22);
-    FD_FILESTAT_SET_TIMES = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(23);
-    PATH_SYMLINK = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(24);
-    PATH_REMOVE_DIRECTORY = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(25);
-    PATH_UNLINK_FILE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(26);
-    POLL_FD_READWRITE = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(27);
-    SOCK_SHUTDOWN = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(28);
-    SOCK_ACCEPT = /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(29);
+    WasiErrno = /* @__PURE__ */ (function(WasiErrno2) {
+      WasiErrno2[WasiErrno2["ESUCCESS"] = 0] = "ESUCCESS";
+      WasiErrno2[WasiErrno2["E2BIG"] = 1] = "E2BIG";
+      WasiErrno2[WasiErrno2["EACCES"] = 2] = "EACCES";
+      WasiErrno2[WasiErrno2["EADDRINUSE"] = 3] = "EADDRINUSE";
+      WasiErrno2[WasiErrno2["EADDRNOTAVAIL"] = 4] = "EADDRNOTAVAIL";
+      WasiErrno2[WasiErrno2["EAFNOSUPPORT"] = 5] = "EAFNOSUPPORT";
+      WasiErrno2[WasiErrno2["EAGAIN"] = 6] = "EAGAIN";
+      WasiErrno2[WasiErrno2["EALREADY"] = 7] = "EALREADY";
+      WasiErrno2[WasiErrno2["EBADF"] = 8] = "EBADF";
+      WasiErrno2[WasiErrno2["EBADMSG"] = 9] = "EBADMSG";
+      WasiErrno2[WasiErrno2["EBUSY"] = 10] = "EBUSY";
+      WasiErrno2[WasiErrno2["ECANCELED"] = 11] = "ECANCELED";
+      WasiErrno2[WasiErrno2["ECHILD"] = 12] = "ECHILD";
+      WasiErrno2[WasiErrno2["ECONNABORTED"] = 13] = "ECONNABORTED";
+      WasiErrno2[WasiErrno2["ECONNREFUSED"] = 14] = "ECONNREFUSED";
+      WasiErrno2[WasiErrno2["ECONNRESET"] = 15] = "ECONNRESET";
+      WasiErrno2[WasiErrno2["EDEADLK"] = 16] = "EDEADLK";
+      WasiErrno2[WasiErrno2["EDESTADDRREQ"] = 17] = "EDESTADDRREQ";
+      WasiErrno2[WasiErrno2["EDOM"] = 18] = "EDOM";
+      WasiErrno2[WasiErrno2["EDQUOT"] = 19] = "EDQUOT";
+      WasiErrno2[WasiErrno2["EEXIST"] = 20] = "EEXIST";
+      WasiErrno2[WasiErrno2["EFAULT"] = 21] = "EFAULT";
+      WasiErrno2[WasiErrno2["EFBIG"] = 22] = "EFBIG";
+      WasiErrno2[WasiErrno2["EHOSTUNREACH"] = 23] = "EHOSTUNREACH";
+      WasiErrno2[WasiErrno2["EIDRM"] = 24] = "EIDRM";
+      WasiErrno2[WasiErrno2["EILSEQ"] = 25] = "EILSEQ";
+      WasiErrno2[WasiErrno2["EINPROGRESS"] = 26] = "EINPROGRESS";
+      WasiErrno2[WasiErrno2["EINTR"] = 27] = "EINTR";
+      WasiErrno2[WasiErrno2["EINVAL"] = 28] = "EINVAL";
+      WasiErrno2[WasiErrno2["EIO"] = 29] = "EIO";
+      WasiErrno2[WasiErrno2["EISCONN"] = 30] = "EISCONN";
+      WasiErrno2[WasiErrno2["EISDIR"] = 31] = "EISDIR";
+      WasiErrno2[WasiErrno2["ELOOP"] = 32] = "ELOOP";
+      WasiErrno2[WasiErrno2["EMFILE"] = 33] = "EMFILE";
+      WasiErrno2[WasiErrno2["EMLINK"] = 34] = "EMLINK";
+      WasiErrno2[WasiErrno2["EMSGSIZE"] = 35] = "EMSGSIZE";
+      WasiErrno2[WasiErrno2["EMULTIHOP"] = 36] = "EMULTIHOP";
+      WasiErrno2[WasiErrno2["ENAMETOOLONG"] = 37] = "ENAMETOOLONG";
+      WasiErrno2[WasiErrno2["ENETDOWN"] = 38] = "ENETDOWN";
+      WasiErrno2[WasiErrno2["ENETRESET"] = 39] = "ENETRESET";
+      WasiErrno2[WasiErrno2["ENETUNREACH"] = 40] = "ENETUNREACH";
+      WasiErrno2[WasiErrno2["ENFILE"] = 41] = "ENFILE";
+      WasiErrno2[WasiErrno2["ENOBUFS"] = 42] = "ENOBUFS";
+      WasiErrno2[WasiErrno2["ENODEV"] = 43] = "ENODEV";
+      WasiErrno2[WasiErrno2["ENOENT"] = 44] = "ENOENT";
+      WasiErrno2[WasiErrno2["ENOEXEC"] = 45] = "ENOEXEC";
+      WasiErrno2[WasiErrno2["ENOLCK"] = 46] = "ENOLCK";
+      WasiErrno2[WasiErrno2["ENOLINK"] = 47] = "ENOLINK";
+      WasiErrno2[WasiErrno2["ENOMEM"] = 48] = "ENOMEM";
+      WasiErrno2[WasiErrno2["ENOMSG"] = 49] = "ENOMSG";
+      WasiErrno2[WasiErrno2["ENOPROTOOPT"] = 50] = "ENOPROTOOPT";
+      WasiErrno2[WasiErrno2["ENOSPC"] = 51] = "ENOSPC";
+      WasiErrno2[WasiErrno2["ENOSYS"] = 52] = "ENOSYS";
+      WasiErrno2[WasiErrno2["ENOTCONN"] = 53] = "ENOTCONN";
+      WasiErrno2[WasiErrno2["ENOTDIR"] = 54] = "ENOTDIR";
+      WasiErrno2[WasiErrno2["ENOTEMPTY"] = 55] = "ENOTEMPTY";
+      WasiErrno2[WasiErrno2["ENOTRECOVERABLE"] = 56] = "ENOTRECOVERABLE";
+      WasiErrno2[WasiErrno2["ENOTSOCK"] = 57] = "ENOTSOCK";
+      WasiErrno2[WasiErrno2["ENOTSUP"] = 58] = "ENOTSUP";
+      WasiErrno2[WasiErrno2["ENOTTY"] = 59] = "ENOTTY";
+      WasiErrno2[WasiErrno2["ENXIO"] = 60] = "ENXIO";
+      WasiErrno2[WasiErrno2["EOVERFLOW"] = 61] = "EOVERFLOW";
+      WasiErrno2[WasiErrno2["EOWNERDEAD"] = 62] = "EOWNERDEAD";
+      WasiErrno2[WasiErrno2["EPERM"] = 63] = "EPERM";
+      WasiErrno2[WasiErrno2["EPIPE"] = 64] = "EPIPE";
+      WasiErrno2[WasiErrno2["EPROTO"] = 65] = "EPROTO";
+      WasiErrno2[WasiErrno2["EPROTONOSUPPORT"] = 66] = "EPROTONOSUPPORT";
+      WasiErrno2[WasiErrno2["EPROTOTYPE"] = 67] = "EPROTOTYPE";
+      WasiErrno2[WasiErrno2["ERANGE"] = 68] = "ERANGE";
+      WasiErrno2[WasiErrno2["EROFS"] = 69] = "EROFS";
+      WasiErrno2[WasiErrno2["ESPIPE"] = 70] = "ESPIPE";
+      WasiErrno2[WasiErrno2["ESRCH"] = 71] = "ESRCH";
+      WasiErrno2[WasiErrno2["ESTALE"] = 72] = "ESTALE";
+      WasiErrno2[WasiErrno2["ETIMEDOUT"] = 73] = "ETIMEDOUT";
+      WasiErrno2[WasiErrno2["ETXTBSY"] = 74] = "ETXTBSY";
+      WasiErrno2[WasiErrno2["EXDEV"] = 75] = "EXDEV";
+      WasiErrno2[WasiErrno2["ENOTCAPABLE"] = 76] = "ENOTCAPABLE";
+      return WasiErrno2;
+    })({});
+    WasiFileType = /* @__PURE__ */ (function(WasiFileType2) {
+      WasiFileType2[WasiFileType2["UNKNOWN"] = 0] = "UNKNOWN";
+      WasiFileType2[WasiFileType2["BLOCK_DEVICE"] = 1] = "BLOCK_DEVICE";
+      WasiFileType2[WasiFileType2["CHARACTER_DEVICE"] = 2] = "CHARACTER_DEVICE";
+      WasiFileType2[WasiFileType2["DIRECTORY"] = 3] = "DIRECTORY";
+      WasiFileType2[WasiFileType2["REGULAR_FILE"] = 4] = "REGULAR_FILE";
+      WasiFileType2[WasiFileType2["SOCKET_DGRAM"] = 5] = "SOCKET_DGRAM";
+      WasiFileType2[WasiFileType2["SOCKET_STREAM"] = 6] = "SOCKET_STREAM";
+      WasiFileType2[WasiFileType2["SYMBOLIC_LINK"] = 7] = "SYMBOLIC_LINK";
+      return WasiFileType2;
+    })({});
     WasiRights = {
-      FD_DATASYNC,
-      FD_READ,
-      FD_SEEK,
-      FD_FDSTAT_SET_FLAGS,
-      FD_SYNC,
-      FD_TELL,
-      FD_WRITE,
-      FD_ADVISE,
-      FD_ALLOCATE,
-      PATH_CREATE_DIRECTORY,
-      PATH_CREATE_FILE,
-      PATH_LINK_SOURCE,
-      PATH_LINK_TARGET,
-      PATH_OPEN,
-      FD_READDIR,
-      PATH_READLINK,
-      PATH_RENAME_SOURCE,
-      PATH_RENAME_TARGET,
-      PATH_FILESTAT_GET,
-      PATH_FILESTAT_SET_SIZE,
-      PATH_FILESTAT_SET_TIMES,
-      FD_FILESTAT_GET,
-      FD_FILESTAT_SET_SIZE,
-      FD_FILESTAT_SET_TIMES,
-      PATH_SYMLINK,
-      PATH_REMOVE_DIRECTORY,
-      PATH_UNLINK_FILE,
-      POLL_FD_READWRITE,
-      SOCK_SHUTDOWN,
-      SOCK_ACCEPT
+      FD_DATASYNC: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(0),
+      FD_READ: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(1),
+      FD_SEEK: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(2),
+      FD_FDSTAT_SET_FLAGS: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(3),
+      FD_SYNC: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(4),
+      FD_TELL: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(5),
+      FD_WRITE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(6),
+      FD_ADVISE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(7),
+      FD_ALLOCATE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(8),
+      PATH_CREATE_DIRECTORY: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(9),
+      PATH_CREATE_FILE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(10),
+      PATH_LINK_SOURCE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(11),
+      PATH_LINK_TARGET: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(12),
+      PATH_OPEN: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(13),
+      FD_READDIR: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(14),
+      PATH_READLINK: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(15),
+      PATH_RENAME_SOURCE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(16),
+      PATH_RENAME_TARGET: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(17),
+      PATH_FILESTAT_GET: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(18),
+      PATH_FILESTAT_SET_SIZE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(19),
+      PATH_FILESTAT_SET_TIMES: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(20),
+      FD_FILESTAT_GET: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(21),
+      FD_FILESTAT_SET_SIZE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(22),
+      FD_FILESTAT_SET_TIMES: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(23),
+      PATH_SYMLINK: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(24),
+      PATH_REMOVE_DIRECTORY: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(25),
+      PATH_UNLINK_FILE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(26),
+      POLL_FD_READWRITE: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(27),
+      SOCK_SHUTDOWN: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(28),
+      SOCK_ACCEPT: /* @__PURE__ */ BigInt(1) << /* @__PURE__ */ BigInt(29)
     };
+    WasiWhence = /* @__PURE__ */ (function(WasiWhence2) {
+      WasiWhence2[WasiWhence2["SET"] = 0] = "SET";
+      WasiWhence2[WasiWhence2["CUR"] = 1] = "CUR";
+      WasiWhence2[WasiWhence2["END"] = 2] = "END";
+      return WasiWhence2;
+    })({});
+    FileControlFlag = /* @__PURE__ */ (function(FileControlFlag2) {
+      FileControlFlag2[FileControlFlag2["O_RDONLY"] = 0] = "O_RDONLY";
+      FileControlFlag2[FileControlFlag2["O_WRONLY"] = 1] = "O_WRONLY";
+      FileControlFlag2[FileControlFlag2["O_RDWR"] = 2] = "O_RDWR";
+      FileControlFlag2[FileControlFlag2["O_CREAT"] = 64] = "O_CREAT";
+      FileControlFlag2[FileControlFlag2["O_EXCL"] = 128] = "O_EXCL";
+      FileControlFlag2[FileControlFlag2["O_NOCTTY"] = 256] = "O_NOCTTY";
+      FileControlFlag2[FileControlFlag2["O_TRUNC"] = 512] = "O_TRUNC";
+      FileControlFlag2[FileControlFlag2["O_APPEND"] = 1024] = "O_APPEND";
+      FileControlFlag2[FileControlFlag2["O_DIRECTORY"] = 65536] = "O_DIRECTORY";
+      FileControlFlag2[FileControlFlag2["O_NOATIME"] = 262144] = "O_NOATIME";
+      FileControlFlag2[FileControlFlag2["O_NOFOLLOW"] = 131072] = "O_NOFOLLOW";
+      FileControlFlag2[FileControlFlag2["O_SYNC"] = 1052672] = "O_SYNC";
+      FileControlFlag2[FileControlFlag2["O_DIRECT"] = 16384] = "O_DIRECT";
+      FileControlFlag2[FileControlFlag2["O_NONBLOCK"] = 2048] = "O_NONBLOCK";
+      return FileControlFlag2;
+    })({});
+    WasiFileControlFlag = /* @__PURE__ */ (function(WasiFileControlFlag2) {
+      WasiFileControlFlag2[WasiFileControlFlag2["O_CREAT"] = 1] = "O_CREAT";
+      WasiFileControlFlag2[WasiFileControlFlag2["O_DIRECTORY"] = 2] = "O_DIRECTORY";
+      WasiFileControlFlag2[WasiFileControlFlag2["O_EXCL"] = 4] = "O_EXCL";
+      WasiFileControlFlag2[WasiFileControlFlag2["O_TRUNC"] = 8] = "O_TRUNC";
+      return WasiFileControlFlag2;
+    })({});
+    WasiFdFlag = /* @__PURE__ */ (function(WasiFdFlag2) {
+      WasiFdFlag2[WasiFdFlag2["APPEND"] = 1] = "APPEND";
+      WasiFdFlag2[WasiFdFlag2["DSYNC"] = 2] = "DSYNC";
+      WasiFdFlag2[WasiFdFlag2["NONBLOCK"] = 4] = "NONBLOCK";
+      WasiFdFlag2[WasiFdFlag2["RSYNC"] = 8] = "RSYNC";
+      WasiFdFlag2[WasiFdFlag2["SYNC"] = 16] = "SYNC";
+      return WasiFdFlag2;
+    })({});
+    WasiClockid = /* @__PURE__ */ (function(WasiClockid2) {
+      WasiClockid2[WasiClockid2["REALTIME"] = 0] = "REALTIME";
+      WasiClockid2[WasiClockid2["MONOTONIC"] = 1] = "MONOTONIC";
+      WasiClockid2[WasiClockid2["PROCESS_CPUTIME_ID"] = 2] = "PROCESS_CPUTIME_ID";
+      WasiClockid2[WasiClockid2["THREAD_CPUTIME_ID"] = 3] = "THREAD_CPUTIME_ID";
+      return WasiClockid2;
+    })({});
+    WasiFstFlag = /* @__PURE__ */ (function(WasiFstFlag2) {
+      WasiFstFlag2[WasiFstFlag2["SET_ATIM"] = 1] = "SET_ATIM";
+      WasiFstFlag2[WasiFstFlag2["SET_ATIM_NOW"] = 2] = "SET_ATIM_NOW";
+      WasiFstFlag2[WasiFstFlag2["SET_MTIM"] = 4] = "SET_MTIM";
+      WasiFstFlag2[WasiFstFlag2["SET_MTIM_NOW"] = 8] = "SET_MTIM_NOW";
+      return WasiFstFlag2;
+    })({});
+    WasiEventType = /* @__PURE__ */ (function(WasiEventType2) {
+      WasiEventType2[WasiEventType2["CLOCK"] = 0] = "CLOCK";
+      WasiEventType2[WasiEventType2["FD_READ"] = 1] = "FD_READ";
+      WasiEventType2[WasiEventType2["FD_WRITE"] = 2] = "FD_WRITE";
+      return WasiEventType2;
+    })({});
+    WasiSubclockflags = /* @__PURE__ */ (function(WasiSubclockflags2) {
+      WasiSubclockflags2[WasiSubclockflags2["ABSTIME"] = 1] = "ABSTIME";
+      return WasiSubclockflags2;
+    })({});
     WasiError = class extends Error {
       constructor(message, errno) {
         super(message);
@@ -19595,10 +18517,10 @@ var init_wasm_util_esm_bundler = __esm({
     TTY_BASE = WasiRights.FD_READ | WasiRights.FD_FDSTAT_SET_FLAGS | WasiRights.FD_WRITE | WasiRights.FD_FILESTAT_GET | WasiRights.POLL_FD_READWRITE;
     TTY_INHERITING = /* @__PURE__ */ BigInt(0);
     FileDescriptor = class {
-      constructor(id, fd, path22, realPath, type, rightsBase, rightsInheriting, preopen) {
+      constructor(id, fd, path21, realPath, type, rightsBase, rightsInheriting, preopen) {
         this.id = id;
         this.fd = fd;
-        this.path = path22;
+        this.path = path21;
         this.realPath = realPath;
         this.type = type;
         this.rightsBase = rightsBase;
@@ -19611,41 +18533,22 @@ var init_wasm_util_esm_bundler = __esm({
         let seekOffset;
         try {
           seekOffset = BigInt(offset);
-        } catch (_) {
-          throw new WasiError(
-            "Invalid seek offset",
-            28
-            /* WasiErrno.EINVAL */
-          );
+        } catch (_2) {
+          throw new WasiError("Invalid seek offset", WasiErrno.EINVAL);
         }
         let position;
-        if (whence === 0) {
-          position = seekOffset;
-        } else if (whence === 1) {
-          position = BigInt(this.pos) + seekOffset;
-        } else if (whence === 2) {
-          position = BigInt(this.size) + seekOffset;
-        } else {
-          throw new WasiError(
-            "Unknown whence",
-            29
-            /* WasiErrno.EIO */
-          );
-        }
-        if (position < BigInt(0)) {
-          throw new WasiError(
-            "Invalid seek offset",
-            28
-            /* WasiErrno.EINVAL */
-          );
-        }
+        if (whence === WasiWhence.SET) position = seekOffset;
+        else if (whence === WasiWhence.CUR) position = BigInt(this.pos) + seekOffset;
+        else if (whence === WasiWhence.END) position = BigInt(this.size) + seekOffset;
+        else throw new WasiError("Unknown whence", WasiErrno.EIO);
+        if (position < BigInt(0)) throw new WasiError("Invalid seek offset", WasiErrno.EINVAL);
         this.pos = position;
         return position;
       }
     };
     StandardOutput = class extends FileDescriptor {
-      constructor(log2, id, fd, path22, realPath, type, rightsBase, rightsInheriting, preopen) {
-        super(id, fd, path22, realPath, type, rightsBase, rightsInheriting, preopen);
+      constructor(log2, id, fd, path21, realPath, type, rightsBase, rightsInheriting, preopen) {
+        super(id, fd, path21, realPath, type, rightsBase, rightsInheriting, preopen);
         this._log = log2;
         this._buf = null;
       }
@@ -19668,9 +18571,7 @@ var init_wasm_util_esm_bundler = __esm({
           written2 += index - lastBegin + 1;
           lastBegin = index + 1;
         }
-        if (written2 < buffer.length) {
-          this._buf = buffer.slice(written2);
-        }
+        if (written2 < buffer.length) this._buf = buffer.slice(written2);
         return originalBuffer.byteLength;
       }
     };
@@ -19679,7 +18580,11 @@ var init_wasm_util_esm_bundler = __esm({
         this.used = 0;
         this.size = options.size;
         this.fds = Array(options.size);
-        this.stdio = [options.in, options.out, options.err];
+        this.stdio = [
+          options.in,
+          options.out,
+          options.err
+        ];
         this.print = options.print;
         this.printErr = options.printErr;
         this.insertStdio(options.in, 0, "<stdin>");
@@ -19687,87 +18592,46 @@ var init_wasm_util_esm_bundler = __esm({
         this.insertStdio(options.err, 2, "<stderr>");
       }
       insertStdio(fd, expected, name) {
-        const type = 2;
-        const { base, inheriting } = getRights(this.stdio, fd, 2, type);
+        const type = WasiFileType.CHARACTER_DEVICE;
+        const { base, inheriting } = getRights(this.stdio, fd, FileControlFlag.O_RDWR, type);
         const wrap2 = this.insert(fd, name, name, type, base, inheriting, 0);
-        if (wrap2.id !== expected) {
-          throw new WasiError(
-            `id: ${wrap2.id} !== expected: ${expected}`,
-            8
-            /* WasiErrno.EBADF */
-          );
-        }
+        if (wrap2.id !== expected) throw new WasiError(`id: ${wrap2.id} !== expected: ${expected}`, WasiErrno.EBADF);
         return wrap2;
       }
       insert(fd, mappedPath, realPath, type, rightsBase, rightsInheriting, preopen) {
-        var _a, _b;
         let index = -1;
         if (this.used >= this.size) {
           const newSize = this.size * 2;
           this.fds.length = newSize;
           index = this.size;
           this.size = newSize;
-        } else {
-          for (let i = 0; i < this.size; ++i) {
-            if (this.fds[i] == null) {
-              index = i;
-              break;
-            }
-          }
+        } else for (let i2 = 0; i2 < this.size; ++i2) if (this.fds[i2] == null) {
+          index = i2;
+          break;
         }
         let entry;
         if (mappedPath === "<stdout>") {
-          entry = new StandardOutput((_a = this.print) !== null && _a !== void 0 ? _a : console.log, index, fd, mappedPath, realPath, type, rightsBase, rightsInheriting, preopen);
+          var _this$print;
+          entry = new StandardOutput((_this$print = this.print) !== null && _this$print !== void 0 ? _this$print : console.log, index, fd, mappedPath, realPath, type, rightsBase, rightsInheriting, preopen);
         } else if (mappedPath === "<stderr>") {
-          entry = new StandardOutput((_b = this.printErr) !== null && _b !== void 0 ? _b : console.error, index, fd, mappedPath, realPath, type, rightsBase, rightsInheriting, preopen);
-        } else {
-          entry = new FileDescriptor(index, fd, mappedPath, realPath, type, rightsBase, rightsInheriting, preopen);
-        }
+          var _this$printErr;
+          entry = new StandardOutput((_this$printErr = this.printErr) !== null && _this$printErr !== void 0 ? _this$printErr : console.error, index, fd, mappedPath, realPath, type, rightsBase, rightsInheriting, preopen);
+        } else entry = new FileDescriptor(index, fd, mappedPath, realPath, type, rightsBase, rightsInheriting, preopen);
         this.fds[index] = entry;
         this.used++;
         return entry;
       }
       get(id, base, inheriting) {
-        if (id >= this.size) {
-          throw new WasiError(
-            "Invalid fd",
-            8
-            /* WasiErrno.EBADF */
-          );
-        }
+        if (id >= this.size) throw new WasiError("Invalid fd", WasiErrno.EBADF);
         const entry = this.fds[id];
-        if (!entry || entry.id !== id) {
-          throw new WasiError(
-            "Bad file descriptor",
-            8
-            /* WasiErrno.EBADF */
-          );
-        }
-        if ((~entry.rightsBase & base) !== BigInt(0) || (~entry.rightsInheriting & inheriting) !== BigInt(0)) {
-          throw new WasiError(
-            "Capabilities insufficient",
-            76
-            /* WasiErrno.ENOTCAPABLE */
-          );
-        }
+        if (!entry || entry.id !== id) throw new WasiError("Bad file descriptor", WasiErrno.EBADF);
+        if ((~entry.rightsBase & base) !== BigInt(0) || (~entry.rightsInheriting & inheriting) !== BigInt(0)) throw new WasiError("Capabilities insufficient", WasiErrno.ENOTCAPABLE);
         return entry;
       }
       remove(id) {
-        if (id >= this.size) {
-          throw new WasiError(
-            "Invalid fd",
-            8
-            /* WasiErrno.EBADF */
-          );
-        }
+        if (id >= this.size) throw new WasiError("Invalid fd", WasiErrno.EBADF);
         const entry = this.fds[id];
-        if (!entry || entry.id !== id) {
-          throw new WasiError(
-            "Bad file descriptor",
-            8
-            /* WasiErrno.EBADF */
-          );
-        }
+        if (!entry || entry.id !== id) throw new WasiError("Bad file descriptor", WasiErrno.EBADF);
         this.fds[id] = void 0;
         this.used--;
       }
@@ -19778,40 +18642,20 @@ var init_wasm_util_esm_bundler = __esm({
         this.fs = options.fs;
       }
       getFileTypeByFd(fd) {
-        const stats = this.fs.fstatSync(fd, { bigint: true });
-        return toFileType(stats);
+        return toFileType(this.fs.fstatSync(fd, { bigint: true }));
       }
       insertPreopen(fd, mappedPath, realPath) {
         const type = this.getFileTypeByFd(fd);
-        if (type !== 3) {
-          throw new WasiError(
-            `Preopen not dir: ["${mappedPath}", "${realPath}"]`,
-            54
-            /* WasiErrno.ENOTDIR */
-          );
-        }
+        if (type !== WasiFileType.DIRECTORY) throw new WasiError(`Preopen not dir: ["${mappedPath}", "${realPath}"]`, WasiErrno.ENOTDIR);
         const result = getRights(this.stdio, fd, 0, type);
         return this.insert(fd, mappedPath, realPath, type, result.base, result.inheriting, 1);
       }
       renumber(dst, src) {
-        if (dst === src)
-          return;
-        if (dst >= this.size || src >= this.size) {
-          throw new WasiError(
-            "Invalid fd",
-            8
-            /* WasiErrno.EBADF */
-          );
-        }
+        if (dst === src) return;
+        if (dst >= this.size || src >= this.size) throw new WasiError("Invalid fd", WasiErrno.EBADF);
         const dstEntry = this.fds[dst];
         const srcEntry = this.fds[src];
-        if (!dstEntry || !srcEntry || dstEntry.id !== dst || srcEntry.id !== src) {
-          throw new WasiError(
-            "Invalid fd",
-            8
-            /* WasiErrno.EBADF */
-          );
-        }
+        if (!dstEntry || !srcEntry || dstEntry.id !== dst || srcEntry.id !== src) throw new WasiError("Invalid fd", WasiErrno.EBADF);
         this.fs.closeSync(dstEntry.fd);
         this.fds[dst] = this.fds[src];
         this.fds[dst].id = dst;
@@ -19820,45 +18664,24 @@ var init_wasm_util_esm_bundler = __esm({
       }
     };
     AsyncTable = class extends FileDescriptorTable {
-      // eslint-disable-next-line @typescript-eslint/no-useless-constructor
       constructor(options) {
         super(options);
       }
       async getFileTypeByFd(fd) {
-        const stats = await fd.stat({ bigint: true });
-        return toFileType(stats);
+        return toFileType(await fd.stat({ bigint: true }));
       }
       async insertPreopen(fd, mappedPath, realPath) {
         const type = await this.getFileTypeByFd(fd);
-        if (type !== 3) {
-          throw new WasiError(
-            `Preopen not dir: ["${mappedPath}", "${realPath}"]`,
-            54
-            /* WasiErrno.ENOTDIR */
-          );
-        }
+        if (type !== WasiFileType.DIRECTORY) throw new WasiError(`Preopen not dir: ["${mappedPath}", "${realPath}"]`, WasiErrno.ENOTDIR);
         const result = getRights(this.stdio, fd.fd, 0, type);
         return this.insert(fd, mappedPath, realPath, type, result.base, result.inheriting, 1);
       }
       async renumber(dst, src) {
-        if (dst === src)
-          return;
-        if (dst >= this.size || src >= this.size) {
-          throw new WasiError(
-            "Invalid fd",
-            8
-            /* WasiErrno.EBADF */
-          );
-        }
+        if (dst === src) return;
+        if (dst >= this.size || src >= this.size) throw new WasiError("Invalid fd", WasiErrno.EBADF);
         const dstEntry = this.fds[dst];
         const srcEntry = this.fds[src];
-        if (!dstEntry || !srcEntry || dstEntry.id !== dst || srcEntry.id !== src) {
-          throw new WasiError(
-            "Invalid fd",
-            8
-            /* WasiErrno.EBADF */
-          );
-        }
+        if (!dstEntry || !srcEntry || dstEntry.id !== dst || srcEntry.id !== src) throw new WasiError("Invalid fd", WasiErrno.EBADF);
         await dstEntry.fd.close();
         this.fds[dst] = this.fds[src];
         this.fds[dst].id = dst;
@@ -19870,7 +18693,6 @@ var init_wasm_util_esm_bundler = __esm({
       return _WebAssembly3.Memory;
     })();
     Memory = class extends WebAssemblyMemory {
-      // eslint-disable-next-line @typescript-eslint/no-useless-constructor
       constructor(descriptor) {
         super(descriptor);
       }
@@ -19908,7 +18730,6 @@ var init_wasm_util_esm_bundler = __esm({
         return new DataView(super.buffer);
       }
     };
-    _isWin32Flags = typeof process !== "undefined" && process.platform === "win32";
     _memory = /* @__PURE__ */ new WeakMap();
     _wasi = /* @__PURE__ */ new WeakMap();
     _fs = /* @__PURE__ */ new WeakMap();
@@ -19916,1321 +18737,7 @@ var init_wasm_util_esm_bundler = __esm({
     decoder = /* @__PURE__ */ new TextDecoder();
     INT64_MAX = (BigInt(1) << BigInt(63)) - BigInt(1);
     NANOSECONDS_PER_SECOND = BigInt(1e9);
-    WASI$1 = class _WASI$1 {
-      constructor(args, env, fds, asyncFs, fs2, asyncify) {
-        this.args_get = syscallWrap(this, "args_get", function(argv, argv_buf) {
-          argv = Number(argv);
-          argv_buf = Number(argv_buf);
-          if (argv === 0 || argv_buf === 0) {
-            return 28;
-          }
-          const wasi = _wasi.get(this);
-          const args2 = wasi.args;
-          const argsSize = encoder.encode(args2.join("\0") + "\0").length;
-          const { HEAPU8, view } = getMemory(this, Math.max(argv + args2.length * 4, argv_buf + argsSize));
-          for (let i = 0; i < args2.length; ++i) {
-            const arg = args2[i];
-            view.setInt32(argv, argv_buf, true);
-            argv += 4;
-            const data = encoder.encode(arg + "\0");
-            HEAPU8.set(data, argv_buf);
-            argv_buf += data.length;
-          }
-          return 0;
-        });
-        this.args_sizes_get = syscallWrap(this, "args_sizes_get", function(argc, argv_buf_size) {
-          argc = Number(argc);
-          argv_buf_size = Number(argv_buf_size);
-          if (argc === 0 || argv_buf_size === 0) {
-            return 28;
-          }
-          const { view } = getMemory(this, Math.max(argc + 4, argv_buf_size + 4));
-          const wasi = _wasi.get(this);
-          const args2 = wasi.args;
-          view.setUint32(argc, args2.length, true);
-          view.setUint32(argv_buf_size, encoder.encode(args2.join("\0") + "\0").length, true);
-          return 0;
-        });
-        this.environ_get = syscallWrap(this, "environ_get", function(environ, environ_buf) {
-          environ = Number(environ);
-          environ_buf = Number(environ_buf);
-          if (environ === 0 || environ_buf === 0) {
-            return 28;
-          }
-          const wasi = _wasi.get(this);
-          const env2 = wasi.env;
-          const envSize = encoder.encode(env2.join("\0") + "\0").length;
-          const { HEAPU8, view } = getMemory(this, Math.max(environ + env2.length * 4, environ_buf + envSize));
-          for (let i = 0; i < env2.length; ++i) {
-            const pair2 = env2[i];
-            view.setInt32(environ, environ_buf, true);
-            environ += 4;
-            const data = encoder.encode(pair2 + "\0");
-            HEAPU8.set(data, environ_buf);
-            environ_buf += data.length;
-          }
-          return 0;
-        });
-        this.environ_sizes_get = syscallWrap(this, "environ_sizes_get", function(len, buflen) {
-          len = Number(len);
-          buflen = Number(buflen);
-          if (len === 0 || buflen === 0) {
-            return 28;
-          }
-          const { view } = getMemory(this, Math.max(len + 4, buflen + 4));
-          const wasi = _wasi.get(this);
-          view.setUint32(len, wasi.env.length, true);
-          view.setUint32(buflen, encoder.encode(wasi.env.join("\0") + "\0").length, true);
-          return 0;
-        });
-        this.clock_res_get = syscallWrap(this, "clock_res_get", function(id, resolution) {
-          resolution = Number(resolution);
-          if (resolution === 0) {
-            return 28;
-          }
-          const { view } = getMemory(this, resolution + 8);
-          switch (id) {
-            case 0:
-              view.setBigUint64(resolution, BigInt(1e6), true);
-              return 0;
-            case 1:
-            case 2:
-            case 3:
-              view.setBigUint64(resolution, BigInt(1e3), true);
-              return 0;
-            default:
-              return 28;
-          }
-        });
-        this.clock_time_get = syscallWrap(this, "clock_time_get", function(id, _percision, time) {
-          time = Number(time);
-          if (time === 0) {
-            return 28;
-          }
-          const { view } = getMemory(this, time + 8);
-          switch (id) {
-            case 0:
-              view.setBigUint64(time, BigInt(Date.now()) * BigInt(1e6), true);
-              return 0;
-            case 1:
-            case 2:
-            case 3: {
-              const t = performance.now() / 1e3;
-              const s = Math.trunc(t);
-              const ms = Math.floor((t - s) * 1e3);
-              const result = BigInt(s) * BigInt(1e9) + BigInt(ms) * BigInt(1e6);
-              view.setBigUint64(time, result, true);
-              return 0;
-            }
-            default:
-              return 28;
-          }
-        });
-        this.fd_advise = syscallWrap(this, "fd_advise", function(_fd, _offset, _len, _advice) {
-          return 52;
-        });
-        this.fd_fdstat_get = syscallWrap(this, "fd_fdstat_get", function(fd, fdstat) {
-          fdstat = Number(fdstat);
-          if (fdstat === 0) {
-            return 28;
-          }
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, BigInt(0), BigInt(0));
-          const { view } = getMemory(this, fdstat + 24);
-          view.setUint16(fdstat, fileDescriptor.type, true);
-          view.setUint16(fdstat + 2, 0, true);
-          view.setBigUint64(fdstat + 8, fileDescriptor.rightsBase, true);
-          view.setBigUint64(fdstat + 16, fileDescriptor.rightsInheriting, true);
-          return 0;
-        });
-        this.fd_fdstat_set_flags = syscallWrap(this, "fd_fdstat_set_flags", function(_fd, _flags) {
-          return 52;
-        });
-        this.fd_fdstat_set_rights = syscallWrap(this, "fd_fdstat_set_rights", function(fd, rightsBase, rightsInheriting) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, BigInt(0), BigInt(0));
-          if ((rightsBase | fileDescriptor.rightsBase) > fileDescriptor.rightsBase) {
-            return 76;
-          }
-          if ((rightsInheriting | fileDescriptor.rightsInheriting) > fileDescriptor.rightsInheriting) {
-            return 76;
-          }
-          fileDescriptor.rightsBase = rightsBase;
-          fileDescriptor.rightsInheriting = rightsInheriting;
-          return 0;
-        });
-        this.fd_prestat_get = syscallWrap(this, "fd_prestat_get", function(fd, prestat) {
-          prestat = Number(prestat);
-          if (prestat === 0) {
-            return 28;
-          }
-          const wasi = _wasi.get(this);
-          let fileDescriptor;
-          try {
-            fileDescriptor = wasi.fds.get(fd, BigInt(0), BigInt(0));
-          } catch (err) {
-            if (err instanceof WasiError)
-              return err.errno;
-            throw err;
-          }
-          if (fileDescriptor.preopen !== 1)
-            return 28;
-          const { view } = getMemory(this, prestat + 8);
-          view.setUint32(prestat, 0, true);
-          view.setUint32(prestat + 4, encoder.encode(fileDescriptor.path).length, true);
-          return 0;
-        });
-        this.fd_prestat_dir_name = syscallWrap(this, "fd_prestat_dir_name", function(fd, path22, path_len) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          if (path22 === 0) {
-            return 28;
-          }
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, BigInt(0), BigInt(0));
-          if (fileDescriptor.preopen !== 1)
-            return 8;
-          const buffer = encoder.encode(fileDescriptor.path);
-          const size = buffer.length;
-          if (size > path_len)
-            return 42;
-          const { HEAPU8 } = getMemory(this, path22 + size);
-          HEAPU8.set(buffer, path22);
-          return 0;
-        });
-        this.fd_seek = syscallWrap(this, "fd_seek", function(fd, offset, whence, newOffset) {
-          newOffset = Number(newOffset);
-          if (newOffset === 0) {
-            return 28;
-          }
-          if (fd === 0 || fd === 1 || fd === 2)
-            return 0;
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_SEEK, BigInt(0));
-          const r = fileDescriptor.seek(offset, whence);
-          const { view } = getMemory(this, newOffset + 8);
-          view.setBigUint64(newOffset, r, true);
-          return 0;
-        });
-        this.fd_tell = syscallWrap(this, "fd_tell", function(fd, offset) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_TELL, BigInt(0));
-          const pos = BigInt(fileDescriptor.pos);
-          const { view } = getMemory(this, Number(offset) + 8);
-          view.setBigUint64(Number(offset), pos, true);
-          return 0;
-        });
-        this.poll_oneoff = syscallWrap(this, "poll_oneoff", function(in_ptr, out_ptr, nsubscriptions, nevents) {
-          in_ptr = Number(in_ptr);
-          out_ptr = Number(out_ptr);
-          nevents = Number(nevents);
-          nsubscriptions = Number(nsubscriptions);
-          nsubscriptions = nsubscriptions >>> 0;
-          if (in_ptr === 0 || out_ptr === 0 || nsubscriptions === 0 || nevents === 0) {
-            return 28;
-          }
-          const { view } = getMemory(this, Math.max(in_ptr + nsubscriptions * 48, out_ptr + nsubscriptions * 32, nevents + 4));
-          view.setUint32(nevents, 0, true);
-          let i = 0;
-          let timer_userdata = BigInt(0);
-          let cur_timeout = BigInt(0);
-          let has_timeout = 0;
-          let min_timeout = BigInt(0);
-          let sub;
-          const subscriptions = Array(nsubscriptions);
-          for (i = 0; i < nsubscriptions; i++) {
-            sub = in_ptr + i * 48;
-            const userdata = view.getBigUint64(sub, true);
-            const type = view.getUint8(sub + 8);
-            const clockIdOrFd = view.getUint32(sub + 16, true);
-            const timeout = view.getBigUint64(sub + 24, true);
-            const precision = view.getBigUint64(sub + 32, true);
-            const flags = view.getUint16(sub + 40, true);
-            subscriptions[i] = {
-              userdata,
-              type,
-              u: {
-                clock: {
-                  clock_id: clockIdOrFd,
-                  timeout,
-                  precision,
-                  flags
-                },
-                fd_readwrite: {
-                  fd: clockIdOrFd
-                }
-              }
-            };
-          }
-          const fdevents = [];
-          for (i = 0; i < nsubscriptions; i++) {
-            sub = subscriptions[i];
-            switch (sub.type) {
-              case 0: {
-                if (sub.u.clock.flags === 1) {
-                  const now = BigInt(Date.now()) * BigInt(1e6);
-                  cur_timeout = sub.u.clock.timeout - now;
-                } else {
-                  cur_timeout = sub.u.clock.timeout;
-                }
-                if (has_timeout === 0 || cur_timeout < min_timeout) {
-                  min_timeout = cur_timeout;
-                  timer_userdata = sub.userdata;
-                  has_timeout = 1;
-                }
-                break;
-              }
-              case 1:
-              case 2:
-                fdevents.push(sub);
-                break;
-              default:
-                return 28;
-            }
-          }
-          if (fdevents.length > 0) {
-            for (i = 0; i < fdevents.length; i++) {
-              const fdevent = fdevents[i];
-              const event = out_ptr + 32 * i;
-              view.setBigUint64(event, fdevent.userdata, true);
-              view.setUint32(event + 8, 52, true);
-              view.setUint32(event + 12, fdevent.type, true);
-              view.setBigUint64(event + 16, BigInt(0), true);
-              view.setUint16(event + 24, 0, true);
-              view.setUint32(nevents, 1, true);
-            }
-            view.setUint32(nevents, fdevents.length, true);
-            return 0;
-          }
-          if (has_timeout) {
-            const delay = Number(min_timeout / BigInt(1e6));
-            sleepBreakIf(delay, () => false);
-            const event = out_ptr;
-            view.setBigUint64(event, timer_userdata, true);
-            view.setUint32(event + 8, 0, true);
-            view.setUint32(event + 12, 0, true);
-            view.setUint32(nevents, 1, true);
-          }
-          return 0;
-        });
-        this.proc_exit = syscallWrap(this, "proc_exit", function(rval) {
-          if (typeof process === "object" && process !== null && typeof process.exit === "function") {
-            process.exit(rval);
-          }
-          return 0;
-        });
-        this.proc_raise = syscallWrap(this, "proc_raise", function(_sig) {
-          return 52;
-        });
-        this.sched_yield = syscallWrap(this, "sched_yield", function() {
-          return 0;
-        });
-        this.random_get = typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function" ? syscallWrap(this, "random_get", function(buf, buf_len) {
-          buf = Number(buf);
-          if (buf === 0) {
-            return 28;
-          }
-          buf_len = Number(buf_len);
-          const { HEAPU8, view } = getMemory(this, buf + buf_len);
-          if (typeof SharedArrayBuffer === "function" && HEAPU8.buffer instanceof SharedArrayBuffer || Object.prototype.toString.call(HEAPU8.buffer) === "[object SharedArrayBuffer]") {
-            for (let i = buf; i < buf + buf_len; ++i) {
-              view.setUint8(i, Math.floor(Math.random() * 256));
-            }
-            return 0;
-          }
-          let pos;
-          const stride = 65536;
-          for (pos = 0; pos + stride < buf_len; pos += stride) {
-            crypto.getRandomValues(HEAPU8.subarray(buf + pos, buf + pos + stride));
-          }
-          crypto.getRandomValues(HEAPU8.subarray(buf + pos, buf + buf_len));
-          return 0;
-        }) : syscallWrap(this, "random_get", function(buf, buf_len) {
-          buf = Number(buf);
-          if (buf === 0) {
-            return 28;
-          }
-          buf_len = Number(buf_len);
-          const { view } = getMemory(this, buf + buf_len);
-          for (let i = buf; i < buf + buf_len; ++i) {
-            view.setUint8(i, Math.floor(Math.random() * 256));
-          }
-          return 0;
-        });
-        this.sock_recv = syscallWrap(this, "sock_recv", function() {
-          return 58;
-        });
-        this.sock_send = syscallWrap(this, "sock_send", function() {
-          return 58;
-        });
-        this.sock_shutdown = syscallWrap(this, "sock_shutdown", function() {
-          return 58;
-        });
-        this.sock_accept = syscallWrap(this, "sock_accept", function() {
-          return 58;
-        });
-        _wasi.set(this, {
-          fds,
-          args,
-          env
-        });
-        if (fs2)
-          _fs.set(this, fs2);
-        const _this = this;
-        function defineImport(name, syncVersion, asyncVersion, parameterType, returnType) {
-          if (asyncFs) {
-            if (asyncify) {
-              _this[name] = asyncify.wrapImportFunction(syscallWrap(_this, name, asyncVersion));
-            } else {
-              _this[name] = wrapAsyncImport(syscallWrap(_this, name, asyncVersion), parameterType, returnType);
-            }
-          } else {
-            _this[name] = syscallWrap(_this, name, syncVersion);
-          }
-        }
-        defineImport("fd_allocate", function fd_allocate(fd, offset, len) {
-          const wasi = _wasi.get(this);
-          const fs3 = getFs(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_ALLOCATE, BigInt(0));
-          const stat2 = fs3.fstatSync(fileDescriptor.fd, { bigint: true });
-          if (stat2.size < offset + len) {
-            fs3.ftruncateSync(fileDescriptor.fd, Number(offset + len));
-          }
-          return 0;
-        }, async function fd_allocate(fd, offset, len) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_ALLOCATE, BigInt(0));
-          const h = fileDescriptor.fd;
-          const stat2 = await h.stat({ bigint: true });
-          if (stat2.size < offset + len) {
-            await h.truncate(Number(offset + len));
-          }
-          return 0;
-        }, ["i32", "i64", "f64"], ["i32"]);
-        defineImport("fd_close", function fd_close(fd) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, BigInt(0), BigInt(0));
-          const fs3 = getFs(this);
-          fs3.closeSync(fileDescriptor.fd);
-          wasi.fds.remove(fd);
-          return 0;
-        }, async function fd_close(fd) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, BigInt(0), BigInt(0));
-          await fileDescriptor.fd.close();
-          wasi.fds.remove(fd);
-          return 0;
-        }, ["i32"], ["i32"]);
-        defineImport("fd_datasync", function fd_datasync(fd) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_DATASYNC, BigInt(0));
-          const fs3 = getFs(this);
-          fs3.fdatasyncSync(fileDescriptor.fd);
-          return 0;
-        }, async function fd_datasync(fd) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_DATASYNC, BigInt(0));
-          await fileDescriptor.fd.datasync();
-          return 0;
-        }, ["i32"], ["i32"]);
-        defineImport("fd_filestat_get", function fd_filestat_get(fd, buf) {
-          buf = Number(buf);
-          if (buf === 0)
-            return 28;
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_FILESTAT_GET, BigInt(0));
-          const fs3 = getFs(this);
-          const stat2 = fs3.fstatSync(fileDescriptor.fd, { bigint: true });
-          const { view } = getMemory(this, buf + 64);
-          toFileStat(view, buf, stat2);
-          return 0;
-        }, async function fd_filestat_get(fd, buf) {
-          buf = Number(buf);
-          if (buf === 0)
-            return 28;
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_FILESTAT_GET, BigInt(0));
-          const h = fileDescriptor.fd;
-          const stat2 = await h.stat({ bigint: true });
-          const { view } = getMemory(this, buf + 64);
-          toFileStat(view, buf, stat2);
-          return 0;
-        }, ["i32", "i32"], ["i32"]);
-        defineImport("fd_filestat_set_size", function fd_filestat_set_size(fd, size) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_FILESTAT_SET_SIZE, BigInt(0));
-          const fs3 = getFs(this);
-          fs3.ftruncateSync(fileDescriptor.fd, Number(size));
-          return 0;
-        }, async function fd_filestat_set_size(fd, size) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_FILESTAT_SET_SIZE, BigInt(0));
-          const h = fileDescriptor.fd;
-          await h.truncate(Number(size));
-          return 0;
-        }, ["i32", "i64"], ["i32"]);
-        function fdFilestatGetTimes(fd, atim, mtim, flags) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_FILESTAT_SET_TIMES, BigInt(0));
-          if ((flags & 2) === 2) {
-            atim = BigInt(Date.now()) * BigInt(1e6);
-          }
-          if ((flags & 8) === 8) {
-            mtim = BigInt(Date.now()) * BigInt(1e6);
-          }
-          return { fileDescriptor, atim, mtim };
-        }
-        defineImport("fd_filestat_set_times", function fd_filestat_set_times(fd, atim, mtim, flags) {
-          if (validateFstFlagsOrReturn(flags)) {
-            return 28;
-          }
-          const { fileDescriptor, atim: atimRes, mtim: mtimRes } = fdFilestatGetTimes.call(this, fd, atim, mtim, flags);
-          const fs3 = getFs(this);
-          fs3.futimesSync(fileDescriptor.fd, nanosecondsToSeconds(atimRes), nanosecondsToSeconds(mtimRes));
-          return 0;
-        }, async function fd_filestat_set_times(fd, atim, mtim, flags) {
-          if (validateFstFlagsOrReturn(flags)) {
-            return 28;
-          }
-          const { fileDescriptor, atim: atimRes, mtim: mtimRes } = fdFilestatGetTimes.call(this, fd, atim, mtim, flags);
-          const h = fileDescriptor.fd;
-          await h.utimes(nanosecondsToSeconds(atimRes), nanosecondsToSeconds(mtimRes));
-          return 0;
-        }, ["i32", "i64", "i64", "i32"], ["i32"]);
-        defineImport("fd_pread", function fd_pread(fd, iovs, iovslen, offset, size) {
-          iovs = Number(iovs);
-          size = Number(size);
-          if (iovs === 0 && iovslen || size === 0 || offset > INT64_MAX) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_READ | WasiRights.FD_SEEK, BigInt(0));
-          if (!iovslen) {
-            view.setUint32(size, 0, true);
-            return 0;
-          }
-          let totalSize = 0;
-          const ioVecs = Array.from({ length: Number(iovslen) }, (_, i) => {
-            const offset2 = iovs + i * 8;
-            const buf = view.getInt32(offset2, true);
-            const bufLen = view.getUint32(offset2 + 4, true);
-            totalSize += bufLen;
-            return HEAPU8.subarray(buf, buf + bufLen);
-          });
-          let nread = 0;
-          const buffer = (() => {
-            try {
-              return new Uint8Array(new SharedArrayBuffer(totalSize));
-            } catch (_) {
-              return new Uint8Array(totalSize);
-            }
-          })();
-          buffer._isBuffer = true;
-          const fs3 = getFs(this);
-          const bytesRead = fs3.readSync(fileDescriptor.fd, buffer, 0, buffer.length, Number(offset));
-          nread = buffer ? copyMemory(ioVecs, buffer.subarray(0, bytesRead)) : 0;
-          view.setUint32(size, nread, true);
-          return 0;
-        }, async function(fd, iovs, iovslen, offset, size) {
-          iovs = Number(iovs);
-          size = Number(size);
-          if (iovs === 0 && iovslen || size === 0 || offset > INT64_MAX) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_READ | WasiRights.FD_SEEK, BigInt(0));
-          if (!iovslen) {
-            view.setUint32(size, 0, true);
-            return 0;
-          }
-          let totalSize = 0;
-          const ioVecs = Array.from({ length: Number(iovslen) }, (_, i) => {
-            const offset2 = iovs + i * 8;
-            const buf = view.getInt32(offset2, true);
-            const bufLen = view.getUint32(offset2 + 4, true);
-            totalSize += bufLen;
-            return HEAPU8.subarray(buf, buf + bufLen);
-          });
-          let nread = 0;
-          const buffer = new Uint8Array(totalSize);
-          buffer._isBuffer = true;
-          const { bytesRead } = await fileDescriptor.fd.read(buffer, 0, buffer.length, Number(offset));
-          nread = buffer ? copyMemory(ioVecs, buffer.subarray(0, bytesRead)) : 0;
-          view.setUint32(size, nread, true);
-          return 0;
-        }, ["i32", "i32", "i32", "i64", "i32"], ["i32"]);
-        defineImport("fd_pwrite", function fd_pwrite(fd, iovs, iovslen, offset, size) {
-          iovs = Number(iovs);
-          size = Number(size);
-          if (iovs === 0 && iovslen || size === 0 || offset > INT64_MAX) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_WRITE | WasiRights.FD_SEEK, BigInt(0));
-          if (!iovslen) {
-            view.setUint32(size, 0, true);
-            return 0;
-          }
-          const buffer = concatBuffer(Array.from({ length: Number(iovslen) }, (_, i) => {
-            const offset2 = iovs + i * 8;
-            const buf = view.getInt32(offset2, true);
-            const bufLen = view.getUint32(offset2 + 4, true);
-            return HEAPU8.subarray(buf, buf + bufLen);
-          }));
-          const fs3 = getFs(this);
-          const nwritten = fs3.writeSync(fileDescriptor.fd, buffer, 0, buffer.length, Number(offset));
-          view.setUint32(size, nwritten, true);
-          return 0;
-        }, async function fd_pwrite(fd, iovs, iovslen, offset, size) {
-          iovs = Number(iovs);
-          size = Number(size);
-          if (iovs === 0 && iovslen || size === 0 || offset > INT64_MAX) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_WRITE | WasiRights.FD_SEEK, BigInt(0));
-          if (!iovslen) {
-            view.setUint32(size, 0, true);
-            return 0;
-          }
-          const buffer = concatBuffer(Array.from({ length: Number(iovslen) }, (_, i) => {
-            const offset2 = iovs + i * 8;
-            const buf = view.getInt32(offset2, true);
-            const bufLen = view.getUint32(offset2 + 4, true);
-            return HEAPU8.subarray(buf, buf + bufLen);
-          }));
-          const { bytesWritten } = await fileDescriptor.fd.write(buffer, 0, buffer.length, Number(offset));
-          view.setUint32(size, bytesWritten, true);
-          return 0;
-        }, ["i32", "i32", "i32", "i64", "i32"], ["i32"]);
-        defineImport("fd_read", function fd_read(fd, iovs, iovslen, size) {
-          iovs = Number(iovs);
-          size = Number(size);
-          if (iovs === 0 && iovslen || size === 0) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_READ, BigInt(0));
-          if (!iovslen) {
-            view.setUint32(size, 0, true);
-            return 0;
-          }
-          let totalSize = 0;
-          const ioVecs = Array.from({ length: Number(iovslen) }, (_, i) => {
-            const offset = iovs + i * 8;
-            const buf = view.getInt32(offset, true);
-            const bufLen = view.getUint32(offset + 4, true);
-            totalSize += bufLen;
-            return HEAPU8.subarray(buf, buf + bufLen);
-          });
-          let buffer;
-          let nread = 0;
-          if (fd === 0) {
-            if (typeof window === "undefined" || typeof window.prompt !== "function") {
-              return 58;
-            }
-            buffer = readStdin();
-            nread = buffer ? copyMemory(ioVecs, buffer) : 0;
-          } else {
-            buffer = (() => {
-              try {
-                return new Uint8Array(new SharedArrayBuffer(totalSize));
-              } catch (_) {
-                return new Uint8Array(totalSize);
-              }
-            })();
-            buffer._isBuffer = true;
-            const fs3 = getFs(this);
-            const bytesRead = fs3.readSync(fileDescriptor.fd, buffer, 0, buffer.length, Number(fileDescriptor.pos));
-            nread = buffer ? copyMemory(ioVecs, buffer.subarray(0, bytesRead)) : 0;
-            fileDescriptor.pos += BigInt(nread);
-          }
-          view.setUint32(size, nread, true);
-          return 0;
-        }, async function fd_read(fd, iovs, iovslen, size) {
-          iovs = Number(iovs);
-          size = Number(size);
-          if (iovs === 0 && iovslen || size === 0) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_READ, BigInt(0));
-          if (!iovslen) {
-            view.setUint32(size, 0, true);
-            return 0;
-          }
-          let totalSize = 0;
-          const ioVecs = Array.from({ length: Number(iovslen) }, (_, i) => {
-            const offset = iovs + i * 8;
-            const buf = view.getInt32(offset, true);
-            const bufLen = view.getUint32(offset + 4, true);
-            totalSize += bufLen;
-            return HEAPU8.subarray(buf, buf + bufLen);
-          });
-          let buffer;
-          let nread = 0;
-          if (fd === 0) {
-            if (typeof window === "undefined" || typeof window.prompt !== "function") {
-              return 58;
-            }
-            buffer = readStdin();
-            nread = buffer ? copyMemory(ioVecs, buffer) : 0;
-          } else {
-            buffer = new Uint8Array(totalSize);
-            buffer._isBuffer = true;
-            const { bytesRead } = await fileDescriptor.fd.read(buffer, 0, buffer.length, Number(fileDescriptor.pos));
-            nread = buffer ? copyMemory(ioVecs, buffer.subarray(0, bytesRead)) : 0;
-            fileDescriptor.pos += BigInt(nread);
-          }
-          view.setUint32(size, nread, true);
-          return 0;
-        }, ["i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("fd_readdir", function fd_readdir(fd, buf, buf_len, cookie, bufused) {
-          buf = Number(buf);
-          buf_len = Number(buf_len);
-          bufused = Number(bufused);
-          if (buf === 0 || bufused === 0)
-            return 0;
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_READDIR, BigInt(0));
-          const fs3 = getFs(this);
-          const entries = fs3.readdirSync(fileDescriptor.realPath, { withFileTypes: true });
-          const { HEAPU8, view } = getMemory(this, Math.max(buf + buf_len, bufused + 4));
-          let bufferUsed = 0;
-          for (let i = Number(cookie); i < entries.length; i++) {
-            const nameData = encoder.encode(entries[i].name);
-            const entryInfo = fs3.statSync(resolve3(fileDescriptor.realPath, entries[i].name), { bigint: true });
-            const entryData = new Uint8Array(24 + nameData.byteLength);
-            const entryView = new DataView(entryData.buffer);
-            entryView.setBigUint64(0, BigInt(i + 1), true);
-            entryView.setBigUint64(8, BigInt(entryInfo.ino ? entryInfo.ino : 0), true);
-            entryView.setUint32(16, nameData.byteLength, true);
-            let type;
-            if (entries[i].isFile()) {
-              type = 4;
-            } else if (entries[i].isDirectory()) {
-              type = 3;
-            } else if (entries[i].isSymbolicLink()) {
-              type = 7;
-            } else if (entries[i].isCharacterDevice()) {
-              type = 2;
-            } else if (entries[i].isBlockDevice()) {
-              type = 1;
-            } else if (entries[i].isSocket()) {
-              type = 6;
-            } else {
-              type = 0;
-            }
-            entryView.setUint8(20, type);
-            entryData.set(nameData, 24);
-            const data = entryData.slice(0, Math.min(entryData.length, buf_len - bufferUsed));
-            HEAPU8.set(data, buf + bufferUsed);
-            bufferUsed += data.byteLength;
-          }
-          view.setUint32(bufused, bufferUsed, true);
-          return 0;
-        }, async function fd_readdir(fd, buf, buf_len, cookie, bufused) {
-          buf = Number(buf);
-          buf_len = Number(buf_len);
-          bufused = Number(bufused);
-          if (buf === 0 || bufused === 0)
-            return 0;
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_READDIR, BigInt(0));
-          const fs3 = getFs(this);
-          const entries = await fs3.promises.readdir(fileDescriptor.realPath, { withFileTypes: true });
-          const { HEAPU8, view } = getMemory(this, Math.max(buf + buf_len, bufused + 4));
-          let bufferUsed = 0;
-          for (let i = Number(cookie); i < entries.length; i++) {
-            const nameData = encoder.encode(entries[i].name);
-            const entryInfo = await fs3.promises.stat(resolve3(fileDescriptor.realPath, entries[i].name), { bigint: true });
-            const entryData = new Uint8Array(24 + nameData.byteLength);
-            const entryView = new DataView(entryData.buffer);
-            entryView.setBigUint64(0, BigInt(i + 1), true);
-            entryView.setBigUint64(8, BigInt(entryInfo.ino ? entryInfo.ino : 0), true);
-            entryView.setUint32(16, nameData.byteLength, true);
-            let type;
-            if (entries[i].isFile()) {
-              type = 4;
-            } else if (entries[i].isDirectory()) {
-              type = 3;
-            } else if (entries[i].isSymbolicLink()) {
-              type = 7;
-            } else if (entries[i].isCharacterDevice()) {
-              type = 2;
-            } else if (entries[i].isBlockDevice()) {
-              type = 1;
-            } else if (entries[i].isSocket()) {
-              type = 6;
-            } else {
-              type = 0;
-            }
-            entryView.setUint8(20, type);
-            entryData.set(nameData, 24);
-            const data = entryData.slice(0, Math.min(entryData.length, buf_len - bufferUsed));
-            HEAPU8.set(data, buf + bufferUsed);
-            bufferUsed += data.byteLength;
-          }
-          view.setUint32(bufused, bufferUsed, true);
-          return 0;
-        }, ["i32", "i32", "i32", "i64", "i32"], ["i32"]);
-        defineImport("fd_renumber", function fd_renumber(from, to) {
-          const wasi = _wasi.get(this);
-          wasi.fds.renumber(to, from);
-          return 0;
-        }, async function fd_renumber(from, to) {
-          const wasi = _wasi.get(this);
-          await wasi.fds.renumber(to, from);
-          return 0;
-        }, ["i32", "i32"], ["i32"]);
-        defineImport("fd_sync", function fd_sync(fd) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_SYNC, BigInt(0));
-          const fs3 = getFs(this);
-          fs3.fsyncSync(fileDescriptor.fd);
-          return 0;
-        }, async function fd_sync(fd) {
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_SYNC, BigInt(0));
-          await fileDescriptor.fd.sync();
-          return 0;
-        }, ["i32"], ["i32"]);
-        defineImport("fd_write", function fd_write(fd, iovs, iovslen, size) {
-          iovs = Number(iovs);
-          size = Number(size);
-          if (iovs === 0 && iovslen || size === 0) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_WRITE, BigInt(0));
-          if (!iovslen) {
-            view.setUint32(size, 0, true);
-            return 0;
-          }
-          const buffer = concatBuffer(Array.from({ length: Number(iovslen) }, (_, i) => {
-            const offset = iovs + i * 8;
-            const buf = view.getInt32(offset, true);
-            const bufLen = view.getUint32(offset + 4, true);
-            return HEAPU8.subarray(buf, buf + bufLen);
-          }));
-          let nwritten;
-          if (fd === 1 || fd === 2) {
-            nwritten = fileDescriptor.write(buffer);
-          } else {
-            const fs3 = getFs(this);
-            nwritten = fs3.writeSync(fileDescriptor.fd, buffer, 0, buffer.length, Number(fileDescriptor.pos));
-            fileDescriptor.pos += BigInt(nwritten);
-          }
-          view.setUint32(size, nwritten, true);
-          return 0;
-        }, async function fd_write(fd, iovs, iovslen, size) {
-          iovs = Number(iovs);
-          size = Number(size);
-          if (iovs === 0 && iovslen || size === 0) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_WRITE, BigInt(0));
-          if (!iovslen) {
-            view.setUint32(size, 0, true);
-            return 0;
-          }
-          const buffer = concatBuffer(Array.from({ length: Number(iovslen) }, (_, i) => {
-            const offset = iovs + i * 8;
-            const buf = view.getInt32(offset, true);
-            const bufLen = view.getUint32(offset + 4, true);
-            return HEAPU8.subarray(buf, buf + bufLen);
-          }));
-          let nwritten;
-          if (fd === 1 || fd === 2) {
-            nwritten = fileDescriptor.write(buffer);
-          } else {
-            nwritten = await (await fileDescriptor.fd.write(buffer, 0, buffer.length, Number(fileDescriptor.pos))).bytesWritten;
-            fileDescriptor.pos += BigInt(nwritten);
-          }
-          view.setUint32(size, nwritten, true);
-          return 0;
-        }, ["i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("path_create_directory", function path_create_directory(fd, path22, path_len) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          if (path22 === 0) {
-            return 28;
-          }
-          const { HEAPU8 } = getMemory(this, path22 + path_len);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_CREATE_DIRECTORY, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          const fs3 = getFs(this);
-          fs3.mkdirSync(pathString);
-          return 0;
-        }, async function path_create_directory(fd, path22, path_len) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          if (path22 === 0) {
-            return 28;
-          }
-          const { HEAPU8 } = getMemory(this, path22 + path_len);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_CREATE_DIRECTORY, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          const fs3 = getFs(this);
-          await fs3.promises.mkdir(pathString);
-          return 0;
-        }, ["i32", "i32", "i32"], ["i32"]);
-        defineImport("path_filestat_get", function path_filestat_get(fd, flags, path22, path_len, filestat) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          filestat = Number(filestat);
-          if (path22 === 0 || filestat === 0) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(path22 + path_len, filestat + 64));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_FILESTAT_GET, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          const fs3 = getFs(this);
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          let stat2;
-          if ((flags & 1) === 1) {
-            stat2 = fs3.statSync(pathString, { bigint: true });
-          } else {
-            stat2 = fs3.lstatSync(pathString, { bigint: true });
-          }
-          toFileStat(view, filestat, stat2);
-          return 0;
-        }, async function path_filestat_get(fd, flags, path22, path_len, filestat) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          filestat = Number(filestat);
-          if (path22 === 0 || filestat === 0) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(path22 + path_len, filestat + 64));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_FILESTAT_GET, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          const fs3 = getFs(this);
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          let stat2;
-          if ((flags & 1) === 1) {
-            stat2 = await fs3.promises.stat(pathString, { bigint: true });
-          } else {
-            stat2 = await fs3.promises.lstat(pathString, { bigint: true });
-          }
-          toFileStat(view, filestat, stat2);
-          return 0;
-        }, ["i32", "i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("path_filestat_set_times", function path_filestat_set_times(fd, flags, path22, path_len, atim, mtim, fst_flags) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          if (path22 === 0)
-            return 28;
-          const { HEAPU8 } = getMemory(this, path22 + path_len);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_FILESTAT_SET_TIMES, BigInt(0));
-          if (validateFstFlagsOrReturn(fst_flags)) {
-            return 28;
-          }
-          const fs3 = getFs(this);
-          const resolvedPath = resolvePathSync(fs3, fileDescriptor, decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len)), flags);
-          if ((fst_flags & 2) === 2) {
-            atim = BigInt(Date.now()) * BigInt(1e6);
-          }
-          if ((fst_flags & 8) === 8) {
-            mtim = BigInt(Date.now()) * BigInt(1e6);
-          }
-          fs3.utimesSync(resolvedPath, nanosecondsToSeconds(atim), nanosecondsToSeconds(mtim));
-          return 0;
-        }, async function path_filestat_set_times(fd, flags, path22, path_len, atim, mtim, fst_flags) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          if (path22 === 0)
-            return 28;
-          const { HEAPU8 } = getMemory(this, path22 + path_len);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_FILESTAT_SET_TIMES, BigInt(0));
-          if (validateFstFlagsOrReturn(fst_flags)) {
-            return 28;
-          }
-          const fs3 = getFs(this);
-          const resolvedPath = await resolvePathAsync(fs3, fileDescriptor, decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len)), flags);
-          if ((fst_flags & 2) === 2) {
-            atim = BigInt(Date.now()) * BigInt(1e6);
-          }
-          if ((fst_flags & 8) === 8) {
-            mtim = BigInt(Date.now()) * BigInt(1e6);
-          }
-          await fs3.promises.utimes(resolvedPath, nanosecondsToSeconds(atim), nanosecondsToSeconds(mtim));
-          return 0;
-        }, ["i32", "i32", "i32", "i32", "i64", "i64", "i32"], ["i32"]);
-        defineImport("path_link", function path_link(old_fd, old_flags, old_path, old_path_len, new_fd, new_path, new_path_len) {
-          old_path = Number(old_path);
-          old_path_len = Number(old_path_len);
-          new_path = Number(new_path);
-          new_path_len = Number(new_path_len);
-          if (old_path === 0 || new_path === 0) {
-            return 28;
-          }
-          const wasi = _wasi.get(this);
-          let oldWrap;
-          let newWrap;
-          if (old_fd === new_fd) {
-            oldWrap = newWrap = wasi.fds.get(old_fd, WasiRights.PATH_LINK_SOURCE | WasiRights.PATH_LINK_TARGET, BigInt(0));
-          } else {
-            oldWrap = wasi.fds.get(old_fd, WasiRights.PATH_LINK_SOURCE, BigInt(0));
-            newWrap = wasi.fds.get(new_fd, WasiRights.PATH_LINK_TARGET, BigInt(0));
-          }
-          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
-          const fs3 = getFs(this);
-          const resolvedOldPath = resolvePathSync(fs3, oldWrap, decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len)), old_flags);
-          const resolvedNewPath = resolve3(newWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len)));
-          fs3.linkSync(resolvedOldPath, resolvedNewPath);
-          return 0;
-        }, async function path_link(old_fd, old_flags, old_path, old_path_len, new_fd, new_path, new_path_len) {
-          old_path = Number(old_path);
-          old_path_len = Number(old_path_len);
-          new_path = Number(new_path);
-          new_path_len = Number(new_path_len);
-          if (old_path === 0 || new_path === 0) {
-            return 28;
-          }
-          const wasi = _wasi.get(this);
-          let oldWrap;
-          let newWrap;
-          if (old_fd === new_fd) {
-            oldWrap = newWrap = wasi.fds.get(old_fd, WasiRights.PATH_LINK_SOURCE | WasiRights.PATH_LINK_TARGET, BigInt(0));
-          } else {
-            oldWrap = wasi.fds.get(old_fd, WasiRights.PATH_LINK_SOURCE, BigInt(0));
-            newWrap = wasi.fds.get(new_fd, WasiRights.PATH_LINK_TARGET, BigInt(0));
-          }
-          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
-          const fs3 = getFs(this);
-          const resolvedOldPath = await resolvePathAsync(fs3, oldWrap, decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len)), old_flags);
-          const resolvedNewPath = resolve3(newWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len)));
-          await fs3.promises.link(resolvedOldPath, resolvedNewPath);
-          return 0;
-        }, ["i32", "i32", "i32", "i32", "i32", "i32", "i32"], ["i32"]);
-        function pathOpen(o_flags, fs_rights_base, fs_rights_inheriting, fs_flags) {
-          const read2 = (fs_rights_base & (WasiRights.FD_READ | WasiRights.FD_READDIR)) !== BigInt(0);
-          const write = (fs_rights_base & (WasiRights.FD_DATASYNC | WasiRights.FD_WRITE | WasiRights.FD_ALLOCATE | WasiRights.FD_FILESTAT_SET_SIZE)) !== BigInt(0);
-          let flags = write ? read2 ? 2 : 1 : 0;
-          let needed_base = WasiRights.PATH_OPEN;
-          let needed_inheriting = fs_rights_base | fs_rights_inheriting;
-          if ((o_flags & 1) !== 0) {
-            flags |= 64;
-            needed_base |= WasiRights.PATH_CREATE_FILE;
-          }
-          if ((o_flags & 2) !== 0) {
-            flags |= 65536;
-          }
-          if ((o_flags & 4) !== 0) {
-            flags |= 128;
-          }
-          if ((o_flags & 8) !== 0) {
-            flags |= 512;
-            needed_base |= WasiRights.PATH_FILESTAT_SET_SIZE;
-          }
-          if ((fs_flags & 1) !== 0) {
-            flags |= 1024;
-          }
-          if ((fs_flags & 2) !== 0) {
-            needed_inheriting |= WasiRights.FD_DATASYNC;
-          }
-          if ((fs_flags & 4) !== 0) {
-            flags |= 2048;
-          }
-          if ((fs_flags & 8) !== 0) {
-            flags |= 1052672;
-            needed_inheriting |= WasiRights.FD_SYNC;
-          }
-          if ((fs_flags & 16) !== 0) {
-            flags |= 1052672;
-            needed_inheriting |= WasiRights.FD_SYNC;
-          }
-          if (write && (flags & (1024 | 512)) === 0) {
-            needed_inheriting |= WasiRights.FD_SEEK;
-          }
-          return { flags, needed_base, needed_inheriting };
-        }
-        defineImport("path_open", function path_open(dirfd, dirflags, path22, path_len, o_flags, fs_rights_base, fs_rights_inheriting, fs_flags, fd) {
-          path22 = Number(path22);
-          fd = Number(fd);
-          if (path22 === 0 || fd === 0) {
-            return 28;
-          }
-          path_len = Number(path_len);
-          fs_rights_base = BigInt(fs_rights_base);
-          fs_rights_inheriting = BigInt(fs_rights_inheriting);
-          const { flags: flagsRes, needed_base: neededBase, needed_inheriting: neededInheriting } = pathOpen(o_flags, fs_rights_base, fs_rights_inheriting, fs_flags);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(dirfd, neededBase, neededInheriting);
-          const memory = getMemory(this, Math.max(path22 + path_len, fd + 4));
-          const HEAPU8 = memory.HEAPU8;
-          const pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          const fs3 = getFs(this);
-          const resolved_path = resolvePathSync(fs3, fileDescriptor, pathString, dirflags);
-          const r = fs3.openSync(resolved_path, _isWin32Flags ? _toWinOpenFlags(flagsRes) : flagsRes, 438);
-          const filetype = wasi.fds.getFileTypeByFd(r);
-          if (filetype !== 3 && ((o_flags & 2) !== 0 || resolved_path.endsWith("/"))) {
-            return 54;
-          }
-          const { base: max_base, inheriting: max_inheriting } = getRights(wasi.fds.stdio, r, flagsRes, filetype);
-          const wrap2 = wasi.fds.insert(r, resolved_path, resolved_path, filetype, fs_rights_base & max_base, fs_rights_inheriting & max_inheriting, 0);
-          const stat2 = fs3.fstatSync(r, { bigint: true });
-          if (stat2.isFile()) {
-            wrap2.size = stat2.size;
-            if ((flagsRes & 1024) !== 0) {
-              wrap2.pos = stat2.size;
-            }
-          }
-          const view = memory.view;
-          view.setInt32(fd, wrap2.id, true);
-          return 0;
-        }, async function path_open(dirfd, dirflags, path22, path_len, o_flags, fs_rights_base, fs_rights_inheriting, fs_flags, fd) {
-          path22 = Number(path22);
-          fd = Number(fd);
-          if (path22 === 0 || fd === 0) {
-            return 28;
-          }
-          path_len = Number(path_len);
-          fs_rights_base = BigInt(fs_rights_base);
-          fs_rights_inheriting = BigInt(fs_rights_inheriting);
-          const { flags: flagsRes, needed_base: neededBase, needed_inheriting: neededInheriting } = pathOpen(o_flags, fs_rights_base, fs_rights_inheriting, fs_flags);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(dirfd, neededBase, neededInheriting);
-          const memory = getMemory(this, Math.max(path22 + path_len, fd + 4));
-          const HEAPU8 = memory.HEAPU8;
-          const pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          const fs3 = getFs(this);
-          const resolved_path = await resolvePathAsync(fs3, fileDescriptor, pathString, dirflags);
-          const r = await fs3.promises.open(resolved_path, _isWin32Flags ? _toWinOpenFlags(flagsRes) : flagsRes, 438);
-          const filetype = await wasi.fds.getFileTypeByFd(r);
-          if ((o_flags & 2) !== 0 && filetype !== 3) {
-            return 54;
-          }
-          const { base: max_base, inheriting: max_inheriting } = getRights(wasi.fds.stdio, r.fd, flagsRes, filetype);
-          const wrap2 = wasi.fds.insert(r, resolved_path, resolved_path, filetype, fs_rights_base & max_base, fs_rights_inheriting & max_inheriting, 0);
-          const stat2 = await r.stat({ bigint: true });
-          if (stat2.isFile()) {
-            wrap2.size = stat2.size;
-            if ((flagsRes & 1024) !== 0) {
-              wrap2.pos = stat2.size;
-            }
-          }
-          const view = memory.view;
-          view.setInt32(fd, wrap2.id, true);
-          return 0;
-        }, ["i32", "i32", "i32", "i32", "i32", "i64", "i64", "i32", "i32"], ["i32"]);
-        defineImport("path_readlink", function path_readlink(fd, path22, path_len, buf, buf_len, bufused) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          buf = Number(buf);
-          buf_len = Number(buf_len);
-          bufused = Number(bufused);
-          if (path22 === 0 || buf === 0 || bufused === 0) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(path22 + path_len, buf + buf_len, bufused + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_READLINK, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          const fs3 = getFs(this);
-          const link = fs3.readlinkSync(pathString);
-          const linkData = encoder.encode(link);
-          const len = Math.min(linkData.length, buf_len);
-          if (len >= buf_len)
-            return 42;
-          HEAPU8.set(linkData.subarray(0, len), buf);
-          HEAPU8[buf + len] = 0;
-          view.setUint32(bufused, len, true);
-          return 0;
-        }, async function path_readlink(fd, path22, path_len, buf, buf_len, bufused) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          buf = Number(buf);
-          buf_len = Number(buf_len);
-          bufused = Number(bufused);
-          if (path22 === 0 || buf === 0 || bufused === 0) {
-            return 28;
-          }
-          const { HEAPU8, view } = getMemory(this, Math.max(path22 + path_len, buf + buf_len, bufused + 4));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_READLINK, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          const fs3 = getFs(this);
-          const link = await fs3.promises.readlink(pathString);
-          const linkData = encoder.encode(link);
-          const len = Math.min(linkData.length, buf_len);
-          if (len >= buf_len)
-            return 42;
-          HEAPU8.set(linkData.subarray(0, len), buf);
-          HEAPU8[buf + len] = 0;
-          view.setUint32(bufused, len, true);
-          return 0;
-        }, ["i32", "i32", "i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("path_remove_directory", function path_remove_directory(fd, path22, path_len) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          if (path22 === 0) {
-            return 28;
-          }
-          const { HEAPU8 } = getMemory(this, path22 + path_len);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_REMOVE_DIRECTORY, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          const fs3 = getFs(this);
-          fs3.rmdirSync(pathString);
-          return 0;
-        }, async function path_remove_directory(fd, path22, path_len) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          if (path22 === 0) {
-            return 28;
-          }
-          const { HEAPU8 } = getMemory(this, path22 + path_len);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_REMOVE_DIRECTORY, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          const fs3 = getFs(this);
-          await fs3.promises.rmdir(pathString);
-          return 0;
-        }, ["i32", "i32", "i32"], ["i32"]);
-        defineImport("path_rename", function path_rename(old_fd, old_path, old_path_len, new_fd, new_path, new_path_len) {
-          old_path = Number(old_path);
-          old_path_len = Number(old_path_len);
-          new_path = Number(new_path);
-          new_path_len = Number(new_path_len);
-          if (old_path === 0 || new_path === 0) {
-            return 28;
-          }
-          const wasi = _wasi.get(this);
-          let oldWrap;
-          let newWrap;
-          if (old_fd === new_fd) {
-            oldWrap = newWrap = wasi.fds.get(old_fd, WasiRights.PATH_RENAME_SOURCE | WasiRights.PATH_RENAME_TARGET, BigInt(0));
-          } else {
-            oldWrap = wasi.fds.get(old_fd, WasiRights.PATH_RENAME_SOURCE, BigInt(0));
-            newWrap = wasi.fds.get(new_fd, WasiRights.PATH_RENAME_TARGET, BigInt(0));
-          }
-          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
-          const resolvedOldPath = resolve3(oldWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len)));
-          const resolvedNewPath = resolve3(newWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len)));
-          const fs3 = getFs(this);
-          fs3.renameSync(resolvedOldPath, resolvedNewPath);
-          return 0;
-        }, async function path_rename(old_fd, old_path, old_path_len, new_fd, new_path, new_path_len) {
-          old_path = Number(old_path);
-          old_path_len = Number(old_path_len);
-          new_path = Number(new_path);
-          new_path_len = Number(new_path_len);
-          if (old_path === 0 || new_path === 0) {
-            return 28;
-          }
-          const wasi = _wasi.get(this);
-          let oldWrap;
-          let newWrap;
-          if (old_fd === new_fd) {
-            oldWrap = newWrap = wasi.fds.get(old_fd, WasiRights.PATH_RENAME_SOURCE | WasiRights.PATH_RENAME_TARGET, BigInt(0));
-          } else {
-            oldWrap = wasi.fds.get(old_fd, WasiRights.PATH_RENAME_SOURCE, BigInt(0));
-            newWrap = wasi.fds.get(new_fd, WasiRights.PATH_RENAME_TARGET, BigInt(0));
-          }
-          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
-          const resolvedOldPath = resolve3(oldWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len)));
-          const resolvedNewPath = resolve3(newWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len)));
-          const fs3 = getFs(this);
-          await fs3.promises.rename(resolvedOldPath, resolvedNewPath);
-          return 0;
-        }, ["i32", "i32", "i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("path_symlink", function path_symlink(old_path, old_path_len, fd, new_path, new_path_len) {
-          old_path = Number(old_path);
-          old_path_len = Number(old_path_len);
-          new_path = Number(new_path);
-          new_path_len = Number(new_path_len);
-          if (old_path === 0 || new_path === 0) {
-            return 28;
-          }
-          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_SYMLINK, BigInt(0));
-          const oldPath = decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len));
-          if (oldPath.length > 0 && oldPath[0] === "/") {
-            return 63;
-          }
-          let newPath = decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len));
-          newPath = resolve3(fileDescriptor.realPath, newPath);
-          const fs3 = getFs(this);
-          fs3.symlinkSync(oldPath, newPath);
-          return 0;
-        }, async function path_symlink(old_path, old_path_len, fd, new_path, new_path_len) {
-          old_path = Number(old_path);
-          old_path_len = Number(old_path_len);
-          new_path = Number(new_path);
-          new_path_len = Number(new_path_len);
-          if (old_path === 0 || new_path === 0) {
-            return 28;
-          }
-          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_SYMLINK, BigInt(0));
-          const oldPath = decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len));
-          let newPath = decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len));
-          newPath = resolve3(fileDescriptor.realPath, newPath);
-          const fs3 = getFs(this);
-          await fs3.promises.symlink(oldPath, newPath);
-          return 0;
-        }, ["i32", "i32", "i32", "i32", "i32"], ["i32"]);
-        defineImport("path_unlink_file", function path_unlink_file(fd, path22, path_len) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          if (path22 === 0) {
-            return 28;
-          }
-          const { HEAPU8 } = getMemory(this, path22 + path_len);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_UNLINK_FILE, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          const fs3 = getFs(this);
-          fs3.unlinkSync(pathString);
-          return 0;
-        }, async function path_unlink_file(fd, path22, path_len) {
-          path22 = Number(path22);
-          path_len = Number(path_len);
-          if (path22 === 0) {
-            return 28;
-          }
-          const { HEAPU8 } = getMemory(this, path22 + path_len);
-          const wasi = _wasi.get(this);
-          const fileDescriptor = wasi.fds.get(fd, WasiRights.PATH_UNLINK_FILE, BigInt(0));
-          let pathString = decoder.decode(unsharedSlice(HEAPU8, path22, path22 + path_len));
-          pathString = resolve3(fileDescriptor.realPath, pathString);
-          const fs3 = getFs(this);
-          await fs3.promises.unlink(pathString);
-          return 0;
-        }, ["i32", "i32", "i32"], ["i32"]);
-        this._setMemory = function setMemory(m) {
-          if (!(m instanceof _WebAssembly3.Memory)) {
-            throw new TypeError('"instance.exports.memory" property must be a WebAssembly.Memory');
-          }
-          _memory.set(_this, extendMemory(m));
-        };
-      }
+    WASI$1 = class WASI$12 {
       static createSync(args, env, preopens, stdio, fs2, print, printErr) {
         const fds = new SyncTable({
           size: 3,
@@ -21241,13 +18748,11 @@ var init_wasm_util_esm_bundler = __esm({
           print,
           printErr
         });
-        const _this = new _WASI$1(args, env, fds, false, fs2);
-        if (preopens.length > 0) {
-          for (let i = 0; i < preopens.length; ++i) {
-            const realPath = fs2.realpathSync(preopens[i].realPath, "utf8");
-            const fd = fs2.openSync(realPath, "r", 438);
-            fds.insertPreopen(fd, preopens[i].mappedPath, realPath);
-          }
+        const _this = new WASI$12(args, env, fds, false, fs2);
+        if (preopens.length > 0) for (let i2 = 0; i2 < preopens.length; ++i2) {
+          const realPath = fs2.realpathSync(preopens[i2].realPath, "utf8");
+          const fd = fs2.openSync(realPath, "r", 438);
+          fds.insertPreopen(fd, preopens[i2].mappedPath, realPath);
         }
         return _this;
       }
@@ -21260,16 +18765,1289 @@ var init_wasm_util_esm_bundler = __esm({
           print,
           printErr
         });
-        const _this = new _WASI$1(args, env, fds, true, fs2, asyncify);
-        if (preopens.length > 0) {
-          for (let i = 0; i < preopens.length; ++i) {
-            const entry = preopens[i];
-            const realPath = await fs2.promises.realpath(entry.realPath);
-            const fd = await fs2.promises.open(realPath, "r", 438);
-            await fds.insertPreopen(fd, entry.mappedPath, realPath);
-          }
+        const _this = new WASI$12(args, env, fds, true, fs2, asyncify);
+        if (preopens.length > 0) for (let i2 = 0; i2 < preopens.length; ++i2) {
+          const entry = preopens[i2];
+          const realPath = await fs2.promises.realpath(entry.realPath);
+          const fd = await fs2.promises.open(realPath, "r", 438);
+          await fds.insertPreopen(fd, entry.mappedPath, realPath);
         }
         return _this;
+      }
+      constructor(args, env, fds, asyncFs, fs2, asyncify) {
+        this.args_get = syscallWrap(this, "args_get", function(argv, argv_buf) {
+          argv = Number(argv);
+          argv >>>= 0;
+          argv_buf = Number(argv_buf);
+          argv_buf >>>= 0;
+          if (argv === 0 || argv_buf === 0) return WasiErrno.EINVAL;
+          const args2 = _wasi.get(this).args;
+          const argsSize = encoder.encode(args2.join("\0") + "\0").length;
+          const { HEAPU8, view } = getMemory(this, Math.max(argv + args2.length * 4, argv_buf + argsSize));
+          for (let i2 = 0; i2 < args2.length; ++i2) {
+            const arg = args2[i2];
+            view.setInt32(argv, argv_buf, true);
+            argv += 4;
+            const data = encoder.encode(arg + "\0");
+            HEAPU8.set(data, argv_buf);
+            argv_buf += data.length;
+          }
+          return WasiErrno.ESUCCESS;
+        });
+        this.args_sizes_get = syscallWrap(this, "args_sizes_get", function(argc, argv_buf_size) {
+          argc = Number(argc);
+          argc >>>= 0;
+          argv_buf_size = Number(argv_buf_size);
+          argv_buf_size >>>= 0;
+          if (argc === 0 || argv_buf_size === 0) return WasiErrno.EINVAL;
+          const { view } = getMemory(this, Math.max(argc + 4, argv_buf_size + 4));
+          const args2 = _wasi.get(this).args;
+          view.setUint32(argc, args2.length, true);
+          view.setUint32(argv_buf_size, encoder.encode(args2.join("\0") + "\0").length, true);
+          return WasiErrno.ESUCCESS;
+        });
+        this.environ_get = syscallWrap(this, "environ_get", function(environ, environ_buf) {
+          environ = Number(environ);
+          environ >>>= 0;
+          environ_buf = Number(environ_buf);
+          environ_buf >>>= 0;
+          if (environ === 0 || environ_buf === 0) return WasiErrno.EINVAL;
+          const env2 = _wasi.get(this).env;
+          const envSize = encoder.encode(env2.join("\0") + "\0").length;
+          const { HEAPU8, view } = getMemory(this, Math.max(environ + env2.length * 4, environ_buf + envSize));
+          for (let i2 = 0; i2 < env2.length; ++i2) {
+            const pair = env2[i2];
+            view.setInt32(environ, environ_buf, true);
+            environ += 4;
+            const data = encoder.encode(pair + "\0");
+            HEAPU8.set(data, environ_buf);
+            environ_buf += data.length;
+          }
+          return WasiErrno.ESUCCESS;
+        });
+        this.environ_sizes_get = syscallWrap(this, "environ_sizes_get", function(len, buflen) {
+          len = Number(len);
+          len >>>= 0;
+          buflen = Number(buflen);
+          buflen >>>= 0;
+          if (len === 0 || buflen === 0) return WasiErrno.EINVAL;
+          const { view } = getMemory(this, Math.max(len + 4, buflen + 4));
+          const wasi = _wasi.get(this);
+          view.setUint32(len, wasi.env.length, true);
+          view.setUint32(buflen, encoder.encode(wasi.env.join("\0") + "\0").length, true);
+          return WasiErrno.ESUCCESS;
+        });
+        this.clock_res_get = syscallWrap(this, "clock_res_get", function(id, resolution) {
+          resolution = Number(resolution);
+          resolution >>>= 0;
+          if (resolution === 0) return WasiErrno.EINVAL;
+          const { view } = getMemory(this, resolution + 8);
+          switch (id) {
+            case WasiClockid.REALTIME:
+              view.setBigUint64(resolution, BigInt(1e6), true);
+              return WasiErrno.ESUCCESS;
+            case WasiClockid.MONOTONIC:
+            case WasiClockid.PROCESS_CPUTIME_ID:
+            case WasiClockid.THREAD_CPUTIME_ID:
+              view.setBigUint64(resolution, BigInt(1e3), true);
+              return WasiErrno.ESUCCESS;
+            default:
+              return WasiErrno.EINVAL;
+          }
+        });
+        this.clock_time_get = syscallWrap(this, "clock_time_get", function(id, _percision, time) {
+          time = Number(time);
+          time >>>= 0;
+          if (time === 0) return WasiErrno.EINVAL;
+          const { view } = getMemory(this, time + 8);
+          switch (id) {
+            case WasiClockid.REALTIME:
+              view.setBigUint64(time, BigInt(Date.now()) * BigInt(1e6), true);
+              return WasiErrno.ESUCCESS;
+            case WasiClockid.MONOTONIC:
+            case WasiClockid.PROCESS_CPUTIME_ID:
+            case WasiClockid.THREAD_CPUTIME_ID: {
+              const t2 = performance.now() / 1e3;
+              const s2 = Math.trunc(t2);
+              const ms = Math.floor((t2 - s2) * 1e3);
+              const result = BigInt(s2) * BigInt(1e9) + BigInt(ms) * BigInt(1e6);
+              view.setBigUint64(time, result, true);
+              return WasiErrno.ESUCCESS;
+            }
+            default:
+              return WasiErrno.EINVAL;
+          }
+        });
+        this.fd_advise = syscallWrap(this, "fd_advise", function(_fd, _offset, _len, _advice) {
+          return WasiErrno.ENOSYS;
+        });
+        this.fd_fdstat_get = syscallWrap(this, "fd_fdstat_get", function(fd, fdstat) {
+          fdstat = Number(fdstat);
+          fdstat >>>= 0;
+          if (fdstat === 0) return WasiErrno.EINVAL;
+          const fileDescriptor = _wasi.get(this).fds.get(fd, BigInt(0), BigInt(0));
+          const { view } = getMemory(this, fdstat + 24);
+          view.setUint16(fdstat, fileDescriptor.type, true);
+          view.setUint16(fdstat + 2, 0, true);
+          view.setBigUint64(fdstat + 8, fileDescriptor.rightsBase, true);
+          view.setBigUint64(fdstat + 16, fileDescriptor.rightsInheriting, true);
+          return WasiErrno.ESUCCESS;
+        });
+        this.fd_fdstat_set_flags = syscallWrap(this, "fd_fdstat_set_flags", function(_fd, _flags) {
+          return WasiErrno.ENOSYS;
+        });
+        this.fd_fdstat_set_rights = syscallWrap(this, "fd_fdstat_set_rights", function(fd, rightsBase, rightsInheriting) {
+          const fileDescriptor = _wasi.get(this).fds.get(fd, BigInt(0), BigInt(0));
+          if ((rightsBase | fileDescriptor.rightsBase) > fileDescriptor.rightsBase) return WasiErrno.ENOTCAPABLE;
+          if ((rightsInheriting | fileDescriptor.rightsInheriting) > fileDescriptor.rightsInheriting) return WasiErrno.ENOTCAPABLE;
+          fileDescriptor.rightsBase = rightsBase;
+          fileDescriptor.rightsInheriting = rightsInheriting;
+          return WasiErrno.ESUCCESS;
+        });
+        this.fd_prestat_get = syscallWrap(this, "fd_prestat_get", function(fd, prestat) {
+          prestat = Number(prestat);
+          prestat >>>= 0;
+          if (prestat === 0) return WasiErrno.EINVAL;
+          const wasi = _wasi.get(this);
+          let fileDescriptor;
+          try {
+            fileDescriptor = wasi.fds.get(fd, BigInt(0), BigInt(0));
+          } catch (err) {
+            if (err instanceof WasiError) return err.errno;
+            throw err;
+          }
+          if (fileDescriptor.preopen !== 1) return WasiErrno.EINVAL;
+          const { view } = getMemory(this, prestat + 8);
+          view.setUint32(prestat, 0, true);
+          view.setUint32(prestat + 4, encoder.encode(fileDescriptor.path).length, true);
+          return WasiErrno.ESUCCESS;
+        });
+        this.fd_prestat_dir_name = syscallWrap(this, "fd_prestat_dir_name", function(fd, path21, path_len) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          if (path21 === 0) return WasiErrno.EINVAL;
+          const fileDescriptor = _wasi.get(this).fds.get(fd, BigInt(0), BigInt(0));
+          if (fileDescriptor.preopen !== 1) return WasiErrno.EBADF;
+          const buffer = encoder.encode(fileDescriptor.path);
+          const size = buffer.length;
+          if (size > path_len) return WasiErrno.ENOBUFS;
+          const { HEAPU8 } = getMemory(this, path21 + size);
+          HEAPU8.set(buffer, path21);
+          return WasiErrno.ESUCCESS;
+        });
+        this.fd_seek = syscallWrap(this, "fd_seek", function(fd, offset, whence, newOffset) {
+          newOffset = Number(newOffset);
+          newOffset >>>= 0;
+          if (newOffset === 0) return WasiErrno.EINVAL;
+          if (fd === 0 || fd === 1 || fd === 2) return WasiErrno.ESUCCESS;
+          const r2 = _wasi.get(this).fds.get(fd, WasiRights.FD_SEEK, BigInt(0)).seek(offset, whence);
+          const { view } = getMemory(this, newOffset + 8);
+          view.setBigUint64(newOffset, r2, true);
+          return WasiErrno.ESUCCESS;
+        });
+        this.fd_tell = syscallWrap(this, "fd_tell", function(fd, offset) {
+          offset = Number(offset);
+          offset >>>= 0;
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_TELL, BigInt(0));
+          const pos = BigInt(fileDescriptor.pos);
+          const { view } = getMemory(this, Number(offset) + 8);
+          view.setBigUint64(Number(offset), pos, true);
+          return WasiErrno.ESUCCESS;
+        });
+        this.poll_oneoff = syscallWrap(this, "poll_oneoff", function(in_ptr, out_ptr, nsubscriptions, nevents) {
+          in_ptr = Number(in_ptr);
+          in_ptr >>>= 0;
+          out_ptr = Number(out_ptr);
+          out_ptr >>>= 0;
+          nsubscriptions = Number(nsubscriptions);
+          nsubscriptions >>>= 0;
+          nevents = Number(nevents);
+          nevents >>>= 0;
+          nsubscriptions = nsubscriptions >>> 0;
+          if (in_ptr === 0 || out_ptr === 0 || nsubscriptions === 0 || nevents === 0) return WasiErrno.EINVAL;
+          const { view } = getMemory(this, Math.max(in_ptr + nsubscriptions * 48, out_ptr + nsubscriptions * 32, nevents + 4));
+          view.setUint32(nevents, 0, true);
+          let i2 = 0;
+          let timer_userdata = BigInt(0);
+          let cur_timeout = BigInt(0);
+          let has_timeout = 0;
+          let min_timeout = BigInt(0);
+          let sub;
+          const subscriptions = Array(nsubscriptions);
+          for (i2 = 0; i2 < nsubscriptions; i2++) {
+            sub = in_ptr + i2 * 48;
+            const userdata = view.getBigUint64(sub, true);
+            const type = view.getUint8(sub + 8);
+            const clockIdOrFd = view.getUint32(sub + 16, true);
+            const timeout = view.getBigUint64(sub + 24, true);
+            const precision = view.getBigUint64(sub + 32, true);
+            const flags = view.getUint16(sub + 40, true);
+            subscriptions[i2] = {
+              userdata,
+              type,
+              u: {
+                clock: {
+                  clock_id: clockIdOrFd,
+                  timeout,
+                  precision,
+                  flags
+                },
+                fd_readwrite: { fd: clockIdOrFd }
+              }
+            };
+          }
+          const fdevents = [];
+          for (i2 = 0; i2 < nsubscriptions; i2++) {
+            sub = subscriptions[i2];
+            switch (sub.type) {
+              case WasiEventType.CLOCK:
+                if (sub.u.clock.flags === WasiSubclockflags.ABSTIME) {
+                  const now = BigInt(Date.now()) * BigInt(1e6);
+                  cur_timeout = sub.u.clock.timeout - now;
+                } else cur_timeout = sub.u.clock.timeout;
+                if (has_timeout === 0 || cur_timeout < min_timeout) {
+                  min_timeout = cur_timeout;
+                  timer_userdata = sub.userdata;
+                  has_timeout = 1;
+                }
+                break;
+              case WasiEventType.FD_READ:
+              case WasiEventType.FD_WRITE:
+                fdevents.push(sub);
+                break;
+              default:
+                return WasiErrno.EINVAL;
+            }
+          }
+          if (fdevents.length > 0) {
+            for (i2 = 0; i2 < fdevents.length; i2++) {
+              const fdevent = fdevents[i2];
+              const event = out_ptr + 32 * i2;
+              view.setBigUint64(event, fdevent.userdata, true);
+              view.setUint32(event + 8, WasiErrno.ENOSYS, true);
+              view.setUint32(event + 12, fdevent.type, true);
+              view.setBigUint64(event + 16, BigInt(0), true);
+              view.setUint16(event + 24, 0, true);
+              view.setUint32(nevents, 1, true);
+            }
+            view.setUint32(nevents, fdevents.length, true);
+            return WasiErrno.ESUCCESS;
+          }
+          if (has_timeout) {
+            sleepBreakIf(Number(min_timeout / BigInt(1e6)), () => false);
+            const event = out_ptr;
+            view.setBigUint64(event, timer_userdata, true);
+            view.setUint32(event + 8, WasiErrno.ESUCCESS, true);
+            view.setUint32(event + 12, WasiEventType.CLOCK, true);
+            view.setUint32(nevents, 1, true);
+          }
+          return WasiErrno.ESUCCESS;
+        });
+        this.proc_exit = syscallWrap(this, "proc_exit", function(rval) {
+          if (typeof process === "object" && process !== null && typeof process.exit === "function") process.exit(rval);
+          return WasiErrno.ESUCCESS;
+        });
+        this.proc_raise = syscallWrap(this, "proc_raise", function(_sig) {
+          return WasiErrno.ENOSYS;
+        });
+        this.sched_yield = syscallWrap(this, "sched_yield", function() {
+          return WasiErrno.ESUCCESS;
+        });
+        this.random_get = typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function" ? syscallWrap(this, "random_get", function(buf, buf_len) {
+          buf = Number(buf);
+          buf >>>= 0;
+          if (buf === 0) return WasiErrno.EINVAL;
+          buf_len = Number(buf_len);
+          buf_len >>>= 0;
+          const { HEAPU8, view } = getMemory(this, buf + buf_len);
+          if (typeof SharedArrayBuffer === "function" && HEAPU8.buffer instanceof SharedArrayBuffer || Object.prototype.toString.call(HEAPU8.buffer) === "[object SharedArrayBuffer]") {
+            for (let i2 = buf; i2 < buf + buf_len; ++i2) view.setUint8(i2, Math.floor(Math.random() * 256));
+            return WasiErrno.ESUCCESS;
+          }
+          let pos;
+          const stride = 65536;
+          for (pos = 0; pos + stride < buf_len; pos += stride) crypto.getRandomValues(HEAPU8.subarray(buf + pos, buf + pos + stride));
+          crypto.getRandomValues(HEAPU8.subarray(buf + pos, buf + buf_len));
+          return WasiErrno.ESUCCESS;
+        }) : syscallWrap(this, "random_get", function(buf, buf_len) {
+          buf = Number(buf);
+          buf >>>= 0;
+          if (buf === 0) return WasiErrno.EINVAL;
+          buf_len = Number(buf_len);
+          buf_len >>>= 0;
+          const { view } = getMemory(this, buf + buf_len);
+          for (let i2 = buf; i2 < buf + buf_len; ++i2) view.setUint8(i2, Math.floor(Math.random() * 256));
+          return WasiErrno.ESUCCESS;
+        });
+        this.sock_recv = syscallWrap(this, "sock_recv", function() {
+          return WasiErrno.ENOTSUP;
+        });
+        this.sock_send = syscallWrap(this, "sock_send", function() {
+          return WasiErrno.ENOTSUP;
+        });
+        this.sock_shutdown = syscallWrap(this, "sock_shutdown", function() {
+          return WasiErrno.ENOTSUP;
+        });
+        this.sock_accept = syscallWrap(this, "sock_accept", function() {
+          return WasiErrno.ENOTSUP;
+        });
+        _wasi.set(this, {
+          fds,
+          args,
+          env
+        });
+        if (fs2) _fs.set(this, fs2);
+        const _this = this;
+        function defineImport(name, syncVersion, asyncVersion, _parameterType, _returnType) {
+          if (asyncFs) {
+            if (asyncify) _this[name] = asyncify.wrapImportFunction(syscallWrap(_this, name, asyncVersion));
+            else _this[name] = wrapAsyncImport(syscallWrap(_this, name, asyncVersion));
+          } else _this[name] = syscallWrap(_this, name, syncVersion);
+        }
+        defineImport("fd_allocate", function fd_allocate(fd, offset, len) {
+          const wasi = _wasi.get(this);
+          const fs3 = getFs(this);
+          const fileDescriptor = wasi.fds.get(fd, WasiRights.FD_ALLOCATE, BigInt(0));
+          if (fs3.fstatSync(fileDescriptor.fd, { bigint: true }).size < offset + len) fs3.ftruncateSync(fileDescriptor.fd, Number(offset + len));
+          return WasiErrno.ESUCCESS;
+        }, async function fd_allocate(fd, offset, len) {
+          const h2 = _wasi.get(this).fds.get(fd, WasiRights.FD_ALLOCATE, BigInt(0)).fd;
+          if ((await h2.stat({ bigint: true })).size < offset + len) await h2.truncate(Number(offset + len));
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i64",
+          "f64"
+        ], ["i32"]);
+        defineImport("fd_close", function fd_close(fd) {
+          const wasi = _wasi.get(this);
+          const fileDescriptor = wasi.fds.get(fd, BigInt(0), BigInt(0));
+          getFs(this).closeSync(fileDescriptor.fd);
+          wasi.fds.remove(fd);
+          return WasiErrno.ESUCCESS;
+        }, async function fd_close(fd) {
+          const wasi = _wasi.get(this);
+          await wasi.fds.get(fd, BigInt(0), BigInt(0)).fd.close();
+          wasi.fds.remove(fd);
+          return WasiErrno.ESUCCESS;
+        }, ["i32"], ["i32"]);
+        defineImport("fd_datasync", function fd_datasync(fd) {
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_DATASYNC, BigInt(0));
+          getFs(this).fdatasyncSync(fileDescriptor.fd);
+          return WasiErrno.ESUCCESS;
+        }, async function fd_datasync(fd) {
+          await _wasi.get(this).fds.get(fd, WasiRights.FD_DATASYNC, BigInt(0)).fd.datasync();
+          return WasiErrno.ESUCCESS;
+        }, ["i32"], ["i32"]);
+        defineImport("fd_filestat_get", function fd_filestat_get(fd, buf) {
+          buf = Number(buf);
+          buf >>>= 0;
+          if (buf === 0) return WasiErrno.EINVAL;
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_FILESTAT_GET, BigInt(0));
+          const stat2 = getFs(this).fstatSync(fileDescriptor.fd, { bigint: true });
+          const { view } = getMemory(this, buf + 64);
+          toFileStat(view, buf, stat2);
+          return WasiErrno.ESUCCESS;
+        }, async function fd_filestat_get(fd, buf) {
+          buf = Number(buf);
+          buf >>>= 0;
+          if (buf === 0) return WasiErrno.EINVAL;
+          const stat2 = await _wasi.get(this).fds.get(fd, WasiRights.FD_FILESTAT_GET, BigInt(0)).fd.stat({ bigint: true });
+          const { view } = getMemory(this, buf + 64);
+          toFileStat(view, buf, stat2);
+          return WasiErrno.ESUCCESS;
+        }, ["i32", "i32"], ["i32"]);
+        defineImport("fd_filestat_set_size", function fd_filestat_set_size(fd, size) {
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_FILESTAT_SET_SIZE, BigInt(0));
+          getFs(this).ftruncateSync(fileDescriptor.fd, Number(size));
+          return WasiErrno.ESUCCESS;
+        }, async function fd_filestat_set_size(fd, size) {
+          await _wasi.get(this).fds.get(fd, WasiRights.FD_FILESTAT_SET_SIZE, BigInt(0)).fd.truncate(Number(size));
+          return WasiErrno.ESUCCESS;
+        }, ["i32", "i64"], ["i32"]);
+        function fdFilestatGetTimes(fd, atim, mtim, flags) {
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_FILESTAT_SET_TIMES, BigInt(0));
+          if ((flags & WasiFstFlag.SET_ATIM_NOW) === WasiFstFlag.SET_ATIM_NOW) atim = BigInt(Date.now()) * BigInt(1e6);
+          if ((flags & WasiFstFlag.SET_MTIM_NOW) === WasiFstFlag.SET_MTIM_NOW) mtim = BigInt(Date.now()) * BigInt(1e6);
+          return {
+            fileDescriptor,
+            atim,
+            mtim
+          };
+        }
+        defineImport("fd_filestat_set_times", function fd_filestat_set_times(fd, atim, mtim, flags) {
+          if (validateFstFlagsOrReturn(flags)) return WasiErrno.EINVAL;
+          const { fileDescriptor, atim: atimRes, mtim: mtimRes } = fdFilestatGetTimes.call(this, fd, atim, mtim, flags);
+          getFs(this).futimesSync(fileDescriptor.fd, nanosecondsToSeconds(atimRes), nanosecondsToSeconds(mtimRes));
+          return WasiErrno.ESUCCESS;
+        }, async function fd_filestat_set_times(fd, atim, mtim, flags) {
+          if (validateFstFlagsOrReturn(flags)) return WasiErrno.EINVAL;
+          const { fileDescriptor, atim: atimRes, mtim: mtimRes } = fdFilestatGetTimes.call(this, fd, atim, mtim, flags);
+          await fileDescriptor.fd.utimes(nanosecondsToSeconds(atimRes), nanosecondsToSeconds(mtimRes));
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i64",
+          "i64",
+          "i32"
+        ], ["i32"]);
+        defineImport("fd_pread", function fd_pread(fd, iovs, iovslen, offset, size) {
+          iovs = Number(iovs);
+          iovs >>>= 0;
+          iovslen = Number(iovslen);
+          iovslen >>>= 0;
+          size = Number(size);
+          size >>>= 0;
+          if (iovs === 0 && iovslen || size === 0 || offset > INT64_MAX) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_READ | WasiRights.FD_SEEK, BigInt(0));
+          if (!iovslen) {
+            view.setUint32(size, 0, true);
+            return WasiErrno.ESUCCESS;
+          }
+          let totalSize = 0;
+          const ioVecs = Array.from({ length: Number(iovslen) }, (_2, i2) => {
+            const offset2 = iovs + i2 * 8;
+            const buf = view.getUint32(offset2, true);
+            const bufLen = view.getUint32(offset2 + 4, true);
+            totalSize += bufLen;
+            return HEAPU8.subarray(buf, buf + bufLen);
+          });
+          let nread = 0;
+          const buffer = (() => {
+            try {
+              return new Uint8Array(new SharedArrayBuffer(totalSize));
+            } catch (_2) {
+              return new Uint8Array(totalSize);
+            }
+          })();
+          buffer._isBuffer = true;
+          const bytesRead = getFs(this).readSync(fileDescriptor.fd, buffer, 0, buffer.length, Number(offset));
+          nread = buffer ? copyMemory(ioVecs, buffer.subarray(0, bytesRead)) : 0;
+          view.setUint32(size, nread, true);
+          return WasiErrno.ESUCCESS;
+        }, async function(fd, iovs, iovslen, offset, size) {
+          iovs = Number(iovs);
+          iovs >>>= 0;
+          iovslen = Number(iovslen);
+          iovslen >>>= 0;
+          size = Number(size);
+          size >>>= 0;
+          if (iovs === 0 && iovslen || size === 0 || offset > INT64_MAX) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_READ | WasiRights.FD_SEEK, BigInt(0));
+          if (!iovslen) {
+            view.setUint32(size, 0, true);
+            return WasiErrno.ESUCCESS;
+          }
+          let totalSize = 0;
+          const ioVecs = Array.from({ length: Number(iovslen) }, (_2, i2) => {
+            const offset2 = iovs + i2 * 8;
+            const buf = view.getUint32(offset2, true);
+            const bufLen = view.getUint32(offset2 + 4, true);
+            totalSize += bufLen;
+            return HEAPU8.subarray(buf, buf + bufLen);
+          });
+          let nread = 0;
+          const buffer = new Uint8Array(totalSize);
+          buffer._isBuffer = true;
+          const { bytesRead } = await fileDescriptor.fd.read(buffer, 0, buffer.length, Number(offset));
+          nread = buffer ? copyMemory(ioVecs, buffer.subarray(0, bytesRead)) : 0;
+          view.setUint32(size, nread, true);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i64",
+          "i32"
+        ], ["i32"]);
+        defineImport("fd_pwrite", function fd_pwrite(fd, iovs, iovslen, offset, size) {
+          iovs = Number(iovs);
+          iovs >>>= 0;
+          iovslen = Number(iovslen);
+          iovslen >>>= 0;
+          size = Number(size);
+          size >>>= 0;
+          if (iovs === 0 && iovslen || size === 0 || offset > INT64_MAX) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_WRITE | WasiRights.FD_SEEK, BigInt(0));
+          if (!iovslen) {
+            view.setUint32(size, 0, true);
+            return WasiErrno.ESUCCESS;
+          }
+          const buffer = concatBuffer(Array.from({ length: Number(iovslen) }, (_2, i2) => {
+            const offset2 = iovs + i2 * 8;
+            const buf = view.getUint32(offset2, true);
+            const bufLen = view.getUint32(offset2 + 4, true);
+            return HEAPU8.subarray(buf, buf + bufLen);
+          }));
+          const nwritten = getFs(this).writeSync(fileDescriptor.fd, buffer, 0, buffer.length, Number(offset));
+          view.setUint32(size, nwritten, true);
+          return WasiErrno.ESUCCESS;
+        }, async function fd_pwrite(fd, iovs, iovslen, offset, size) {
+          iovs = Number(iovs);
+          iovs >>>= 0;
+          iovslen = Number(iovslen);
+          iovslen >>>= 0;
+          size = Number(size);
+          size >>>= 0;
+          if (iovs === 0 && iovslen || size === 0 || offset > INT64_MAX) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_WRITE | WasiRights.FD_SEEK, BigInt(0));
+          if (!iovslen) {
+            view.setUint32(size, 0, true);
+            return WasiErrno.ESUCCESS;
+          }
+          const buffer = concatBuffer(Array.from({ length: Number(iovslen) }, (_2, i2) => {
+            const offset2 = iovs + i2 * 8;
+            const buf = view.getUint32(offset2, true);
+            const bufLen = view.getUint32(offset2 + 4, true);
+            return HEAPU8.subarray(buf, buf + bufLen);
+          }));
+          const { bytesWritten } = await fileDescriptor.fd.write(buffer, 0, buffer.length, Number(offset));
+          view.setUint32(size, bytesWritten, true);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i64",
+          "i32"
+        ], ["i32"]);
+        defineImport("fd_read", function fd_read(fd, iovs, iovslen, size) {
+          iovs = Number(iovs);
+          iovs >>>= 0;
+          iovslen = Number(iovslen);
+          iovslen >>>= 0;
+          size = Number(size);
+          size >>>= 0;
+          if (iovs === 0 && iovslen || size === 0) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_READ, BigInt(0));
+          if (!iovslen) {
+            view.setUint32(size, 0, true);
+            return WasiErrno.ESUCCESS;
+          }
+          let totalSize = 0;
+          const ioVecs = Array.from({ length: Number(iovslen) }, (_2, i2) => {
+            const offset = iovs + i2 * 8;
+            const buf = view.getUint32(offset, true);
+            const bufLen = view.getUint32(offset + 4, true);
+            totalSize += bufLen;
+            return HEAPU8.subarray(buf, buf + bufLen);
+          });
+          let buffer;
+          let nread = 0;
+          if (fd === 0) {
+            if (typeof window === "undefined" || typeof window.prompt !== "function") return WasiErrno.ENOTSUP;
+            buffer = readStdin();
+            nread = buffer ? copyMemory(ioVecs, buffer) : 0;
+          } else {
+            buffer = (() => {
+              try {
+                return new Uint8Array(new SharedArrayBuffer(totalSize));
+              } catch (_2) {
+                return new Uint8Array(totalSize);
+              }
+            })();
+            buffer._isBuffer = true;
+            const bytesRead = getFs(this).readSync(fileDescriptor.fd, buffer, 0, buffer.length, Number(fileDescriptor.pos));
+            nread = buffer ? copyMemory(ioVecs, buffer.subarray(0, bytesRead)) : 0;
+            fileDescriptor.pos += BigInt(nread);
+          }
+          view.setUint32(size, nread, true);
+          return WasiErrno.ESUCCESS;
+        }, async function fd_read(fd, iovs, iovslen, size) {
+          iovs = Number(iovs);
+          iovs >>>= 0;
+          iovslen = Number(iovslen);
+          iovslen >>>= 0;
+          size = Number(size);
+          size >>>= 0;
+          if (iovs === 0 && iovslen || size === 0) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_READ, BigInt(0));
+          if (!iovslen) {
+            view.setUint32(size, 0, true);
+            return WasiErrno.ESUCCESS;
+          }
+          let totalSize = 0;
+          const ioVecs = Array.from({ length: Number(iovslen) }, (_2, i2) => {
+            const offset = iovs + i2 * 8;
+            const buf = view.getUint32(offset, true);
+            const bufLen = view.getUint32(offset + 4, true);
+            totalSize += bufLen;
+            return HEAPU8.subarray(buf, buf + bufLen);
+          });
+          let buffer;
+          let nread = 0;
+          if (fd === 0) {
+            if (typeof window === "undefined" || typeof window.prompt !== "function") return WasiErrno.ENOTSUP;
+            buffer = readStdin();
+            nread = buffer ? copyMemory(ioVecs, buffer) : 0;
+          } else {
+            buffer = new Uint8Array(totalSize);
+            buffer._isBuffer = true;
+            const { bytesRead } = await fileDescriptor.fd.read(buffer, 0, buffer.length, Number(fileDescriptor.pos));
+            nread = buffer ? copyMemory(ioVecs, buffer.subarray(0, bytesRead)) : 0;
+            fileDescriptor.pos += BigInt(nread);
+          }
+          view.setUint32(size, nread, true);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        defineImport("fd_readdir", function fd_readdir(fd, buf, buf_len, cookie, bufused) {
+          buf = Number(buf);
+          buf >>>= 0;
+          buf_len = Number(buf_len);
+          buf_len >>>= 0;
+          bufused = Number(bufused);
+          bufused >>>= 0;
+          if (buf === 0 || bufused === 0) return WasiErrno.ESUCCESS;
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_READDIR, BigInt(0));
+          const fs3 = getFs(this);
+          const entries = fs3.readdirSync(fileDescriptor.realPath, { withFileTypes: true });
+          const { HEAPU8, view } = getMemory(this, Math.max(buf + buf_len, bufused + 4));
+          let bufferUsed = 0;
+          for (let i2 = Number(cookie); i2 < entries.length; i2++) {
+            const nameData = encoder.encode(entries[i2].name);
+            const entryInfo = fs3.lstatSync(resolve3(fileDescriptor.realPath, entries[i2].name), { bigint: true });
+            const entryData = new Uint8Array(24 + nameData.byteLength);
+            const entryView = new DataView(entryData.buffer);
+            entryView.setBigUint64(0, BigInt(i2 + 1), true);
+            entryView.setBigUint64(8, BigInt(entryInfo.ino ? entryInfo.ino : 0), true);
+            entryView.setUint32(16, nameData.byteLength, true);
+            let type;
+            if (entries[i2].isFile()) type = WasiFileType.REGULAR_FILE;
+            else if (entries[i2].isDirectory()) type = WasiFileType.DIRECTORY;
+            else if (entries[i2].isSymbolicLink()) type = WasiFileType.SYMBOLIC_LINK;
+            else if (entries[i2].isCharacterDevice()) type = WasiFileType.CHARACTER_DEVICE;
+            else if (entries[i2].isBlockDevice()) type = WasiFileType.BLOCK_DEVICE;
+            else if (entries[i2].isSocket()) type = WasiFileType.SOCKET_STREAM;
+            else type = WasiFileType.UNKNOWN;
+            entryView.setUint8(20, type);
+            entryData.set(nameData, 24);
+            const data = entryData.slice(0, Math.min(entryData.length, buf_len - bufferUsed));
+            HEAPU8.set(data, buf + bufferUsed);
+            bufferUsed += data.byteLength;
+          }
+          view.setUint32(bufused, bufferUsed, true);
+          return WasiErrno.ESUCCESS;
+        }, async function fd_readdir(fd, buf, buf_len, cookie, bufused) {
+          buf = Number(buf);
+          buf >>>= 0;
+          buf_len = Number(buf_len);
+          buf_len >>>= 0;
+          bufused = Number(bufused);
+          bufused >>>= 0;
+          if (buf === 0 || bufused === 0) return WasiErrno.ESUCCESS;
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_READDIR, BigInt(0));
+          const fs3 = getFs(this);
+          const entries = await fs3.promises.readdir(fileDescriptor.realPath, { withFileTypes: true });
+          const { HEAPU8, view } = getMemory(this, Math.max(buf + buf_len, bufused + 4));
+          let bufferUsed = 0;
+          for (let i2 = Number(cookie); i2 < entries.length; i2++) {
+            const nameData = encoder.encode(entries[i2].name);
+            const entryInfo = await fs3.promises.lstat(resolve3(fileDescriptor.realPath, entries[i2].name), { bigint: true });
+            const entryData = new Uint8Array(24 + nameData.byteLength);
+            const entryView = new DataView(entryData.buffer);
+            entryView.setBigUint64(0, BigInt(i2 + 1), true);
+            entryView.setBigUint64(8, BigInt(entryInfo.ino ? entryInfo.ino : 0), true);
+            entryView.setUint32(16, nameData.byteLength, true);
+            let type;
+            if (entries[i2].isFile()) type = WasiFileType.REGULAR_FILE;
+            else if (entries[i2].isDirectory()) type = WasiFileType.DIRECTORY;
+            else if (entries[i2].isSymbolicLink()) type = WasiFileType.SYMBOLIC_LINK;
+            else if (entries[i2].isCharacterDevice()) type = WasiFileType.CHARACTER_DEVICE;
+            else if (entries[i2].isBlockDevice()) type = WasiFileType.BLOCK_DEVICE;
+            else if (entries[i2].isSocket()) type = WasiFileType.SOCKET_STREAM;
+            else type = WasiFileType.UNKNOWN;
+            entryView.setUint8(20, type);
+            entryData.set(nameData, 24);
+            const data = entryData.slice(0, Math.min(entryData.length, buf_len - bufferUsed));
+            HEAPU8.set(data, buf + bufferUsed);
+            bufferUsed += data.byteLength;
+          }
+          view.setUint32(bufused, bufferUsed, true);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i64",
+          "i32"
+        ], ["i32"]);
+        defineImport("fd_renumber", function fd_renumber(from, to2) {
+          _wasi.get(this).fds.renumber(to2, from);
+          return WasiErrno.ESUCCESS;
+        }, async function fd_renumber(from, to2) {
+          await _wasi.get(this).fds.renumber(to2, from);
+          return WasiErrno.ESUCCESS;
+        }, ["i32", "i32"], ["i32"]);
+        defineImport("fd_sync", function fd_sync(fd) {
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_SYNC, BigInt(0));
+          getFs(this).fsyncSync(fileDescriptor.fd);
+          return WasiErrno.ESUCCESS;
+        }, async function fd_sync(fd) {
+          await _wasi.get(this).fds.get(fd, WasiRights.FD_SYNC, BigInt(0)).fd.sync();
+          return WasiErrno.ESUCCESS;
+        }, ["i32"], ["i32"]);
+        defineImport("fd_write", function fd_write(fd, iovs, iovslen, size) {
+          iovs = Number(iovs);
+          iovs >>>= 0;
+          iovslen = Number(iovslen);
+          iovslen >>>= 0;
+          size = Number(size);
+          size >>>= 0;
+          if (iovs === 0 && iovslen || size === 0) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_WRITE, BigInt(0));
+          if (!iovslen) {
+            view.setUint32(size, 0, true);
+            return WasiErrno.ESUCCESS;
+          }
+          const buffer = concatBuffer(Array.from({ length: Number(iovslen) }, (_2, i2) => {
+            const offset = iovs + i2 * 8;
+            const buf = view.getUint32(offset, true);
+            const bufLen = view.getUint32(offset + 4, true);
+            return HEAPU8.subarray(buf, buf + bufLen);
+          }));
+          let nwritten;
+          if (fd === 1 || fd === 2) nwritten = fileDescriptor.write(buffer);
+          else {
+            nwritten = getFs(this).writeSync(fileDescriptor.fd, buffer, 0, buffer.length, Number(fileDescriptor.pos));
+            fileDescriptor.pos += BigInt(nwritten);
+          }
+          view.setUint32(size, nwritten, true);
+          return WasiErrno.ESUCCESS;
+        }, async function fd_write(fd, iovs, iovslen, size) {
+          iovs = Number(iovs);
+          iovs >>>= 0;
+          iovslen = Number(iovslen);
+          iovslen >>>= 0;
+          size = Number(size);
+          size >>>= 0;
+          if (iovs === 0 && iovslen || size === 0) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(iovs + Number(iovslen) * 8, size + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.FD_WRITE, BigInt(0));
+          if (!iovslen) {
+            view.setUint32(size, 0, true);
+            return WasiErrno.ESUCCESS;
+          }
+          const buffer = concatBuffer(Array.from({ length: Number(iovslen) }, (_2, i2) => {
+            const offset = iovs + i2 * 8;
+            const buf = view.getUint32(offset, true);
+            const bufLen = view.getUint32(offset + 4, true);
+            return HEAPU8.subarray(buf, buf + bufLen);
+          }));
+          let nwritten;
+          if (fd === 1 || fd === 2) nwritten = fileDescriptor.write(buffer);
+          else {
+            nwritten = await (await fileDescriptor.fd.write(buffer, 0, buffer.length, Number(fileDescriptor.pos))).bytesWritten;
+            fileDescriptor.pos += BigInt(nwritten);
+          }
+          view.setUint32(size, nwritten, true);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        defineImport("path_create_directory", function path_create_directory(fd, path21, path_len) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          if (path21 === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, path21 + path_len);
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_CREATE_DIRECTORY, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          getFs(this).mkdirSync(pathString);
+          return WasiErrno.ESUCCESS;
+        }, async function path_create_directory(fd, path21, path_len) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          if (path21 === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, path21 + path_len);
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_CREATE_DIRECTORY, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          await getFs(this).promises.mkdir(pathString);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        defineImport("path_filestat_get", function path_filestat_get(fd, flags, path21, path_len, filestat) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          filestat = Number(filestat);
+          filestat >>>= 0;
+          if (path21 === 0 || filestat === 0) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(path21 + path_len, filestat + 64));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_FILESTAT_GET, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          const fs3 = getFs(this);
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          let stat2;
+          if ((flags & 1) === 1) stat2 = fs3.statSync(pathString, { bigint: true });
+          else stat2 = fs3.lstatSync(pathString, { bigint: true });
+          toFileStat(view, filestat, stat2);
+          return WasiErrno.ESUCCESS;
+        }, async function path_filestat_get(fd, flags, path21, path_len, filestat) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          filestat = Number(filestat);
+          filestat >>>= 0;
+          if (path21 === 0 || filestat === 0) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(path21 + path_len, filestat + 64));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_FILESTAT_GET, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          const fs3 = getFs(this);
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          let stat2;
+          if ((flags & 1) === 1) stat2 = await fs3.promises.stat(pathString, { bigint: true });
+          else stat2 = await fs3.promises.lstat(pathString, { bigint: true });
+          toFileStat(view, filestat, stat2);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        defineImport("path_filestat_set_times", function path_filestat_set_times(fd, flags, path21, path_len, atim, mtim, fst_flags) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          if (path21 === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, path21 + path_len);
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_FILESTAT_SET_TIMES, BigInt(0));
+          if (validateFstFlagsOrReturn(fst_flags)) return WasiErrno.EINVAL;
+          const fs3 = getFs(this);
+          const resolvedPath = resolvePathSync(fs3, fileDescriptor, decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len)), flags);
+          if ((fst_flags & WasiFstFlag.SET_ATIM_NOW) === WasiFstFlag.SET_ATIM_NOW) atim = BigInt(Date.now()) * BigInt(1e6);
+          if ((fst_flags & WasiFstFlag.SET_MTIM_NOW) === WasiFstFlag.SET_MTIM_NOW) mtim = BigInt(Date.now()) * BigInt(1e6);
+          fs3.utimesSync(resolvedPath, nanosecondsToSeconds(atim), nanosecondsToSeconds(mtim));
+          return WasiErrno.ESUCCESS;
+        }, async function path_filestat_set_times(fd, flags, path21, path_len, atim, mtim, fst_flags) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          if (path21 === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, path21 + path_len);
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_FILESTAT_SET_TIMES, BigInt(0));
+          if (validateFstFlagsOrReturn(fst_flags)) return WasiErrno.EINVAL;
+          const fs3 = getFs(this);
+          const resolvedPath = await resolvePathAsync(fs3, fileDescriptor, decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len)), flags);
+          if ((fst_flags & WasiFstFlag.SET_ATIM_NOW) === WasiFstFlag.SET_ATIM_NOW) atim = BigInt(Date.now()) * BigInt(1e6);
+          if ((fst_flags & WasiFstFlag.SET_MTIM_NOW) === WasiFstFlag.SET_MTIM_NOW) mtim = BigInt(Date.now()) * BigInt(1e6);
+          await fs3.promises.utimes(resolvedPath, nanosecondsToSeconds(atim), nanosecondsToSeconds(mtim));
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i64",
+          "i64",
+          "i32"
+        ], ["i32"]);
+        defineImport("path_link", function path_link(old_fd, old_flags, old_path, old_path_len, new_fd, new_path, new_path_len) {
+          old_path = Number(old_path);
+          old_path >>>= 0;
+          old_path_len = Number(old_path_len);
+          old_path_len >>>= 0;
+          new_path = Number(new_path);
+          new_path >>>= 0;
+          new_path_len = Number(new_path_len);
+          new_path_len >>>= 0;
+          if (old_path === 0 || new_path === 0) return WasiErrno.EINVAL;
+          const wasi = _wasi.get(this);
+          let oldWrap;
+          let newWrap;
+          if (old_fd === new_fd) oldWrap = newWrap = wasi.fds.get(old_fd, WasiRights.PATH_LINK_SOURCE | WasiRights.PATH_LINK_TARGET, BigInt(0));
+          else {
+            oldWrap = wasi.fds.get(old_fd, WasiRights.PATH_LINK_SOURCE, BigInt(0));
+            newWrap = wasi.fds.get(new_fd, WasiRights.PATH_LINK_TARGET, BigInt(0));
+          }
+          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
+          const fs3 = getFs(this);
+          const resolvedOldPath = resolvePathSync(fs3, oldWrap, decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len)), old_flags);
+          const resolvedNewPath = resolve3(newWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len)));
+          fs3.linkSync(resolvedOldPath, resolvedNewPath);
+          return WasiErrno.ESUCCESS;
+        }, async function path_link(old_fd, old_flags, old_path, old_path_len, new_fd, new_path, new_path_len) {
+          old_path = Number(old_path);
+          old_path >>>= 0;
+          old_path_len = Number(old_path_len);
+          old_path_len >>>= 0;
+          new_path = Number(new_path);
+          new_path >>>= 0;
+          new_path_len = Number(new_path_len);
+          new_path_len >>>= 0;
+          if (old_path === 0 || new_path === 0) return WasiErrno.EINVAL;
+          const wasi = _wasi.get(this);
+          let oldWrap;
+          let newWrap;
+          if (old_fd === new_fd) oldWrap = newWrap = wasi.fds.get(old_fd, WasiRights.PATH_LINK_SOURCE | WasiRights.PATH_LINK_TARGET, BigInt(0));
+          else {
+            oldWrap = wasi.fds.get(old_fd, WasiRights.PATH_LINK_SOURCE, BigInt(0));
+            newWrap = wasi.fds.get(new_fd, WasiRights.PATH_LINK_TARGET, BigInt(0));
+          }
+          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
+          const fs3 = getFs(this);
+          const resolvedOldPath = await resolvePathAsync(fs3, oldWrap, decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len)), old_flags);
+          const resolvedNewPath = resolve3(newWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len)));
+          await fs3.promises.link(resolvedOldPath, resolvedNewPath);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        function pathOpen(o_flags, fs_rights_base, fs_rights_inheriting, fs_flags) {
+          const read2 = (fs_rights_base & (WasiRights.FD_READ | WasiRights.FD_READDIR)) !== BigInt(0);
+          const write = (fs_rights_base & (WasiRights.FD_DATASYNC | WasiRights.FD_WRITE | WasiRights.FD_ALLOCATE | WasiRights.FD_FILESTAT_SET_SIZE)) !== BigInt(0);
+          let flags = write ? read2 ? FileControlFlag.O_RDWR : FileControlFlag.O_WRONLY : FileControlFlag.O_RDONLY;
+          let needed_base = WasiRights.PATH_OPEN;
+          let needed_inheriting = fs_rights_base | fs_rights_inheriting;
+          if ((o_flags & WasiFileControlFlag.O_CREAT) !== 0) {
+            flags |= FileControlFlag.O_CREAT;
+            needed_base |= WasiRights.PATH_CREATE_FILE;
+          }
+          if ((o_flags & WasiFileControlFlag.O_DIRECTORY) !== 0) flags |= FileControlFlag.O_DIRECTORY;
+          if ((o_flags & WasiFileControlFlag.O_EXCL) !== 0) flags |= FileControlFlag.O_EXCL;
+          if ((o_flags & WasiFileControlFlag.O_TRUNC) !== 0) {
+            flags |= FileControlFlag.O_TRUNC;
+            needed_base |= WasiRights.PATH_FILESTAT_SET_SIZE;
+          }
+          if ((fs_flags & WasiFdFlag.APPEND) !== 0) flags |= FileControlFlag.O_APPEND;
+          if ((fs_flags & WasiFdFlag.DSYNC) !== 0) needed_inheriting |= WasiRights.FD_DATASYNC;
+          if ((fs_flags & WasiFdFlag.NONBLOCK) !== 0) flags |= FileControlFlag.O_NONBLOCK;
+          if ((fs_flags & WasiFdFlag.RSYNC) !== 0) {
+            flags |= FileControlFlag.O_SYNC;
+            needed_inheriting |= WasiRights.FD_SYNC;
+          }
+          if ((fs_flags & WasiFdFlag.SYNC) !== 0) {
+            flags |= FileControlFlag.O_SYNC;
+            needed_inheriting |= WasiRights.FD_SYNC;
+          }
+          if (write && (flags & (FileControlFlag.O_APPEND | FileControlFlag.O_TRUNC)) === 0) needed_inheriting |= WasiRights.FD_SEEK;
+          return {
+            flags,
+            needed_base,
+            needed_inheriting
+          };
+        }
+        defineImport("path_open", function path_open(dirfd, dirflags, path21, path_len, o_flags, fs_rights_base, fs_rights_inheriting, fs_flags, fd) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          fd = Number(fd);
+          fd >>>= 0;
+          if (path21 === 0 || fd === 0) return WasiErrno.EINVAL;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          fs_rights_base = BigInt(fs_rights_base);
+          fs_rights_inheriting = BigInt(fs_rights_inheriting);
+          const { flags: flagsRes, needed_base: neededBase, needed_inheriting: neededInheriting } = pathOpen(o_flags, fs_rights_base, fs_rights_inheriting, fs_flags);
+          const wasi = _wasi.get(this);
+          const fileDescriptor = wasi.fds.get(dirfd, neededBase, neededInheriting);
+          const memory = getMemory(this, Math.max(path21 + path_len, fd + 4));
+          const HEAPU8 = memory.HEAPU8;
+          const pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          const fs3 = getFs(this);
+          const resolved_path = resolvePathSync(fs3, fileDescriptor, pathString, dirflags);
+          const r2 = fs3.openSync(resolved_path, _toFsOpenFlags(flagsRes, fs3), 438);
+          const filetype = wasi.fds.getFileTypeByFd(r2);
+          if (filetype !== WasiFileType.DIRECTORY && ((o_flags & WasiFileControlFlag.O_DIRECTORY) !== 0 || resolved_path.endsWith("/"))) return WasiErrno.ENOTDIR;
+          const { base: max_base, inheriting: max_inheriting } = getRights(wasi.fds.stdio, r2, flagsRes, filetype);
+          const wrap2 = wasi.fds.insert(r2, resolved_path, resolved_path, filetype, fs_rights_base & max_base, fs_rights_inheriting & max_inheriting, 0);
+          const stat2 = fs3.fstatSync(r2, { bigint: true });
+          if (stat2.isFile()) {
+            wrap2.size = stat2.size;
+            if ((flagsRes & FileControlFlag.O_APPEND) !== 0) wrap2.pos = stat2.size;
+          }
+          memory.view.setInt32(fd, wrap2.id, true);
+          return WasiErrno.ESUCCESS;
+        }, async function path_open(dirfd, dirflags, path21, path_len, o_flags, fs_rights_base, fs_rights_inheriting, fs_flags, fd) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          fd = Number(fd);
+          fd >>>= 0;
+          if (path21 === 0 || fd === 0) return WasiErrno.EINVAL;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          fs_rights_base = BigInt(fs_rights_base);
+          fs_rights_inheriting = BigInt(fs_rights_inheriting);
+          const { flags: flagsRes, needed_base: neededBase, needed_inheriting: neededInheriting } = pathOpen(o_flags, fs_rights_base, fs_rights_inheriting, fs_flags);
+          const wasi = _wasi.get(this);
+          const fileDescriptor = wasi.fds.get(dirfd, neededBase, neededInheriting);
+          const memory = getMemory(this, Math.max(path21 + path_len, fd + 4));
+          const HEAPU8 = memory.HEAPU8;
+          const pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          const fs3 = getFs(this);
+          const resolved_path = await resolvePathAsync(fs3, fileDescriptor, pathString, dirflags);
+          const r2 = await fs3.promises.open(resolved_path, _toFsOpenFlags(flagsRes, fs3), 438);
+          const filetype = await wasi.fds.getFileTypeByFd(r2);
+          if ((o_flags & WasiFileControlFlag.O_DIRECTORY) !== 0 && filetype !== WasiFileType.DIRECTORY) return WasiErrno.ENOTDIR;
+          const { base: max_base, inheriting: max_inheriting } = getRights(wasi.fds.stdio, r2.fd, flagsRes, filetype);
+          const wrap2 = wasi.fds.insert(r2, resolved_path, resolved_path, filetype, fs_rights_base & max_base, fs_rights_inheriting & max_inheriting, 0);
+          const stat2 = await r2.stat({ bigint: true });
+          if (stat2.isFile()) {
+            wrap2.size = stat2.size;
+            if ((flagsRes & FileControlFlag.O_APPEND) !== 0) wrap2.pos = stat2.size;
+          }
+          memory.view.setInt32(fd, wrap2.id, true);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i64",
+          "i64",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        defineImport("path_readlink", function path_readlink(fd, path21, path_len, buf, buf_len, bufused) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          buf = Number(buf);
+          buf >>>= 0;
+          buf_len = Number(buf_len);
+          buf_len >>>= 0;
+          bufused = Number(bufused);
+          bufused >>>= 0;
+          if (path21 === 0 || buf === 0 || bufused === 0) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(path21 + path_len, buf + buf_len, bufused + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_READLINK, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          const link = getFs(this).readlinkSync(pathString);
+          const linkData = encoder.encode(link);
+          const len = Math.min(linkData.length, buf_len);
+          if (len >= buf_len) return WasiErrno.ENOBUFS;
+          HEAPU8.set(linkData.subarray(0, len), buf);
+          HEAPU8[buf + len] = 0;
+          view.setUint32(bufused, len, true);
+          return WasiErrno.ESUCCESS;
+        }, async function path_readlink(fd, path21, path_len, buf, buf_len, bufused) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          buf = Number(buf);
+          buf >>>= 0;
+          buf_len = Number(buf_len);
+          buf_len >>>= 0;
+          bufused = Number(bufused);
+          bufused >>>= 0;
+          if (path21 === 0 || buf === 0 || bufused === 0) return WasiErrno.EINVAL;
+          const { HEAPU8, view } = getMemory(this, Math.max(path21 + path_len, buf + buf_len, bufused + 4));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_READLINK, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          const link = await getFs(this).promises.readlink(pathString);
+          const linkData = encoder.encode(link);
+          const len = Math.min(linkData.length, buf_len);
+          if (len >= buf_len) return WasiErrno.ENOBUFS;
+          HEAPU8.set(linkData.subarray(0, len), buf);
+          HEAPU8[buf + len] = 0;
+          view.setUint32(bufused, len, true);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        defineImport("path_remove_directory", function path_remove_directory(fd, path21, path_len) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          if (path21 === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, path21 + path_len);
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_REMOVE_DIRECTORY, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          getFs(this).rmdirSync(pathString);
+          return WasiErrno.ESUCCESS;
+        }, async function path_remove_directory(fd, path21, path_len) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          if (path21 === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, path21 + path_len);
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_REMOVE_DIRECTORY, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          await getFs(this).promises.rmdir(pathString);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        defineImport("path_rename", function path_rename(old_fd, old_path, old_path_len, new_fd, new_path, new_path_len) {
+          old_path = Number(old_path);
+          old_path >>>= 0;
+          old_path_len = Number(old_path_len);
+          old_path_len >>>= 0;
+          new_path = Number(new_path);
+          new_path >>>= 0;
+          new_path_len = Number(new_path_len);
+          new_path_len >>>= 0;
+          if (old_path === 0 || new_path === 0) return WasiErrno.EINVAL;
+          const wasi = _wasi.get(this);
+          let oldWrap;
+          let newWrap;
+          if (old_fd === new_fd) oldWrap = newWrap = wasi.fds.get(old_fd, WasiRights.PATH_RENAME_SOURCE | WasiRights.PATH_RENAME_TARGET, BigInt(0));
+          else {
+            oldWrap = wasi.fds.get(old_fd, WasiRights.PATH_RENAME_SOURCE, BigInt(0));
+            newWrap = wasi.fds.get(new_fd, WasiRights.PATH_RENAME_TARGET, BigInt(0));
+          }
+          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
+          const resolvedOldPath = resolve3(oldWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len)));
+          const resolvedNewPath = resolve3(newWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len)));
+          getFs(this).renameSync(resolvedOldPath, resolvedNewPath);
+          return WasiErrno.ESUCCESS;
+        }, async function path_rename(old_fd, old_path, old_path_len, new_fd, new_path, new_path_len) {
+          old_path = Number(old_path);
+          old_path >>>= 0;
+          old_path_len = Number(old_path_len);
+          old_path_len >>>= 0;
+          new_path = Number(new_path);
+          new_path >>>= 0;
+          new_path_len = Number(new_path_len);
+          new_path_len >>>= 0;
+          if (old_path === 0 || new_path === 0) return WasiErrno.EINVAL;
+          const wasi = _wasi.get(this);
+          let oldWrap;
+          let newWrap;
+          if (old_fd === new_fd) oldWrap = newWrap = wasi.fds.get(old_fd, WasiRights.PATH_RENAME_SOURCE | WasiRights.PATH_RENAME_TARGET, BigInt(0));
+          else {
+            oldWrap = wasi.fds.get(old_fd, WasiRights.PATH_RENAME_SOURCE, BigInt(0));
+            newWrap = wasi.fds.get(new_fd, WasiRights.PATH_RENAME_TARGET, BigInt(0));
+          }
+          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
+          const resolvedOldPath = resolve3(oldWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len)));
+          const resolvedNewPath = resolve3(newWrap.realPath, decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len)));
+          await getFs(this).promises.rename(resolvedOldPath, resolvedNewPath);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        defineImport("path_symlink", function path_symlink(old_path, old_path_len, fd, new_path, new_path_len) {
+          old_path = Number(old_path);
+          old_path >>>= 0;
+          old_path_len = Number(old_path_len);
+          old_path_len >>>= 0;
+          new_path = Number(new_path);
+          new_path >>>= 0;
+          new_path_len = Number(new_path_len);
+          new_path_len >>>= 0;
+          if (old_path === 0 || new_path === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_SYMLINK, BigInt(0));
+          const oldPath = decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len));
+          if (oldPath.length > 0 && oldPath[0] === "/") return WasiErrno.EPERM;
+          let newPath = decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len));
+          newPath = resolve3(fileDescriptor.realPath, newPath);
+          getFs(this).symlinkSync(oldPath, newPath);
+          return WasiErrno.ESUCCESS;
+        }, async function path_symlink(old_path, old_path_len, fd, new_path, new_path_len) {
+          old_path = Number(old_path);
+          old_path >>>= 0;
+          old_path_len = Number(old_path_len);
+          old_path_len >>>= 0;
+          new_path = Number(new_path);
+          new_path >>>= 0;
+          new_path_len = Number(new_path_len);
+          new_path_len >>>= 0;
+          if (old_path === 0 || new_path === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, Math.max(old_path + old_path_len, new_path + new_path_len));
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_SYMLINK, BigInt(0));
+          const oldPath = decoder.decode(unsharedSlice(HEAPU8, old_path, old_path + old_path_len));
+          let newPath = decoder.decode(unsharedSlice(HEAPU8, new_path, new_path + new_path_len));
+          newPath = resolve3(fileDescriptor.realPath, newPath);
+          await getFs(this).promises.symlink(oldPath, newPath);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        defineImport("path_unlink_file", function path_unlink_file(fd, path21, path_len) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          if (path21 === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, path21 + path_len);
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_UNLINK_FILE, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          getFs(this).unlinkSync(pathString);
+          return WasiErrno.ESUCCESS;
+        }, async function path_unlink_file(fd, path21, path_len) {
+          path21 = Number(path21);
+          path21 >>>= 0;
+          path_len = Number(path_len);
+          path_len >>>= 0;
+          if (path21 === 0) return WasiErrno.EINVAL;
+          const { HEAPU8 } = getMemory(this, path21 + path_len);
+          const fileDescriptor = _wasi.get(this).fds.get(fd, WasiRights.PATH_UNLINK_FILE, BigInt(0));
+          let pathString = decoder.decode(unsharedSlice(HEAPU8, path21, path21 + path_len));
+          pathString = resolve3(fileDescriptor.realPath, pathString);
+          await getFs(this).promises.unlink(pathString);
+          return WasiErrno.ESUCCESS;
+        }, [
+          "i32",
+          "i32",
+          "i32"
+        ], ["i32"]);
+        this._setMemory = function setMemory(m2) {
+          if (!(m2 instanceof _WebAssembly3.Memory)) throw new TypeError('"instance.exports.memory" property must be a WebAssembly.Memory');
+          _memory.set(_this, extendMemory(m2));
+        };
       }
     };
     kEmptyObject = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.create(null));
@@ -21280,28 +20058,24 @@ var init_wasm_util_esm_bundler = __esm({
     kBindingName = /* @__PURE__ */ Symbol("kBindingName");
     WASI = class {
       constructor(options = kEmptyObject) {
-        const { args, env, preopens, stdio, _WASI: _WASI2 } = validateOptions.call(this, options);
-        const wrap2 = _WASI2.createSync(args, env, preopens, stdio, options.fs, options.print, options.printErr);
+        const { args, env, preopens, stdio, _WASI } = validateOptions.call(this, options);
+        const wrap2 = _WASI.createSync(args, env, preopens, stdio, options.fs, options.print, options.printErr);
         const setMemory = wrap2._setMemory;
         delete wrap2._setMemory;
         initWASI.call(this, setMemory, wrap2);
-        if (options.returnOnExit) {
-          wrap2.proc_exit = wasiReturnOnProcExit.bind(this);
-        }
+        if (options.returnOnExit) wrap2.proc_exit = wasiReturnOnProcExit.bind(this);
       }
-      finalizeBindings(instance, _a) {
-        var _b;
-        var { memory = (_b = instance === null || instance === void 0 ? void 0 : instance.exports) === null || _b === void 0 ? void 0 : _b.memory } = _a === void 0 ? {} : _a;
-        if (this[kStarted]) {
-          throw new Error("WASI instance has already started");
-        }
+      finalizeBindings(instance, { memory = (() => {
+        var _instance$exports;
+        return instance === null || instance === void 0 || (_instance$exports = instance.exports) === null || _instance$exports === void 0 ? void 0 : _instance$exports.memory;
+      })() } = {}) {
+        if (this[kStarted]) throw new Error("WASI instance has already started");
         validateObject(instance, "instance");
         validateObject(instance.exports, "instance.exports");
         this[kSetMemory](memory);
         this[kInstance] = instance;
         this[kStarted] = true;
       }
-      // Must not export _initialize, must export _start
       start(instance) {
         this.finalizeBindings(instance);
         const { _start, _initialize } = this[kInstance].exports;
@@ -21311,21 +20085,14 @@ var init_wasm_util_esm_bundler = __esm({
         try {
           ret = _start();
         } catch (err) {
-          if (err !== kExitCode) {
-            throw err;
-          }
+          if (err !== kExitCode) throw err;
         }
-        if (ret instanceof Promise) {
-          return ret.then(() => this[kExitCode], (err) => {
-            if (err !== kExitCode) {
-              throw err;
-            }
-            return this[kExitCode];
-          });
-        }
+        if (ret instanceof Promise) return ret.then(() => this[kExitCode], (err) => {
+          if (err !== kExitCode) throw err;
+          return this[kExitCode];
+        });
         return this[kExitCode];
       }
-      // Must not export _start, may optionally export _initialize
       initialize(instance) {
         this.finalizeBindings(instance);
         const { _start, _initialize } = this[kInstance].exports;
@@ -21355,11 +20122,11 @@ var init_fs_proxy = __esm({
 // node_modules/@napi-rs/wasm-runtime/runtime-node.js
 import fs from "node:fs";
 import { createRequire as createRequire2 } from "node:module";
-import path3 from "node:path";
+import path2 from "node:path";
 import url from "node:url";
 import workerThreads from "node:worker_threads";
-function unwrapNamespace(ns, expectedExport) {
-  if (typeof ns[expectedExport] === "function") {
+function unwrapNamespace(ns, isComplete) {
+  if (isComplete(ns)) {
     return ns;
   }
   const fallback = ns["default"];
@@ -21372,13 +20139,14 @@ var init_runtime_node = __esm({
     emnapiRuntimeNamespace = __toESM(require_runtime(), 1);
     init_emnapi_pairing();
     init_emnapi_plugins();
-    init_wasm_util_esm_bundler();
+    init_emnapi_instantiate();
+    init_wasm_util();
     init_fs_proxy();
-    ownCore = unwrapNamespace(
-      emnapi_core_exports,
-      "instantiateNapiModuleSync"
+    ownCore = unwrapNamespace(emnapi_core_exports, canInstantiate2);
+    ownRuntime = unwrapNamespace(
+      emnapiRuntimeNamespace,
+      (ns) => typeof ns.createContext === "function"
     );
-    ownRuntime = unwrapNamespace(emnapiRuntimeNamespace, "createContext");
     try {
       ownRequire = createRequire2(import.meta.url);
     } catch {
@@ -21387,7 +20155,7 @@ var init_runtime_node = __esm({
     nodeBuiltins = {
       createRequire: createRequire2,
       fs,
-      path: path3,
+      path: path2,
       url,
       workerThreads
     };
@@ -21742,10 +20510,10 @@ function __drainWasmEnvCleanup() {
       return;
     }
   }
-  const limit2 = observable ? __WASM_ENV_CLEANUP_DRAIN_TURNS : __WASM_ENV_CLEANUP_BLIND_DRAIN_TURNS;
+  const limit = observable ? __WASM_ENV_CLEANUP_DRAIN_TURNS : __WASM_ENV_CLEANUP_BLIND_DRAIN_TURNS;
   const drainPromise = (async () => {
     let queued = 0;
-    for (let turn = 0; turn < limit2; turn++) {
+    for (let turn = 0; turn < limit; turn++) {
       await new Promise((resolve4) => {
         __scheduleMacrotask(resolve4);
       });
@@ -21765,7 +20533,7 @@ function __drainWasmEnvCleanup() {
       return;
     }
     const drainError = new Error(
-      "the wasm environment still reports " + queued + " queued settlement(s) after " + limit2 + " event-loop turns; the context was not destroyed - retry dispose() to wait for the queue again"
+      "the wasm environment still reports " + queued + " queued settlement(s) after " + limit + " event-loop turns; the context was not destroyed - retry dispose() to wait for the queue again"
     );
     drainError.code = "ERR_NAPI_WASI_CLEANUP_PENDING";
     throw drainError;
@@ -22718,7 +21486,7 @@ var init_diagnostics = __esm({
 });
 
 // node_modules/test-inventory/dist/node-scripts.js
-import path4 from "node:path";
+import path3 from "node:path";
 function nodeTestCommands(script, setups = false) {
   const commands = [];
   for (const { words } of commandsOf(script)) {
@@ -22859,7 +21627,7 @@ function runnerCommands(script, runner, canEnter = () => true, workflow = false)
       if (args2.length !== 1 || !/^(?:[A-Za-z]:\/)?[\p{L}\p{N}_./ -]+$/u.test(target) || target.startsWith("-")) {
         cwd = null;
       } else {
-        const dir = path4.isAbsolute(target) ? target : cwd === null ? null : path4.join(cwd, target);
+        const dir = path3.isAbsolute(target) ? target : cwd === null ? null : path3.join(cwd, target);
         success = dir === null ? null : canEnter(dir);
         if (success !== false)
           cwd = success ? dir : null;
@@ -22896,7 +21664,7 @@ function runnerCommands(script, runner, canEnter = () => true, workflow = false)
       if (!/^[\p{L}\p{N}_./ -]+$/u.test(dir))
         launch = null;
       else {
-        launch = path4.isAbsolute(dir) ? dir : path4.join(launch, dir);
+        launch = path3.isAbsolute(dir) ? dir : path3.join(launch, dir);
         const exists = canEnter(launch);
         if (exists === false)
           continue;
@@ -22945,7 +21713,7 @@ function runnerCommands(script, runner, canEnter = () => true, workflow = false)
 function testLauncherWithConfig(words) {
   const [program, ...args] = words;
   const file = ["node", "tsx", "sh", "bash"].includes(program) ? args[0] : program;
-  return /(?:test|spec|mocha|cypress|wdio|playwright).*\.(?:[cm]?[jt]s|sh)$/i.test(path4.basename(file || "")) && args.some((arg) => /^(?:-c|--config(?:-file)?)(?:=|$)/.test(arg));
+  return /(?:test|spec|mocha|cypress|wdio|playwright).*\.(?:[cm]?[jt]s|sh)$/i.test(path3.basename(file || "")) && args.some((arg) => /^(?:-c|--config(?:-file)?)(?:=|$)/.test(arg));
 }
 function programOf(words) {
   let directory;
@@ -22971,7 +21739,7 @@ function programOf(words) {
     } else if (word2 === "xvfb-maybe") {
       index += next === "--" ? 2 : 1;
     } else if (word2 === "nyc" || word2 === "c8" || word2 === "mcr") {
-      const start = words.findIndex((item, at) => at > index && STARTERS.has(item.split(/[/\\]/).at(-1)));
+      const start = words.findIndex((item, at2) => at2 > index && STARTERS.has(item.split(/[/\\]/).at(-1)));
       if (start === -1)
         return null;
       index = start;
@@ -23245,15 +22013,15 @@ function checkStrings(value, option, required2, kind = "glob patterns") {
   return value;
 }
 function majorMinor(version3) {
-  const match2 = version3 === null ? null : VERSION.exec(version3);
-  return match2 ? [Number(match2[1]), Number(match2[2])] : null;
+  const match = version3 === null ? null : VERSION.exec(version3);
+  return match ? [Number(match[1]), Number(match[2])] : null;
 }
 function patchVersion(version3) {
   const patch = VERSION.exec(version3 ?? "")?.[3];
   return patch === void 0 ? void 0 : Number(patch);
 }
-function toPosixPath(path22) {
-  return path22.replaceAll("\\", "/").replace(/^(\.\/)+/, "");
+function toPosixPath(path21) {
+  return path21.replaceAll("\\", "/").replace(/^(\.\/)+/, "");
 }
 var FRAMEWORKS, COMMENTS, VERSION, OptionsError;
 var init_options = __esm({
@@ -23278,7 +22046,7 @@ var init_options = __esm({
 
 // node_modules/test-inventory/dist/framework-version.js
 import { readFileSync } from "node:fs";
-import path5 from "node:path";
+import path4 from "node:path";
 function versionPackages(framework) {
   return framework === "jasmine" ? [PACKAGES.jasmine, "jasmine"] : [PACKAGES[framework]];
 }
@@ -23309,42 +22077,42 @@ function readJson(file) {
     return null;
   }
 }
-function escape2(text3) {
+function escape(text3) {
   return text3.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 }
 function folders(root) {
   const list2 = [];
-  for (let folder = path5.resolve(root); ; folder = path5.dirname(folder)) {
+  for (let folder = path4.resolve(root); ; folder = path4.dirname(folder)) {
     list2.push(folder);
-    if (path5.dirname(folder) === folder)
+    if (path4.dirname(folder) === folder)
       return list2;
   }
 }
 function installedVersion(folder, name) {
-  const manifest = readJson(path5.join(folder, "node_modules", name, "package.json"));
+  const manifest = readJson(path4.join(folder, "node_modules", name, "package.json"));
   return typeof manifest?.version === "string" ? manifest.version : null;
 }
 function lockedVersion(folder, name) {
-  const npm = readJson(path5.join(folder, "package-lock.json"));
+  const npm = readJson(path4.join(folder, "package-lock.json"));
   const recorded = npm?.packages?.[`node_modules/${name}`]?.version ?? npm?.dependencies?.[name]?.version ?? null;
-  const tarball = new RegExp(`/-/${escape2(path5.posix.basename(name))}-(\\d+\\.\\d+\\.\\d+[^/]*)\\.tgz$`);
+  const tarball = new RegExp(`/-/${escape(path4.posix.basename(name))}-(\\d+\\.\\d+\\.\\d+[^/]*)\\.tgz$`);
   const fromNpm = majorMinor(recorded) ? recorded : tarball.exec(recorded ?? "")?.[1] ?? null;
   if (fromNpm)
     return { version: fromNpm, file: "package-lock.json" };
-  const pnpm = readText(path5.join(folder, "pnpm-lock.yaml"));
-  const fromPnpm = pnpm && new RegExp(`^\\s+'?/?${escape2(name)}@(\\d+\\.\\d+\\.\\d+[^:'(\\s>]*)['(:]`, "m").exec(pnpm);
+  const pnpm = readText(path4.join(folder, "pnpm-lock.yaml"));
+  const fromPnpm = pnpm && new RegExp(`^\\s+'?/?${escape(name)}@(\\d+\\.\\d+\\.\\d+[^:'(\\s>]*)['(:]`, "m").exec(pnpm);
   if (fromPnpm)
     return { version: fromPnpm[1], file: "pnpm-lock.yaml" };
-  const yarn = readText(path5.join(folder, "yarn.lock"));
-  const fromYarn = yarn && new RegExp(`^"?${escape2(name)}@[^\\r\\n]*:\\r?\\n\\s+version:? "?(\\d+\\.\\d+\\.\\d+[^"\\s]*)`, "m").exec(yarn);
+  const yarn = readText(path4.join(folder, "yarn.lock"));
+  const fromYarn = yarn && new RegExp(`^"?${escape(name)}@[^\\r\\n]*:\\r?\\n\\s+version:? "?(\\d+\\.\\d+\\.\\d+[^"\\s]*)`, "m").exec(yarn);
   if (fromYarn)
     return { version: fromYarn[1], file: "yarn.lock" };
-  const bun = readText(path5.join(folder, "bun.lock"));
-  const fromBun = bun && new RegExp(`"${escape2(name)}": \\["${escape2(name)}@(\\d+\\.\\d+\\.\\d+[^"]*)"`).exec(bun);
+  const bun = readText(path4.join(folder, "bun.lock"));
+  const fromBun = bun && new RegExp(`"${escape(name)}": \\["${escape(name)}@(\\d+\\.\\d+\\.\\d+[^"]*)"`).exec(bun);
   return fromBun ? { version: fromBun[1], file: "bun.lock" } : null;
 }
 function declaredVersion(folder, name) {
-  const manifest = readJson(path5.join(folder, "package.json"));
+  const manifest = readJson(path4.join(folder, "package.json"));
   for (const field of ["devDependencies", "dependencies", "peerDependencies"]) {
     const declared2 = manifest?.[field]?.[name];
     const lowest = typeof declared2 === "string" ? /\d+\.\d+(\.\d+)?(-[0-9A-Za-z.-]+)?/.exec(declared2) : null;
@@ -23366,11 +22134,11 @@ function detectFrameworkVersion(root, framework, files) {
       return found;
   }
   const name = PACKAGES[framework];
-  const nested = globSync("**/package.json", { cwd: root, ignore: ["**/node_modules/**"] }).sort().sort((a, b) => a.split("/").length - b.split("/").length).map((file) => path5.dirname(file)).find((folder) => files.some((file) => file.startsWith(`${folder}/`)) && declaredVersion(path5.join(root, folder), name) !== null);
-  return nested === void 0 ? null : detectIn(root, folders(path5.join(root, nested)), name);
+  const nested = globSync("**/package.json", { cwd: root, ignore: ["**/node_modules/**"] }).sort().sort((a2, b2) => a2.split("/").length - b2.split("/").length).map((file) => path4.dirname(file)).find((folder) => files.some((file) => file.startsWith(`${folder}/`)) && declaredVersion(path4.join(root, folder), name) !== null);
+  return nested === void 0 ? null : detectIn(root, folders(path4.join(root, nested)), name);
 }
 function detectIn(root, all, name) {
-  const source = (folder, file) => path5.relative(root, path5.join(folder, file)).replaceAll("\\", "/");
+  const source = (folder, file) => path4.relative(root, path4.join(folder, file)).replaceAll("\\", "/");
   for (const folder of all) {
     const version3 = installedVersion(folder, name);
     if (version3)
@@ -23389,10 +22157,10 @@ function detectIn(root, all, name) {
   return null;
 }
 function nodeVersion(root) {
-  const source = (folder, file) => path5.relative(root, path5.join(folder, file)).replaceAll("\\", "/");
+  const source = (folder, file) => path4.relative(root, path4.join(folder, file)).replaceAll("\\", "/");
   for (const folder of folders(root)) {
     for (const file of [".node-version", ".nvmrc"]) {
-      const pinned = readText(path5.join(folder, file))?.trim() ?? "";
+      const pinned = readText(path4.join(folder, file))?.trim() ?? "";
       const found = /^v?(\d+)(?:\.(\d+)(?:\.(\d+))?)?$/.exec(pinned);
       if (!found)
         continue;
@@ -23403,7 +22171,7 @@ function nodeVersion(root) {
         range: minor === void 0 ? pinned : null
       };
     }
-    const manifest = readJson(path5.join(folder, "package.json"));
+    const manifest = readJson(path4.join(folder, "package.json"));
     const volta = manifest?.volta?.node;
     if (typeof volta === "string" && /^\d+\.\d+\.\d+$/.test(volta)) {
       return { version: volta, source: source(folder, "package.json"), range: null };
@@ -23411,28 +22179,28 @@ function nodeVersion(root) {
     const engines = manifest?.engines?.node;
     const named = typeof engines === "string" ? [...engines.matchAll(/\d+(?:\.\d+){0,2}/g)].map(versionParts) : [];
     if (typeof engines === "string" && named.length > 0) {
-      const newest = named.reduce((a, b) => compareParts(b, a) > 0 ? b : a);
+      const newest = named.reduce((a2, b2) => compareParts(b2, a2) > 0 ? b2 : a2);
       const floor = compareParts(newest, [...OLDEST.node, 0]) < 0 ? [...OLDEST.node, 0] : newest;
       return { version: floor.join("."), source: source(folder, "package.json"), range: engines };
     }
   }
   return null;
 }
-function versionParts(match2) {
-  const [major, minor = 0, patch = 0] = match2[0].split(".").map(Number);
+function versionParts(match) {
+  const [major, minor = 0, patch = 0] = match[0].split(".").map(Number);
   return [major, minor, patch];
 }
-function compareParts(a, b) {
-  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+function compareParts(a2, b2) {
+  return a2[0] - b2[0] || a2[1] - b2[1] || a2[2] - b2[2];
 }
 function bunVersion(root) {
-  const source = (folder, file) => path5.relative(root, path5.join(folder, file)).replaceAll("\\", "/");
+  const source = (folder, file) => path4.relative(root, path4.join(folder, file)).replaceAll("\\", "/");
   for (const folder of folders(root)) {
-    const pinned = readText(path5.join(folder, ".bun-version"))?.trim() ?? "";
+    const pinned = readText(path4.join(folder, ".bun-version"))?.trim() ?? "";
     if (/^v?\d+\.\d+\.\d+$/.test(pinned)) {
       return { version: pinned.replace(/^v/, ""), source: source(folder, ".bun-version"), range: null };
     }
-    const manifest = readJson(path5.join(folder, "package.json"));
+    const manifest = readJson(path4.join(folder, "package.json"));
     const manager = typeof manifest?.packageManager === "string" ? /^bun@(\d+\.\d+\.\d+)/.exec(manifest.packageManager) : null;
     if (manager)
       return { version: manager[1], source: source(folder, "package.json"), range: null };
@@ -23451,20 +22219,12 @@ function bunVersion(root) {
   return null;
 }
 function isConfig(root, file, framework) {
-  const base = path5.basename(file);
+  const base = path4.basename(file);
   if (TEST_FILE_SUFFIX.test(base))
     return false;
   if (!CONFIG_NAMES[framework].test(framework === "jasmine" ? file : base))
     return false;
-  return framework !== "bun" || /^\s*\[test\]/m.test(String(readText(path5.join(root, file))));
-}
-function configFolderBelow(root, framework, ignore) {
-  const configs = ROOT_CONFIGS[framework];
-  if (!configs)
-    return void 0;
-  const depth = (file) => file.split("/").length;
-  const nearest = globSync(configs.glob, { cwd: root, ignore: ["**/node_modules/**", "**/.git/**", ...ignore] }).filter((file) => isConfig(root, file, framework)).sort().reduce((best, file) => best === null || depth(file) < depth(best) ? file : best, null);
-  return nearest === null ? null : configs.folder(nearest);
+  return framework !== "bun" || /^\s*\[test\]/m.test(String(readText(path4.join(root, file))));
 }
 function declares(manifest, framework) {
   const json = readJson(manifest);
@@ -23495,8 +22255,8 @@ function detectFrameworks(root, ignore) {
     cwd: root,
     ignore: ["**/node_modules/**", "**/.git/**", ...ignore]
   });
-  const manifests = below.filter((file) => path5.basename(file) === "package.json").map((file) => path5.join(root, file));
-  const above = folders(root).slice(1).map((folder) => path5.join(folder, "package.json"));
+  const manifests = below.filter((file) => path4.basename(file) === "package.json").map((file) => path4.join(root, file));
+  const above = folders(root).slice(1).map((folder) => path4.join(folder, "package.json"));
   const all = ["playwright", "vitest", "jest", "mocha", "jasmine", "cypress", "webdriverio", "node", "bun"];
   const found = all.filter((framework) => below.some((file) => isConfig(root, file, framework)) || manifests.some((manifest) => declares(manifest, framework)));
   if (found.length > 0)
@@ -23512,9 +22272,9 @@ function detectFramework(root, ignore) {
   }
   const names = found.map((framework) => FRAMEWORK_NAMES[framework]);
   const values = found.map((framework) => `"${framework}"`);
-  throw new OptionsError(`options.framework is needed, as the project uses ${names.slice(0, -1).join(", ")} and ${names.at(-1)}: scan it once with each of ${values.join(", ")}.`);
+  throw new OptionsError(`options.framework is needed, as the project uses ${names.slice(0, -1).join(", ")} and ${names.at(-1)}: scan them together with --all or scanWorkspace(), check them with test-inventory audit, or scan once with each of ${values.join(", ")}.`);
 }
-var PACKAGES, FRAMEWORK_NAMES, OLDEST, TEST_FILE_SUFFIX, jsConfigOf, CONFIG_NAMES, ROOT_CONFIGS;
+var PACKAGES, FRAMEWORK_NAMES, OLDEST, TEST_FILE_SUFFIX, jsConfigOf, CONFIG_NAMES;
 var init_framework_version = __esm({
   "node_modules/test-inventory/dist/framework-version.js"() {
     init_dist2();
@@ -23566,18 +22326,12 @@ var init_framework_version = __esm({
       node: /^node\.config\.json$/,
       bun: /^bunfig\.toml$/
     };
-    ROOT_CONFIGS = {
-      cypress: { glob: "*/**/cypress.config.*", folder: (file) => path5.dirname(file) },
-      webdriverio: { glob: "*/**/wdio.conf.*", folder: (file) => path5.dirname(file) },
-      // Jasmine is run from the folder that holds `spec/support/jasmine.json`.
-      jasmine: { glob: "*/**/spec/support/jasmine.*", folder: (file) => path5.dirname(path5.dirname(path5.dirname(file))) }
-    };
   }
 });
 
 // node_modules/test-inventory/dist/files.js
 import { lstatSync, readdir as readdir2, realpath as realpath3, realpathSync as realpathSync2 } from "node:fs";
-import path6 from "node:path";
+import path5 from "node:path";
 function normalizePattern2(pattern, platform = process.platform) {
   return platform === "win32" ? pattern.replaceAll("\\", "/") : pattern;
 }
@@ -23610,10 +22364,10 @@ function recordingFs(failures) {
     })
   };
 }
-function inUnnamedLinkedFolder(root, match2, patterns2) {
-  const segments = match2.split("/");
+function inUnnamedLinkedFolder(root, match, patterns2) {
+  const segments = match.split("/");
   for (let index = 0; index < segments.length - 1; index++) {
-    if (!lstatSync(path6.join(root, ...segments.slice(0, index + 1))).isSymbolicLink())
+    if (!lstatSync(path5.join(root, ...segments.slice(0, index + 1))).isSymbolicLink())
       continue;
     if (!patterns2.some((pattern) => namesFolder(pattern, segments, index)))
       return true;
@@ -23623,7 +22377,7 @@ function inUnnamedLinkedFolder(root, match2, patterns2) {
 function namesFolder(pattern, segments, index) {
   const parts = pattern.replace(/^\.\//, "").split("/");
   const matches3 = (glob2, items) => (0, import_picomatch3.default)(glob2.join("/"), { dot: true })(items.join("/"));
-  return parts.some((part2, at) => at < parts.length - 1 && part2 === segments[index] && !import_picomatch3.default.scan(part2).isGlob && matches3(parts.slice(0, at + 1), segments.slice(0, index + 1)) && matches3(parts.slice(at + 1), segments.slice(index + 1)));
+  return parts.some((part2, at2) => at2 < parts.length - 1 && part2 === segments[index] && !import_picomatch3.default.scan(part2).isGlob && matches3(parts.slice(0, at2 + 1), segments.slice(0, index + 1)) && matches3(parts.slice(at2 + 1), segments.slice(index + 1)));
 }
 async function findFiles(root, patterns2, ignore, framework, platform = process.platform) {
   const failures = [];
@@ -23637,7 +22391,7 @@ async function findFiles(root, patterns2, ignore, framework, platform = process.
     fs: recordingFs(failures)
   });
   const realRoot = realpathSync2(root);
-  const relative3 = (file) => path6.relative(root, path6.resolve(root, file)).replaceAll("\\", "/");
+  const relative3 = (file) => path5.relative(root, path5.resolve(root, file)).replaceAll("\\", "/");
   const diagnostics = [];
   for (const failure of failures) {
     const where = relative3(failure.path);
@@ -23652,31 +22406,31 @@ async function findFiles(root, patterns2, ignore, framework, platform = process.
     }
   }
   const candidates = [];
-  for (const match2 of matches3.map((item) => normalizePattern2(item, platform)).sort()) {
-    if (!EXTENSIONS.test(match2)) {
-      diagnostics.push(fileDiagnostic("unsupported-file", match2, "The file is not JavaScript or TypeScript, so it was not read."));
+  for (const match of matches3.map((item) => normalizePattern2(item, platform)).sort()) {
+    if (!EXTENSIONS.test(match)) {
+      diagnostics.push(fileDiagnostic("unsupported-file", match, "The file is not JavaScript or TypeScript, so it was not read."));
       continue;
     }
-    const absolutePath = path6.resolve(root, match2);
+    const absolutePath = path5.resolve(root, match);
     const realPath = realpathSync2(absolutePath);
-    const linked = realPath !== path6.join(realRoot, match2);
+    const linked = realPath !== path5.join(realRoot, match);
     const name = FRAMEWORK_NAMES[framework];
     if (linked && !FOLLOWS_LINKS.has(framework)) {
       const message = IGNORES_LINKS.has(framework) ? `The file is reached through a symbolic link, which ${name} does not follow.` : `The file is reached through a symbolic link, which the scan does not follow for ${name}.`;
-      diagnostics.push(fileDiagnostic("symlink-ignored", match2, message));
+      diagnostics.push(fileDiagnostic("symlink-ignored", match, message));
       continue;
     }
-    if (linked && framework === "node" && inUnnamedLinkedFolder(root, match2, normalizedPatterns)) {
+    if (linked && framework === "node" && inUnnamedLinkedFolder(root, match, normalizedPatterns)) {
       const message = `The file is in a linked folder, which a wildcard in a ${name} pattern does not enter.`;
-      diagnostics.push(fileDiagnostic("symlink-ignored", match2, message));
+      diagnostics.push(fileDiagnostic("symlink-ignored", match, message));
       continue;
     }
-    const own = path6.relative(realRoot, realPath).replaceAll("\\", "/");
-    if (linked && framework === "bun" && !own.startsWith("../") && !path6.isAbsolute(own)) {
-      candidates.push({ absolutePath: path6.resolve(root, own), relativeFilePath: own, realPath, linked: false });
+    const own = path5.relative(realRoot, realPath).replaceAll("\\", "/");
+    if (linked && framework === "bun" && !own.startsWith("../") && !path5.isAbsolute(own)) {
+      candidates.push({ absolutePath: path5.resolve(root, own), relativeFilePath: own, realPath, linked: false });
       continue;
     }
-    candidates.push({ absolutePath, relativeFilePath: match2, realPath, linked });
+    candidates.push({ absolutePath, relativeFilePath: match, realPath, linked });
   }
   const kept = /* @__PURE__ */ new Map();
   for (const candidate of candidates) {
@@ -23719,8 +22473,8 @@ var init_source = __esm({
       constructor(text3) {
         this.text = text3;
         this.lineStarts = [0];
-        for (const match2 of text3.matchAll(LINE_BREAK)) {
-          this.lineStarts.push(match2.index + match2[0].length);
+        for (const match of text3.matchAll(LINE_BREAK)) {
+          this.lineStarts.push(match.index + match[0].length);
         }
       }
       /** 1-based line and column of an offset. */
@@ -23778,17 +22532,17 @@ function afterKeyword(text3, end) {
     wordStart--;
   return BEFORE_REGEX.has(text3.slice(wordStart, wordEnd));
 }
-function endsJsxTag(text3, at) {
-  if (text3.charCodeAt(at - 1) === Char.LessThan)
+function endsJsxTag(text3, at2) {
+  if (text3.charCodeAt(at2 - 1) === Char.LessThan)
     return true;
-  if (text3.charCodeAt(at + 1) !== Char.GreaterThan)
+  if (text3.charCodeAt(at2 + 1) !== Char.GreaterThan)
     return false;
-  let before = at - 1;
+  let before = at2 - 1;
   while (before > 0 && /\s/.test(text3[before]))
     before--;
   return text3.charCodeAt(before) === Char.CloseBrace;
 }
-function tooDeeplyNested(text3, limit2) {
+function tooDeeplyNested(text3, limit) {
   const open = [];
   const counts = new Uint32Array(128);
   let regexAllowed = true;
@@ -23796,7 +22550,7 @@ function tooDeeplyNested(text3, limit2) {
   const push = (code2) => {
     open.push(code2);
     counts[code2]++;
-    return open.length > limit2;
+    return open.length > limit;
   };
   const templateText2 = () => {
     while (index < text3.length) {
@@ -23818,7 +22572,7 @@ function tooDeeplyNested(text3, limit2) {
     }
     return false;
   };
-  const literal2 = (end) => {
+  const literal = (end) => {
     let inClass = false;
     while (index < text3.length) {
       const code2 = text3.charCodeAt(index);
@@ -23847,7 +22601,7 @@ function tooDeeplyNested(text3, limit2) {
       index = end === -1 ? text3.length : end + 2;
     } else if (code2 === Char.SingleQuote || code2 === Char.DoubleQuote || code2 === Char.Slash && (regexAllowed || afterKeyword(text3, start)) && !endsJsxTag(text3, start)) {
       index++;
-      literal2(code2);
+      literal(code2);
       regexAllowed = false;
     } else if (code2 === Char.Backtick) {
       index++;
@@ -23890,11 +22644,11 @@ function firstError(errors) {
   const label = first.labels.at(0);
   return { message: first.message, start: label?.start ?? 0, end: label?.end ?? 0 };
 }
-function tooDeepTree(program, limit2) {
+function tooDeepTree(program, limit) {
   const stack = [[program, 0]];
   for (let item = stack.pop(); item; item = stack.pop()) {
     const [node, depth] = item;
-    if (depth > limit2)
+    if (depth > limit)
       return node;
     for (const child2 of childNodes(node).reverse())
       stack.push([child2, depth + 1]);
@@ -24035,8 +22789,8 @@ function* propertySources(ref2, key) {
     for (const { list: list2, offset, size } of ref2.parts) {
       const repeats = list2.capture?.repeated && size !== null && size > 0;
       if (position === null || size === null || position < size || repeats) {
-        const at = position !== null && repeats ? position % size : position;
-        yield* property(list2, at === null ? null : String(at + offset));
+        const at2 = position !== null && repeats ? position % size : position;
+        yield* property(list2, at2 === null ? null : String(at2 + offset));
         if (position !== null && size !== null && position < size)
           return;
       }
@@ -24124,24 +22878,24 @@ function suppliedMember(ref2, invocation) {
   if (statement?.type !== "ExpressionStatement" || statement.expression !== call || program.type !== "Program" || call.arguments.length !== 1 || call.arguments[0] !== ref2.value)
     return false;
   let root = ref2.value;
-  const path22 = [...ref2.path];
+  const path21 = [...ref2.path];
   while (root.type === "MemberExpression") {
-    path22.unshift(memberKey(root));
+    path21.unshift(memberKey(root));
     root = unwrapChain(root.object);
   }
   if (root.type !== "Identifier")
     return false;
-  for (let i = program.body.indexOf(statement) - 1; i >= 0; i--) {
-    const previous = program.body[i];
+  for (let i2 = program.body.indexOf(statement) - 1; i2 >= 0; i2--) {
+    const previous = program.body[i2];
     if (previous.type === "FunctionDeclaration" || previous.type === "EmptyStatement")
       continue;
-    if (previous.type !== "VariableDeclaration" || previous.kind !== "const" || !previous.declarations.every((d) => d.id.type === "Identifier" && d.init && plainData(d.init)))
+    if (previous.type !== "VariableDeclaration" || previous.kind !== "const" || !previous.declarations.every((d2) => d2.id.type === "Identifier" && d2.init && plainData(d2.init)))
       break;
-    const initial = previous.declarations.find((d) => d.id.type === "Identifier" && d.id.name === root.name)?.init;
+    const initial = previous.declarations.find((d2) => d2.id.type === "Identifier" && d2.id.name === root.name)?.init;
     if (!initial)
       continue;
     let current = direct(initial);
-    for (const key of path22) {
+    for (const key of path21) {
       if (key === null || key === "__proto__" || current.value.type !== "ObjectExpression" && current.value.type !== "ArrayExpression")
         return false;
       const next = property(current, key).next().value;
@@ -24235,7 +22989,7 @@ function helperParameters(site, isDefined) {
     });
   };
   const defined = (ref2) => !ref2.path.length && isDefined(ref2.value, ref2.capture) || suppliedMember(ref2, site);
-  const bound2 = (site.bound ?? []).map((capture) => ({
+  const bound = (site.bound ?? []).map((capture) => ({
     ...direct({
       type: "ArrayExpression",
       elements: [...literalArguments(capture.call.arguments)],
@@ -24246,8 +23000,8 @@ function helperParameters(site, isDefined) {
   }));
   const receiverIndex = site.mode === "reflect" ? 1 : 0;
   if (fn.type !== "ArrowFunctionExpression") {
-    if (bound2.length) {
-      for (const receiver of property(bound2[0], "0"))
+    if (bound.length) {
+      for (const receiver of property(bound[0], "0"))
         if (receiver)
           add("this", receiver);
     } else if (site.methodOwner)
@@ -24261,11 +23015,11 @@ function helperParameters(site, isDefined) {
   const lists = site.mode === "apply" || site.mode === "reflect" ? property(args, String(receiverIndex + 1)) : [args];
   const offset = site.mode === "call" ? 1 : 0;
   for (const supplied of lists) {
-    const list2 = bound2.length ? {
+    const list2 = bound.length ? {
       ...args,
-      parts: [...bound2.map((ref2) => argumentPart(ref2, 1)), ...supplied ? [argumentPart(supplied, offset)] : []]
+      parts: [...bound.map((ref2) => argumentPart(ref2, 1)), ...supplied ? [argumentPart(supplied, offset)] : []]
     } : supplied;
-    const start = bound2.length ? 0 : offset;
+    const start = bound.length ? 0 : offset;
     for (const [index, parameter] of fn.params.entries()) {
       if (parameter.type === "RestElement") {
         if (list2)
@@ -24324,12 +23078,12 @@ function changedReferences(declarations, targets, { calls, callTimes, returnedCo
     const frame2 = returning.findLast((entry) => entry.invocation.fn === owner2);
     const time = site.statement ? ref2.value.start : frame2 ? frame2.time : owner2 ? callTimes.get(owner2) ?? null : null;
     const slotTime = owner2 && !site.statement ? readTimes.at(owner2, ref2.value.start, time) : time;
-    const path22 = [...ref2.path.map((key) => ({ key, time: slotTime })), ...suffix];
+    const path21 = [...ref2.path.map((key) => ({ key, time: slotTime })), ...suffix];
     if (ref2.rest && suffix[0].key !== null)
-      path22[ref2.path.length] = { ...suffix[0], key: String(Number(suffix[0].key) + ref2.rest) };
+      path21[ref2.path.length] = { ...suffix[0], key: String(Number(suffix[0].key) + ref2.rest) };
     let value = ref2.value;
     while (value.type === "MemberExpression") {
-      path22.unshift({ key: memberKey(value), time: slotTime });
+      path21.unshift({ key: memberKey(value), time: slotTime });
       value = unwrapChain(value.object);
     }
     if (value.type === "Identifier" || value.type === "ThisExpression") {
@@ -24363,7 +23117,7 @@ function changedReferences(declarations, targets, { calls, callTimes, returnedCo
           if (frame3 && frame3 !== invocation)
             continue;
         }
-        follow(source.ref, path22, source, source.context ?? context, invocation === factory ? void 0 : factory);
+        follow(source.ref, path21, source, source.context ?? context, invocation === factory ? void 0 : factory);
       }
       active.delete(value);
     } else if (value.type === "CallExpression") {
@@ -24377,18 +23131,18 @@ function changedReferences(declarations, targets, { calls, callTimes, returnedCo
           continue;
         returning.push({ invocation, time, active: /* @__PURE__ */ new Set() });
         for (const result of returns)
-          follow(direct(result.expression), path22, { scopes: [...invocation.parameterScopes, ...result.around], statement: null }, invocation.context, factory);
+          follow(direct(result.expression), path21, { scopes: [...invocation.parameterScopes, ...result.around], statement: null }, invocation.context, factory);
         returning.pop();
       }
     } else if (value.type === "ConditionalExpression" || value.type === "LogicalExpression") {
       for (const source of referenceOperands(value))
-        follow(direct(source), path22, site, context, factory);
+        follow(direct(source), path21, site, context, factory);
     } else if (value.type === "SequenceExpression") {
-      follow(direct(value.expressions[value.expressions.length - 1]), path22, site, context, factory);
+      follow(direct(value.expressions[value.expressions.length - 1]), path21, site, context, factory);
     } else if (value.type === "AssignmentExpression" && value.operator === "=") {
-      follow(direct(value.right), path22, site, context, factory);
-    } else if (path22.length && (value.type === "ObjectExpression" || value.type === "ArrayExpression")) {
-      const [{ key, time: time2 }, ...rest] = path22;
+      follow(direct(value.right), path21, site, context, factory);
+    } else if (path21.length && (value.type === "ObjectExpression" || value.type === "ArrayExpression")) {
+      const [{ key, time: time2 }, ...rest] = path21;
       const sources = value.type === "ArrayExpression" && !ref2.parts ? memberSources(value, site.scopes, key, time2) : Array.from(property({ value, path: [], parts: ref2.parts }, key), (child2) => ({
         ref: child2,
         scopes: site.scopes
@@ -24497,8 +23251,8 @@ var init_mutation_returns = __esm({
 function stepOf(edit) {
   return edit.step ?? Number.MAX_SAFE_INTEGER;
 }
-function compareEdits(a, b) {
-  return a.end - b.end || stepOf(a) - stepOf(b);
+function compareEdits(a2, b2) {
+  return a2.end - b2.end || stepOf(a2) - stepOf(b2);
 }
 function visibleAt(change, time) {
   if (time === null)
@@ -24586,8 +23340,8 @@ function numberAt(expr, fallback) {
     return Math.trunc(-value.argument.value);
   return null;
 }
-function relative2(n, length) {
-  return n < 0 ? Math.max(0, length + n) : Math.min(n, length);
+function relative2(n2, length) {
+  return n2 < 0 ? Math.max(0, length + n2) : Math.min(n2, length);
 }
 function splice(length, start, count2, inserted) {
   const removed = Math.min(count2, length - start);
@@ -24718,7 +23472,7 @@ function arrayPropertyReader(array2, scopes, program, history, spreadLength) {
   }
   const firstMethod = history.findIndex((change) => "args" in change);
   let cachedCount = -1;
-  const cache2 = /* @__PURE__ */ new Map();
+  const cache = /* @__PURE__ */ new Map();
   return (key, time) => {
     const index = key === null ? null : indexOf(key);
     if (key !== null && index === null)
@@ -24731,15 +23485,15 @@ function arrayPropertyReader(array2, scopes, program, history, spreadLength) {
       return possibleSlots(array2, scopes, changes);
     }
     if (count2 !== cachedCount) {
-      cache2.clear();
+      cache.clear();
       cachedCount = count2;
     }
-    const cached = cache2.get(index);
+    const cached = cache.get(index);
     if (cached)
       return cached;
     let position = index;
-    for (let i = count2 - 1; i >= 0 && typeof position === "number"; i--) {
-      const layout = layouts[i];
+    for (let i2 = count2 - 1; i2 >= 0 && typeof position === "number"; i2--) {
+      const layout = layouts[i2];
       if (position >= layout.length)
         position = missing;
       else if (layout.at)
@@ -24753,7 +23507,7 @@ function arrayPropertyReader(array2, scopes, program, history, spreadLength) {
       result = origin2.element?.type === "SpreadElement" ? { scopes, ref: { value: origin2.element.argument, path: [String(position - origin2.start)] } } : slot(origin2.element, scopes);
     }
     const found = [result];
-    cache2.set(index, found);
+    cache.set(index, found);
     return found;
   };
 }
@@ -24890,26 +23644,26 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
     if (ref2.capture)
       return [source];
     let { value, scopes } = constantValue(ref2.value, source.scopes);
-    let path22 = ref2.path;
+    let path21 = ref2.path;
     if (value.type === "MemberExpression") {
       const object2 = constantValue(value.object, scopes);
       if (arrayChanges.has(object2.value)) {
-        path22 = [memberKey(value), ...path22];
+        path21 = [memberKey(value), ...path21];
         readTimes2 = [spreadTime(value, scopes, invocationTime), ...readTimes2];
         ({ value, scopes } = object2);
       }
     }
-    if (!path22.length || value.type !== "ArrayExpression" || seen.has(value))
+    if (!path21.length || value.type !== "ArrayExpression" || seen.has(value))
       return [source];
     seen.add(value);
-    const [key, ...suffix] = path22;
+    const [key, ...suffix] = path21;
     const [time, ...later] = readTimes2;
     const choices = [];
-    for (const { ref: child2, scopes: at } of memberSources(value, scopes, key, time))
+    for (const { ref: child2, scopes: at2 } of memberSources(value, scopes, key, time))
       if (child2)
         choices.push({
-          source: { ...source, scopes: at, ref: { ...ref2, value: child2.value, path: [...child2.path, ...suffix] } },
-          times: [...child2.path.map(() => spreadTime(child2.value, at, invocationTime)), ...later]
+          source: { ...source, scopes: at2, ref: { ...ref2, value: child2.value, path: [...child2.path, ...suffix] } },
+          times: [...child2.path.map(() => spreadTime(child2.value, at2, invocationTime)), ...later]
         });
     return choices.flatMap((choice) => reflectSources(choice.source, choice.times, invocationTime, new Set(seen)));
   };
@@ -24926,7 +23680,7 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
   }
   const endOf = (operation) => "call" in operation ? operation.call.end : operation.end;
   for (const entries of bodyOperations.values())
-    entries.sort((a, b) => endOf(a) - endOf(b));
+    entries.sort((a2, b2) => endOf(a2) - endOf(b2));
   const schedules = /* @__PURE__ */ new Map();
   const writeSchedule = (body) => {
     let schedule = schedules.get(body);
@@ -24958,13 +23712,13 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
   const observedMembers = [];
   const readTimes = new HelperReadTimes();
   const invocationSources = (frame2, parent) => {
-    return (expression, at) => {
-      const source = constantValue(expression, at);
+    return (expression, at2) => {
+      const source = constantValue(expression, at2);
       const name = source.value.type === "Identifier" ? source.value.name : "this";
       const declared2 = source.value.type === "ThisExpression" ? source.scopes.findLast((scope) => scope.type === "FunctionDeclaration" || scope.type === "FunctionExpression") : source.value.type === "Identifier" && values.declarationOf(name, source.scopes);
       const binding = declared2 && (declared2 === frame2.fn ? frame2 : enclosingFactory(frame2.context, declared2));
       if (!binding)
-        return { parameter: false, choices: [{ value: expression, scopes: at }] };
+        return { parameter: false, choices: [{ value: expression, scopes: at2 }] };
       const ownerBody = binding.fn.body;
       if (values.assignedIn(ownerBody, false).has(name) || values.assignedIn(ownerBody).has("arguments"))
         return { parameter: true, choices: [] };
@@ -24992,7 +23746,7 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
     const { straight, awaitedAt } = writeSchedule(frame2.fn.body);
     for (const operation of operations) {
       const expression = "call" in operation ? operation.call : operation.expression;
-      const when = expression.start >= awaitedAt ? suspensions.find((at) => at >= end) ?? Infinity : end;
+      const when = expression.start >= awaitedAt ? suspensions.find((at2) => at2 >= end) ?? Infinity : end;
       const certain = definite && !frame2.fn.async && straight.has(expression);
       if ("call" in operation) {
         const invocations = visit(operation, frame2.context);
@@ -25176,12 +23930,12 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
         return containers.get(binding)?.get(name);
     }
   };
-  const callable = (expression, scopes, context, seen = /* @__PURE__ */ new Set(), frame2, path22 = []) => {
+  const callable = (expression, scopes, context, seen = /* @__PURE__ */ new Set(), frame2, path21 = []) => {
     let value = unwrapChain(expression);
-    if (path22.length && (value.type === "Identifier" || value.type === "ThisExpression")) {
+    if (path21.length && (value.type === "Identifier" || value.type === "ThisExpression")) {
       const input = containerFor(value, scopes, context);
       if (input)
-        return callable(input.value, input.scopes, root, seen, frame2, path22);
+        return callable(input.value, input.scopes, root, seen, frame2, path21);
     }
     while (value.type === "Identifier") {
       const constant2 = values.constantOf(value.name, scopes);
@@ -25196,11 +23950,11 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
             if (fromDefault && choices.length && choices.every((choice) => choice.definite))
               continue;
             const selection = ref2.path.map((key) => ({ key, time: declared2.start }));
-            choices.push(ref2.rest === void 0 ? callable(ref2.value, pattern.scopes, context, new Set(seen), frame2, [...selection, ...path22]) : UNKNOWN);
+            choices.push(ref2.rest === void 0 ? callable(ref2.value, pattern.scopes, context, new Set(seen), frame2, [...selection, ...path21]) : UNKNOWN);
           }
           return alternatives(choices);
         }
-        if (path22.length)
+        if (path21.length)
           return UNKNOWN;
         const local2 = values.functionWithScopes(value.name, scopes);
         if (local2)
@@ -25221,10 +23975,10 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
       const time = context.owner === program ? value.start : readTimes.at(context.owner, value.start, times.get(context) ?? null);
       const site = getterSites.get(value);
       const step = { key: memberKey(value), time, read: site && { site, context } };
-      return callable(value.object, scopes, context, seen, frame2, [step, ...path22]);
+      return callable(value.object, scopes, context, seen, frame2, [step, ...path21]);
     }
-    if (path22.length && (value.type === "ObjectExpression" || value.type === "ArrayExpression")) {
-      const [step, ...rest] = path22;
+    if (path21.length && (value.type === "ObjectExpression" || value.type === "ArrayExpression")) {
+      const [step, ...rest] = path21;
       if (!step.accessor) {
         for (const reads of observedMembers) {
           const keys = reads.get(value);
@@ -25235,7 +23989,7 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
         }
       }
       const choices = [];
-      for (const { ref: ref2, scopes: at } of memberSources(value, scopes, step.key, step.time)) {
+      for (const { ref: ref2, scopes: at2 } of memberSources(value, scopes, step.key, step.time)) {
         if (ref2?.accessor && !step.accessor) {
           choices.push(step.read ? produced(step.read.site, step.read.context, seen, rest) : UNKNOWN);
           continue;
@@ -25245,9 +23999,9 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
           const projection = ref2.path.map((key) => ({
             ...step,
             key,
-            time: spreadTime(ref2.value, at, frame2?.statement ? frame2.call.start : step.time)
+            time: spreadTime(ref2.value, at2, frame2?.statement ? frame2.call.start : step.time)
           }));
-          choices.push(callable(selected, at, context, new Set(seen), frame2, [...projection, ...rest]));
+          choices.push(callable(selected, at2, context, new Set(seen), frame2, [...projection, ...rest]));
         } else
           choices.push(UNKNOWN);
       }
@@ -25260,7 +24014,7 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
       const { site, owner: owner2 } = entry;
       const evaluatedIn = owner2 === program ? root : enclosingFactory(context, owner2)?.context ?? context;
       seen.add(value);
-      if (site.bindOwner && !path22.length) {
+      if (site.bindOwner && !path21.length) {
         const caller = site.statement ? root : context.ancestors.get(value) ?? context;
         const capture = { call: value, scopes: site.scopes, statement: site.statement, caller };
         const original = callable(site.bindOwner, site.scopes, site.statement ? root : context, seen);
@@ -25269,13 +24023,13 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
         for (const helper of original.targets) {
           const { methods: options, complete } = methodChoices(helper, "bind", caller, site.statement ? value.start : times.get(caller) ?? null, seen);
           if (options.includes(null)) {
-            const bound2 = helper.bound ?? [];
-            const previous = bound2.findLast((entry2) => entry2.call === value);
+            const bound = helper.bound ?? [];
+            const previous = bound.findLast((entry2) => entry2.call === value);
             if (previous?.repeated)
               targets.push(helper);
             else {
               const next = previous ? { ...capture, caller: context, repeated: true } : capture;
-              targets.push({ ...helper, bound: [...bound2, next] });
+              targets.push({ ...helper, bound: [...bound, next] });
             }
           }
           if (!complete || options.length !== 1 || options[0] !== null)
@@ -25287,29 +24041,29 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
         const own = produced(site, evaluatedIn, seen);
         return targets.length ? alternatives([inherited, own]) : own;
       }
-      return produced(site, evaluatedIn, seen, path22);
+      return produced(site, evaluatedIn, seen, path21);
     }
-    if (!path22.length && isFunctionNode(value))
+    if (!path21.length && isFunctionNode(value))
       return localFunction({ fn: value, scopes }, context);
     if (value.type === "ConditionalExpression" || value.type === "LogicalExpression") {
       const test = unwrapChain(value.type === "ConditionalExpression" ? value.test : value.left);
       const branches = referenceOperands(value, conditionArgument(test, scopes, frame2, values));
-      return alternatives(branches.map((expr) => callable(expr, scopes, context, new Set(seen), frame2, path22)));
+      return alternatives(branches.map((expr) => callable(expr, scopes, context, new Set(seen), frame2, path21)));
     }
     if (value.type === "SequenceExpression")
-      return callable(value.expressions[value.expressions.length - 1], scopes, context, seen, frame2, path22);
+      return callable(value.expressions[value.expressions.length - 1], scopes, context, seen, frame2, path21);
     if (value.type === "AssignmentExpression" && value.operator === "=")
-      return callable(value.right, scopes, context, seen, frame2, path22);
+      return callable(value.right, scopes, context, seen, frame2, path21);
     return UNKNOWN;
   };
-  const produced = (site, context, seen, path22 = []) => {
+  const produced = (site, context, seen, path21 = []) => {
     const choices = [];
     for (const frame2 of visit(site, context)) {
       const { candidates, complete } = returnedBy(frame2.fn);
       if (!complete || !frame2.complete)
         choices.push(UNKNOWN);
       for (const result of candidates) {
-        const choice = callable(result.expression, [...frame2.parameterScopes, ...result.around], frame2.context, new Set(seen), frame2, path22);
+        const choice = callable(result.expression, [...frame2.parameterScopes, ...result.around], frame2.context, new Set(seen), frame2, path21);
         choices.push({
           targets: choice.targets.map((target) => capturedResult(target, frame2)),
           definite: choice.definite
@@ -25422,8 +24176,8 @@ function mutationCalls(program, callsByOwner, methodWrites, suspensions, values,
           parameterScopes: [...helper.scopes, helper.fn]
         };
         const supplied = helperParameters(site, (expr, capture) => {
-          const at = capture?.scopes ?? scopes;
-          return DEFINED.has(constantValue(expr, at).value.type) || callable(expr, at, capture?.caller ?? caller).definite;
+          const at2 = capture?.scopes ?? scopes;
+          return DEFINED.has(constantValue(expr, at2).value.type) || callable(expr, at2, capture?.caller ?? caller).definite;
         });
         const parameters = mode === "reflect" ? supplied.flatMap((source) => reflectSources(source, source.ref.path.map(() => time), time)) : supplied;
         const choices = /* @__PURE__ */ new Map();
@@ -25640,8 +24394,8 @@ function binary(operator, left, right) {
   const comparable = numbers || typeof left === "string" && typeof right === "string";
   if (!comparable || ARITHMETIC.has(operator))
     return UNRESOLVED;
-  const [a, b] = [left, right];
-  const value = operator === "<" ? a < b : operator === "<=" ? a <= b : operator === ">" ? a > b : a >= b;
+  const [a2, b2] = [left, right];
+  const value = operator === "<" ? a2 < b2 : operator === "<=" ? a2 <= b2 : operator === ">" ? a2 > b2 : a2 >= b2;
   return { ok: true, value };
 }
 function rootName(node) {
@@ -25867,7 +24621,7 @@ function changedNames(program, values) {
       };
       addSite(owner2, { ...site, call, accessor });
     }
-  const graph = mutationCalls(program, callsByOwner, methodWrites, suspensions.sort((a, b) => a - b), values, patterns2);
+  const graph = mutationCalls(program, callsByOwner, methodWrites, suspensions.sort((a2, b2) => a2 - b2), values, patterns2);
   return changedReferences(declarations, targets, graph, (identifier, scopes) => {
     const declaration = identifier === "this" ? scopes.findLast((scope) => scope.type === "FunctionDeclaration" || scope.type === "FunctionExpression") ?? null : values.declarationOf(identifier, scopes);
     return declaration && mutationKey(declaration, identifier);
@@ -26064,8 +24818,8 @@ var init_values = __esm({
           const constant2 = this.constantOf(expression.name, scopes, true);
           if (!constant2) {
             const declaration = this.declarationOf(expression.name, scopes);
-            const bound2 = declaration && this.resolveParameter(expression.name, declaration);
-            return bound2 && !bound2.ok && bound2.iterator ? bound2 : void 0;
+            const bound = declaration && this.resolveParameter(expression.name, declaration);
+            return bound && !bound.ok && bound.iterator ? bound : void 0;
           }
           expression = unwrap(constant2.init);
           scopes = constant2.scopes;
@@ -26099,8 +24853,8 @@ var init_values = __esm({
         }
       }
       completedOperand(node, scopes) {
-        for (let i = this.calls.length - 1; i >= 0; i--) {
-          const call = this.calls[i];
+        for (let i2 = this.calls.length - 1; i2 >= 0; i2--) {
+          const call = this.calls[i2];
           if (call.locals && scopes.includes(call.fn) && call.fn.start <= node.start && node.end <= call.fn.end)
             return call.locals.operands.get(node);
         }
@@ -26180,11 +24934,11 @@ var init_values = __esm({
         return this.withBound(declarator, names, read2);
       }
       assignedIn(body, includeMemberWrites = true) {
-        const cache2 = includeMemberWrites ? this.assigned : this.rebound;
-        let names = cache2.get(body);
+        const cache = includeMemberWrites ? this.assigned : this.rebound;
+        let names = cache.get(body);
         if (!names) {
           names = assignedNames(body, includeMemberWrites);
-          cache2.set(body, names);
+          cache.set(body, names);
         }
         return names;
       }
@@ -26763,8 +25517,8 @@ var init_values = __esm({
         return this.boundValue(name, fn)?.() ?? UNRESOLVED;
       }
       boundValue(name, declaration) {
-        for (let i = this.calls.length - 1; i >= 0; i--) {
-          const call = this.calls[i];
+        for (let i2 = this.calls.length - 1; i2 >= 0; i2--) {
+          const call = this.calls[i2];
           if (call.fn === declaration)
             return call.parameters.get(name);
           const caught = call.locals?.catches.get(declaration);
@@ -26783,8 +25537,8 @@ var init_values = __esm({
         return names.has(mutationKey(binding.declaration, name));
       }
       resolveConstant(init, scopes) {
-        const cache2 = this.calls.at(-1)?.cache ?? this.cache;
-        const cached = cache2.get(init);
+        const cache = this.calls.at(-1)?.cache ?? this.cache;
+        const cached = cache.get(init);
         if (cached)
           return cached;
         if (this.pending.has(init))
@@ -26792,7 +25546,7 @@ var init_values = __esm({
         this.pending.add(init);
         const resolved = this.resolve(init, scopes);
         this.pending.delete(init);
-        cache2.set(init, resolved);
+        cache.set(init, resolved);
         return resolved;
       }
       enumMembers(node, scopes) {
@@ -27507,20 +26261,20 @@ function parseModule(module) {
   }
   return parsed;
 }
-function followModule(source, name, readModule, framework, exported = "test object", path22 = [], followed = /* @__PURE__ */ new Map()) {
+function followModule(source, name, readModule, framework, exported = "test object", path21 = [], followed = /* @__PURE__ */ new Map()) {
   if (framework.isMismatched(source))
     return { exported: false, reason: null, mismatch: source };
   const module = readModule ? readModule(source) : { reason: "could not be read" };
   if ("reason" in module)
     return { exported: false, reason: module.reason };
   const key = `${module.relativeFilePath}\0${exported}\0${name}`;
-  if (path22.includes(key))
+  if (path21.includes(key))
     return { exported: false, reason: "imports it back, in a cycle" };
-  if (path22.length >= MAX_DEPTH2)
+  if (path21.length >= MAX_DEPTH2)
     return { exported: false, reason: `is more than ${MAX_DEPTH2} modules deep` };
   let result = followed.get(key);
   if (!result) {
-    result = followExports(module, name, framework, exported, [...path22, key], followed);
+    result = followExports(module, name, framework, exported, [...path21, key], followed);
     followed.set(key, result);
   }
   return result;
@@ -27655,7 +26409,7 @@ var init_bindings = __esm({
 // node_modules/test-inventory/dist/resolve.js
 import { isUtf8 } from "node:buffer";
 import { existsSync, readFileSync as readFileSync2, realpathSync as realpathSync3, statSync as statSync2 } from "node:fs";
-import path7 from "node:path";
+import path6 from "node:path";
 function isFile(file) {
   return existsSync(file) && statSync2(file).isFile();
 }
@@ -27664,13 +26418,13 @@ function findFile(base) {
   const candidates = [
     base,
     ...EXTENSIONS2.map((extension) => stripped + extension),
-    ...EXTENSIONS2.map((extension) => path7.join(base, `index${extension}`))
+    ...EXTENSIONS2.map((extension) => path6.join(base, `index${extension}`))
   ];
   return candidates.find(isFile) ?? null;
 }
 function parseJsonc(text3) {
-  const withoutComments = text3.replace(/("(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_, string) => string ?? "");
-  const withoutTrailingCommas = withoutComments.replace(/("(?:[^"\\]|\\.)*")|,(?=\s*[}\]])/g, (_, string) => string ?? "");
+  const withoutComments = text3.replace(/("(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_2, string) => string ?? "");
+  const withoutTrailingCommas = withoutComments.replace(/("(?:[^"\\]|\\.)*")|,(?=\s*[}\]])/g, (_2, string) => string ?? "");
   try {
     return JSON.parse(withoutTrailingCommas);
   } catch {
@@ -27707,12 +26461,12 @@ function matchPattern(keys, specifier) {
     const parts = key.split("*");
     if (parts.length !== 2)
       continue;
-    const [prefix2, suffix] = parts;
-    if (specifier.length < prefix2.length + suffix.length || !specifier.startsWith(prefix2) || !specifier.endsWith(suffix)) {
+    const [prefix, suffix] = parts;
+    if (specifier.length < prefix.length + suffix.length || !specifier.startsWith(prefix) || !specifier.endsWith(suffix)) {
       continue;
     }
-    if (best === null || prefix2.length > best.key.indexOf("*")) {
-      best = { key, star: specifier.slice(prefix2.length, specifier.length - suffix.length) };
+    if (best === null || prefix.length > best.key.indexOf("*")) {
+      best = { key, star: specifier.slice(prefix.length, specifier.length - suffix.length) };
     }
   }
   return best;
@@ -27736,18 +26490,18 @@ function jsonFile(file) {
   return !file.endsWith(".json") && isFile(`${file}.json`) ? `${file}.json` : null;
 }
 function extendedFile(entry, directory) {
-  if (entry.startsWith(".") || path7.isAbsolute(entry))
-    return jsonFile(path7.resolve(directory, entry));
+  if (entry.startsWith(".") || path6.isAbsolute(entry))
+    return jsonFile(path6.resolve(directory, entry));
   const { name, subpath } = packageName(entry);
-  for (let folder = directory; ; folder = path7.dirname(folder)) {
-    const packageFolder = path7.join(folder, "node_modules", name);
+  for (let folder = directory; ; folder = path6.dirname(folder)) {
+    const packageFolder = path6.join(folder, "node_modules", name);
     if (existsSync(packageFolder)) {
       if (subpath !== ".")
-        return jsonFile(path7.join(packageFolder, subpath));
-      const field = readJson2(path7.join(packageFolder, "package.json"))?.tsconfig;
-      return jsonFile(path7.join(packageFolder, typeof field === "string" ? field : "tsconfig.json"));
+        return jsonFile(path6.join(packageFolder, subpath));
+      const field = readJson2(path6.join(packageFolder, "package.json"))?.tsconfig;
+      return jsonFile(path6.join(packageFolder, typeof field === "string" ? field : "tsconfig.json"));
     }
-    if (path7.dirname(folder) === folder)
+    if (path6.dirname(folder) === folder)
       return null;
   }
 }
@@ -27756,7 +26510,7 @@ function tsconfigLayers(file, seen = /* @__PURE__ */ new Set()) {
   if (!config)
     return [];
   seen.add(file);
-  const directory = path7.dirname(file);
+  const directory = path6.dirname(file);
   const entries = (Array.isArray(config.extends) ? config.extends : [config.extends]).filter((item) => typeof item === "string");
   const bases = entries.flatMap((entry) => {
     const base = extendedFile(entry, directory);
@@ -27766,13 +26520,13 @@ function tsconfigLayers(file, seen = /* @__PURE__ */ new Set()) {
 }
 function tsconfigPaths(file, seen = /* @__PURE__ */ new Set()) {
   seen.add(file);
-  const configDir = path7.dirname(file);
+  const configDir = path6.dirname(file);
   const options = { paths: null, pathsBase: configDir, baseUrl: null, configDir };
   const layers = tsconfigLayers(file);
   for (const layer of layers) {
     const compilerOptions = record(layer.config.compilerOptions);
     if (typeof compilerOptions?.baseUrl === "string") {
-      options.baseUrl = path7.resolve(layer.directory, compilerOptions.baseUrl.replaceAll("${configDir}", configDir));
+      options.baseUrl = path6.resolve(layer.directory, compilerOptions.baseUrl.replaceAll("${configDir}", configDir));
     }
     const paths = record(compilerOptions?.paths);
     if (paths) {
@@ -27788,8 +26542,8 @@ function tsconfigPaths(file, seen = /* @__PURE__ */ new Set()) {
       const target = record(reference)?.path;
       if (typeof target !== "string")
         continue;
-      const referenced = path7.resolve(configDir, target);
-      const referencedFile = target.endsWith(".json") ? referenced : path7.join(referenced, "tsconfig.json");
+      const referenced = path6.resolve(configDir, target);
+      const referencedFile = target.endsWith(".json") ? referenced : path6.join(referenced, "tsconfig.json");
       const found = isFile(referencedFile) && !seen.has(referencedFile) ? tsconfigPaths(referencedFile, seen) : null;
       if (found && (found.paths ?? found.baseUrl))
         return found;
@@ -27799,36 +26553,36 @@ function tsconfigPaths(file, seen = /* @__PURE__ */ new Set()) {
 }
 function nearestTsconfig(directory) {
   let base = null;
-  for (let folder = directory; ; folder = path7.dirname(folder)) {
-    const file = path7.join(folder, "tsconfig.json");
+  for (let folder = directory; ; folder = path6.dirname(folder)) {
+    const file = path6.join(folder, "tsconfig.json");
     if (isFile(file))
       return file;
-    const baseFile = path7.join(folder, "tsconfig.base.json");
+    const baseFile = path6.join(folder, "tsconfig.base.json");
     base ??= isFile(baseFile) ? baseFile : null;
-    if (path7.dirname(folder) === folder)
+    if (path6.dirname(folder) === folder)
       return base;
   }
 }
 function aliasFiles(specifier, options) {
-  const match2 = options.paths ? matchPattern(Object.keys(options.paths), specifier) : null;
-  if (!match2 || !options.paths)
+  const match = options.paths ? matchPattern(Object.keys(options.paths), specifier) : null;
+  if (!match || !options.paths)
     return null;
-  return targetStrings(options.paths[match2.key]).map((target) => path7.resolve(options.pathsBase, target.replaceAll("${configDir}", options.configDir).replaceAll("*", match2.star)));
+  return targetStrings(options.paths[match.key]).map((target) => path6.resolve(options.pathsBase, target.replaceAll("${configDir}", options.configDir).replaceAll("*", match.star)));
 }
 function subpathImportFiles(specifier, directory) {
-  for (let folder = directory; ; folder = path7.dirname(folder)) {
-    const manifest = readJson2(path7.join(folder, "package.json"));
+  for (let folder = directory; ; folder = path6.dirname(folder)) {
+    const manifest = readJson2(path6.join(folder, "package.json"));
     const imports = record(manifest?.imports);
     if (manifest) {
-      const match2 = imports ? matchPattern(Object.keys(imports), specifier) : null;
-      if (!match2 || !imports)
+      const match = imports ? matchPattern(Object.keys(imports), specifier) : null;
+      if (!match || !imports)
         return [];
-      return targetStrings(imports[match2.key]).flatMap((target) => {
-        const filled = target.replaceAll("*", match2.star);
-        return [...sourceOf(filled), filled].map((file) => path7.resolve(folder, file));
+      return targetStrings(imports[match.key]).flatMap((target) => {
+        const filled = target.replaceAll("*", match.star);
+        return [...sourceOf(filled), filled].map((file) => path6.resolve(folder, file));
       });
     }
-    if (path7.dirname(folder) === folder)
+    if (path6.dirname(folder) === folder)
       return [];
   }
 }
@@ -27845,17 +26599,17 @@ function isBuilt(target) {
   return BUILD_FOLDERS.has(first) || FORMAT_FOLDERS.has(first);
 }
 function packageEntry(folder, subpath) {
-  const manifest = readJson2(path7.join(folder, "package.json"));
+  const manifest = readJson2(path6.join(folder, "package.json"));
   const exports = manifest?.exports;
   const map2 = record(exports);
   const isSubpathMap = map2 !== null && Object.keys(map2).some((key) => key.startsWith("."));
   let targets;
   if (isSubpathMap) {
-    const match2 = matchPattern(Object.keys(map2), subpath);
-    targets = match2 ? targetStrings(map2[match2.key]).map((target) => target.replaceAll("*", match2.star)) : [];
+    const match = matchPattern(Object.keys(map2), subpath);
+    targets = match ? targetStrings(map2[match.key]).map((target) => target.replaceAll("*", match.star)) : [];
   } else if (exports === void 0 && subpath !== ".") {
-    const file2 = findFile(path7.resolve(folder, subpath));
-    targets = [file2 ? path7.relative(folder, file2) : subpath];
+    const file2 = findFile(path6.resolve(folder, subpath));
+    targets = [file2 ? path6.relative(folder, file2) : subpath];
   } else {
     targets = subpath === "." ? targetStrings(exports) : [];
   }
@@ -27865,7 +26619,7 @@ function packageEntry(folder, subpath) {
     ...targets.filter((target) => TYPESCRIPT_SOURCE.test(target)),
     ...targets.flatMap(sourceOf),
     ...targets.filter((target) => JAVASCRIPT.test(target) && !isBuilt(target))
-  ].map((target) => path7.resolve(folder, target)).find(isFile);
+  ].map((target) => path6.resolve(folder, target)).find(isFile);
   return file ? { file } : { reason: "is a workspace package whose exports, types and main don't point to source code" };
 }
 function pnpmWorkspacePatterns(text3) {
@@ -27889,14 +26643,14 @@ function pnpmWorkspacePatterns(text3) {
   return patterns2;
 }
 function workspaceAt(folder) {
-  const workspaces = readJson2(path7.join(folder, "package.json"))?.workspaces;
+  const workspaces = readJson2(path6.join(folder, "package.json"))?.workspaces;
   const fromManifest = Array.isArray(workspaces) ? workspaces : record(workspaces)?.packages;
-  const pnpm = readText2(path7.join(folder, "pnpm-workspace.yaml"));
+  const pnpm = readText2(path6.join(folder, "pnpm-workspace.yaml"));
   const lists = [Array.isArray(fromManifest) ? fromManifest : null, pnpm ? pnpmWorkspacePatterns(pnpm) : null];
   const patterns2 = lists.some((list2) => list2 !== null) ? lists.flat().filter((item) => typeof item === "string") : null;
   if (!patterns2)
     return null;
-  const inside = patterns2.filter((item) => !path7.isAbsolute(item.replace(/^!/, "")) && !/(^|\/)\.\.(\/|$)/.test(item));
+  const inside = patterns2.filter((item) => !path6.isAbsolute(item.replace(/^!/, "")) && !/(^|\/)\.\.(\/|$)/.test(item));
   const manifests = globSync(inside.filter((item) => !item.startsWith("!")).map((item) => `${item.replace(/\/+$/, "")}/package.json`), {
     cwd: folder,
     absolute: true,
@@ -27907,22 +26661,22 @@ function workspaceAt(folder) {
   for (const manifest of manifests) {
     const name = readJson2(manifest)?.name;
     if (typeof name === "string")
-      packages.set(name, path7.dirname(manifest));
+      packages.set(name, path6.dirname(manifest));
   }
   return packages;
 }
 function workspaceSource(specifier, directory, packagesOf) {
   const { name, subpath } = packageName(specifier);
-  for (let folder = directory; ; folder = path7.dirname(folder)) {
-    const linked = path7.join(folder, "node_modules", name);
+  for (let folder = directory; ; folder = path6.dirname(folder)) {
+    const linked = path6.join(folder, "node_modules", name);
     if (existsSync(linked)) {
       const real = realpathSync3(linked);
-      if (real.split(path7.sep).includes("node_modules")) {
+      if (real.split(path6.sep).includes("node_modules")) {
         return { reason: "is an installed package, which is not followed" };
       }
       return packageEntry(real, subpath);
     }
-    if (path7.dirname(folder) === folder)
+    if (path6.dirname(folder) === folder)
       break;
   }
   const local2 = packagesOf(directory).get(name);
@@ -27930,12 +26684,12 @@ function workspaceSource(specifier, directory, packagesOf) {
 }
 function searched(specifier, directory, map2) {
   const folders3 = [...map2.paths];
-  for (let folder = directory; ; folder = path7.dirname(folder)) {
-    folders3.push(...map2.directories.map((name) => path7.join(folder, name)));
-    if (path7.dirname(folder) === folder)
+  for (let folder = directory; ; folder = path6.dirname(folder)) {
+    folders3.push(...map2.directories.map((name) => path6.join(folder, name)));
+    if (path6.dirname(folder) === folder)
       break;
   }
-  return folders3.map((folder) => findFile(path7.join(folder, specifier))).find((file) => file !== null) ?? null;
+  return folders3.map((folder) => findFile(path6.join(folder, specifier))).find((file) => file !== null) ?? null;
 }
 function mapped(specifier, alias) {
   const { find, replacements, replacesName } = alias;
@@ -27944,12 +26698,12 @@ function mapped(specifier, alias) {
       return null;
     return replacements.map((replacement) => replacement + specifier.slice(find.length));
   }
-  const match2 = specifier.match(find);
-  if (!match2)
+  const match = specifier.match(find);
+  if (!match)
     return null;
   if (!replacesName)
     return replacements.map((replacement) => specifier.replace(find, replacement));
-  return replacements.map((replacement) => replacement.replaceAll(/\$(\d+)/g, (_, index) => match2[Number(index)] || ""));
+  return replacements.map((replacement) => replacement.replaceAll(/\$(\d+)/g, (_2, index) => match[Number(index)] || ""));
 }
 function moduleResolver(root) {
   const modules = /* @__PURE__ */ new Map();
@@ -27972,12 +26726,12 @@ function moduleResolver(root) {
   const packagesOf = (directory) => {
     const passed = [];
     let packages;
-    for (let folder = directory; !packages; folder = path7.dirname(folder)) {
+    for (let folder = directory; !packages; folder = path6.dirname(folder)) {
       packages = workspaces.get(folder);
       if (packages)
         break;
       passed.push(folder);
-      packages = workspaceAt(folder) ?? (path7.dirname(folder) === folder ? /* @__PURE__ */ new Map() : null);
+      packages = workspaceAt(folder) ?? (path6.dirname(folder) === folder ? /* @__PURE__ */ new Map() : null);
     }
     for (const folder of passed)
       workspaces.set(folder, packages);
@@ -27985,8 +26739,8 @@ function moduleResolver(root) {
   };
   const locate = (specifier, directory, map2) => {
     let candidates;
-    if (/^\.\.?(?:\/|$)/.test(specifier) || path7.isAbsolute(specifier)) {
-      candidates = [path7.resolve(directory, specifier)];
+    if (/^\.\.?(?:\/|$)/.test(specifier) || path6.isAbsolute(specifier)) {
+      candidates = [path6.resolve(directory, specifier)];
     } else if (specifier.startsWith("#")) {
       candidates = subpathImportFiles(specifier, directory);
       if (candidates.length === 0)
@@ -27998,7 +26752,7 @@ function moduleResolver(root) {
       if (aliased) {
         candidates = [aliased];
       } else {
-        const fromBaseUrl = options?.baseUrl ? findFile(path7.resolve(options.baseUrl, specifier)) : null;
+        const fromBaseUrl = options?.baseUrl ? findFile(path6.resolve(options.baseUrl, specifier)) : null;
         const workspace = fromBaseUrl ? null : workspaceSource(specifier, directory, packagesOf);
         if (workspace && "reason" in workspace)
           return workspace;
@@ -28013,13 +26767,13 @@ function moduleResolver(root) {
     }
     return candidates.map(findFile).find((file) => file !== null) ?? { reason: "could not be read" };
   };
-  const shown = (name) => path7.isAbsolute(name) ? path7.relative(root, name).replaceAll("\\", "/") : name;
+  const shown = (name) => path6.isAbsolute(name) ? path6.relative(root, name).replaceAll("\\", "/") : name;
   const resolveFrom = (specifier, directory, map2) => {
     const alias = map2?.aliases.find((item) => mapped(specifier, item) !== null);
     const aliased = alias && mapped(specifier, alias);
     if (aliased?.length === 0)
       return { reason: "has a config alias whose replacement could not be worked out" };
-    const fromRoot = (name) => map2?.root && name.startsWith("/") && !name.startsWith(map2.root + path7.sep) ? [path7.join(map2.root, name), name] : [name];
+    const fromRoot = (name) => map2?.root && name.startsWith("/") && !name.startsWith(map2.root + path6.sep) ? [path6.join(map2.root, name), name] : [name];
     const located = (aliased?.flatMap(fromRoot) ?? [specifier]).map((name) => locate(name, directory, map2));
     const found = located.find((item) => typeof item === "string");
     if (found !== void 0)
@@ -28032,7 +26786,7 @@ function moduleResolver(root) {
   };
   const locations = /* @__PURE__ */ new Map();
   const reader = (fromFile, map2 = null) => (specifier) => {
-    const directory = path7.dirname(fromFile);
+    const directory = path6.dirname(fromFile);
     let places = locations.get(map2);
     if (!places) {
       places = /* @__PURE__ */ new Map();
@@ -28055,7 +26809,7 @@ function moduleResolver(root) {
       const content = readContent(found);
       known.set(found, content && {
         ...content,
-        relativeFilePath: path7.relative(root, found).replaceAll("\\", "/"),
+        relativeFilePath: path6.relative(root, found).replaceAll("\\", "/"),
         readModule: reader(found, map2)
       });
     }
@@ -28242,11 +26996,11 @@ function readString(reader) {
     if (reader.at >= text3.length || char === "\n")
       throw new TomlError("The string is not closed", reader.line);
     if (char === "\\" && quote === '"') {
-      const escape3 = text3[reader.at + 1];
+      const escape2 = text3[reader.at + 1];
       const escapes = { n: "\n", t: "	", r: "\r", '"': '"', "\\": "\\" };
-      if (!(escape3 in escapes))
-        throw new TomlError(`Escape \\${escape3} is not read`, reader.line);
-      value += escapes[escape3];
+      if (!(escape2 in escapes))
+        throw new TomlError(`Escape \\${escape2} is not read`, reader.line);
+      value += escapes[escape2];
       reader.at += 2;
     } else {
       value += char;
@@ -28309,13 +27063,13 @@ function block(lines, start, indent) {
   let index = start;
   while (index < lines.length && lines[index].indent === indent) {
     const line = lines[index];
-    const match2 = /^("[^"]*"|'[^']*'|[^\s:'"][^:]*?)\s*:(?:\s+(.*))?$/.exec(line.text);
-    if (!match2)
+    const match = /^("[^"]*"|'[^']*'|[^\s:'"][^:]*?)\s*:(?:\s+(.*))?$/.exec(line.text);
+    if (!match)
       throw new YamlError(`"${line.text}" is not a key and its value`, line.number);
-    const key = unquote(match2[1], line.number);
+    const key = unquote(match[1], line.number);
     if (Object.hasOwn(map2, key))
       throw new YamlError(`${key} is set twice, which YAML refuses`, line.number);
-    const value = match2[2];
+    const value = match[2];
     if (value !== void 0) {
       map2[key] = scalarOrFlow(value, line.number);
       index += 1;
@@ -28427,16 +27181,16 @@ function unquote(text3, line) {
       value += char;
       continue;
     }
-    const escape3 = inner[++index] ?? "";
-    const size = HEX_DIGITS[escape3] ?? 0;
+    const escape2 = inner[++index] ?? "";
+    const size = HEX_DIGITS[escape2] ?? 0;
     const digits = inner.slice(index + 1, index + 1 + size);
     const code2 = size > 0 && /^[\da-fA-F]+$/.test(digits) ? Number.parseInt(digits, 16) : Number.NaN;
     if (digits.length === size && code2 <= 1114111) {
       value += String.fromCodePoint(code2);
       index += size;
-    } else if (size === 0 && Object.hasOwn(ESCAPES, escape3)) {
-      value += ESCAPES[escape3];
-    } else if (escape3 === "") {
+    } else if (size === 0 && Object.hasOwn(ESCAPES, escape2)) {
+      value += ESCAPES[escape2];
+    } else if (escape2 === "") {
       throw new YamlError("a quoted value must end on its line", line);
     } else {
       throw new YamlError(`${text3} has an escape that is not read`, line);
@@ -28526,7 +27280,7 @@ var init_yaml = __esm({
 
 // node_modules/test-inventory/dist/config.js
 import { existsSync as existsSync2, readFileSync as readFileSync3 } from "node:fs";
-import path8 from "node:path";
+import path7 from "node:path";
 import { fileURLToPath as fileURLToPath2, pathToFileURL } from "node:url";
 function changesIn(parsed, values) {
   const changes = /* @__PURE__ */ new Map();
@@ -28606,40 +27360,40 @@ function settingAt(setting, keys) {
 function isNullish(setting) {
   return setting.kind === "value" && (setting.value === null || setting.value === void 0);
 }
-function spread(base, over, at) {
+function spread(base, over, at2) {
   if (over.kind === "value" && typeof over.value !== "string")
     return base;
   if (over.kind !== "object")
-    return { kind: "object", keys: /* @__PURE__ */ new Map(), rest: unknown(at) };
+    return { kind: "object", keys: /* @__PURE__ */ new Map(), rest: unknown(at2) };
   if (over.rest)
     return { kind: "object", keys: new Map(over.keys), rest: over.rest };
   return { kind: "object", keys: new Map([...base.keys, ...over.keys]), rest: base.rest };
 }
-function withNextJest(custom, at) {
-  const config = spread(emptyObject(), custom, at);
+function withNextJest(custom, at2) {
+  const config = spread(emptyObject(), custom, at2);
   const keys = new Map(config.keys);
   const mocks = fromValue(NEXT_JEST_MOCKS);
   const mapper = child(config, "moduleNameMapper");
-  const merged = mapper?.kind === "object" ? { kind: "object", keys: new Map([...mocks.keys, ...mapper.keys]), rest: mapper.rest } : unknown(at);
+  const merged = mapper?.kind === "object" ? { kind: "object", keys: new Map([...mocks.keys, ...mapper.keys]), rest: mapper.rest } : unknown(at2);
   keys.set("moduleNameMapper", mapper === null ? mocks : merged);
   const ignored = child(config, "testPathIgnorePatterns");
-  const own = ignored === null ? [] : ignored.kind === "list" ? ignored.items : [unknown(at)];
+  const own = ignored === null ? [] : ignored.kind === "list" ? ignored.items : [unknown(at2)];
   keys.set("testPathIgnorePatterns", {
     kind: "list",
     items: [fromValue("/node_modules/"), fromValue("/.next/"), ...own]
   });
   return { ...config, keys };
 }
-function assign(a, b, at) {
-  return [a, b].reduce((merged, over) => over ? spread(merged, over, at) : merged, emptyObject());
+function assign(a2, b2, at2) {
+  return [a2, b2].reduce((merged, over) => over ? spread(merged, over, at2) : merged, emptyObject());
 }
-function playwrightMerge(base, over, at) {
-  const merged = spread(base, over, at);
+function playwrightMerge(base, over, at2) {
+  const merged = spread(base, over, at2);
   if (over.kind !== "object" || over.rest)
     return merged;
   for (const key of ["expect", "use", "build"]) {
     if (merged.keys.has(key))
-      merged.keys.set(key, assign(child(base, key), child(over, key), at));
+      merged.keys.set(key, assign(child(base, key), child(over, key), at2));
   }
   const overrides = child(over, "projects");
   if (overrides === null || isNullish(overrides))
@@ -28647,30 +27401,30 @@ function playwrightMerge(base, over, at) {
   const projects = child(base, "projects");
   const items = projects === null || isNullish(projects) ? [] : projects.kind === "list" ? projects.items : null;
   const isKnown = items !== null && overrides.kind === "list";
-  merged.keys.set("projects", isKnown ? mergeProjects(items, overrides.items, at) : unknown(at));
+  merged.keys.set("projects", isKnown ? mergeProjects(items, overrides.items, at2) : unknown(at2));
   return merged;
 }
-function mergeProjects(base, overrides, at) {
+function mergeProjects(base, overrides, at2) {
   const byName = /* @__PURE__ */ new Map();
   for (const project of overrides) {
     const name = projectName(project);
     if (name === null)
-      return unknown(at);
+      return unknown(at2);
     byName.set(name, project);
   }
   const projects = [];
   for (const project of base) {
     const name = projectName(project);
     if (name === null)
-      return unknown(at);
+      return unknown(at2);
     const override = byName.get(name);
     byName.delete(name);
     if (!override) {
       projects.push(project);
       continue;
     }
-    const merged = spread(spread(emptyObject(), project, at), override, at);
-    merged.keys.set("use", assign(child(project, "use"), child(override, "use"), at));
+    const merged = spread(spread(emptyObject(), project, at2), override, at2);
+    merged.keys.set("use", assign(child(project, "use"), child(override, "use"), at2));
     projects.push(merged);
   }
   return { kind: "list", items: [...projects, ...byName.values()] };
@@ -28681,15 +27435,15 @@ function projectName(project) {
     return void 0;
   return name.kind === "value" && typeof name.value === "string" ? name.value : null;
 }
-function either(a, b, at) {
-  if (a !== null && (a === b || a.kind === "value" && b?.kind === "value" && a.value === b.value))
-    return a;
-  if (a?.kind !== "object" || b?.kind !== "object")
-    return unknown(at);
+function either(a2, b2, at2) {
+  if (a2 !== null && (a2 === b2 || a2.kind === "value" && b2?.kind === "value" && a2.value === b2.value))
+    return a2;
+  if (a2?.kind !== "object" || b2?.kind !== "object")
+    return unknown(at2);
   const keys = /* @__PURE__ */ new Map();
-  for (const key of /* @__PURE__ */ new Set([...a.keys.keys(), ...b.keys.keys()]))
-    keys.set(key, either(child(a, key), child(b, key), at));
-  return { kind: "object", keys, rest: a.rest === b.rest ? a.rest : unknown(at), where: at };
+  for (const key of /* @__PURE__ */ new Set([...a2.keys.keys(), ...b2.keys.keys()]))
+    keys.set(key, either(child(a2, key), child(b2, key), at2));
+  return { kind: "object", keys, rest: a2.rest === b2.rest ? a2.rest : unknown(at2), where: at2 };
 }
 function mergeDeep(base, over, rootPath = "") {
   if (isNullish(over))
@@ -28770,7 +27524,7 @@ function manifestKeyOf(packageJson, framework = "jest") {
   return key;
 }
 function withoutJsonComments(text3) {
-  return text3.replaceAll(/("(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (match2, string) => string ?? match2.replaceAll(/[^\n]/g, " "));
+  return text3.replaceAll(/("(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (match, string) => string ?? match.replaceAll(/[^\n]/g, " "));
 }
 function attemptJson(text3) {
   try {
@@ -28800,8 +27554,9 @@ var init_config = __esm({
       vitest: ["vitest.config", "vite.config"].flatMap((name) => [".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"].map((extension) => name + extension)),
       jest: [".js", ".ts", ".mjs", ".mts", ".cjs", ".cts", ".json"].map((extension) => `jest.config${extension}`),
       mocha: [".cjs", ".js", ".mjs", ".yaml", ".yml", ".jsonc", ".json"].map((extension) => `.mocharc${extension}`),
-      // From the root, which the jasmine command runs in; `.mjs` from Jasmine 5.
-      jasmine: [".mjs", ".json", ".js"].map((extension) => `spec/support/jasmine${extension}`),
+      // From the folder the jasmine command runs in; `.mjs` from Jasmine 5. It reads a `jasmine.json` beside package.json
+      // only when `--config` names it, which is what a project without the others keeps one for.
+      jasmine: [...[".mjs", ".json", ".js"].map((extension) => `spec/support/jasmine${extension}`), "jasmine.json"],
       // From Cypress 16.5, `.mts` and `.cts` are also found without `--config-file`.
       cypress: [".ts", ".mjs", ".cjs", ".js", ".mts", ".cts"].map((extension) => `cypress.config${extension}`),
       // The files `wdio run` takes without a config named, in its order.
@@ -28832,10 +27587,10 @@ var init_config = __esm({
       "^server-only$": "next/dist/build/jest/__mocks__/empty.js"
     };
     PATH_FUNCTIONS = {
-      "path.join": (_, ...parts) => path8.join(...parts),
-      "path.resolve": (root, ...parts) => path8.resolve(root, ...parts),
-      "path.dirname": (_, part2) => path8.dirname(part2),
-      "url.fileURLToPath": (_, url2) => fileURLToPath2(url2)
+      "path.join": (_2, ...parts) => path7.join(...parts),
+      "path.resolve": (root, ...parts) => path7.resolve(root, ...parts),
+      "path.dirname": (_2, part2) => path7.dirname(part2),
+      "url.fileURLToPath": (_2, url2) => fileURLToPath2(url2)
     };
     UNDEFINED = { kind: "value", value: void 0 };
     ConfigCode = class {
@@ -28866,9 +27621,9 @@ var init_config = __esm({
         if (own?.kind === "default")
           return this.config(own.value, frame2, [program]);
         if (own) {
-          const at = { frame: frame2, node: own.statement };
-          const found = own.kind === "specifier" && own.source !== null ? this.fromModule(frame2, own.source, own.local, at) : this.named(own.kind === "specifier" ? own.local : name, frame2, [program], at);
-          return found ?? unknown(at);
+          const at2 = { frame: frame2, node: own.statement };
+          const found = own.kind === "specifier" && own.source !== null ? this.fromModule(frame2, own.source, own.local, at2) : this.named(own.kind === "specifier" ? own.local : name, frame2, [program], at2);
+          return found ?? unknown(at2);
         }
         if (name === "default") {
           const commonJs2 = program.body.map(moduleExportsValue).find((value) => value !== null);
@@ -28950,7 +27705,7 @@ var init_config = __esm({
               return named;
             const isGlobal = frame2.values.declarationOf(expression.name, scopes) === null;
             if (isGlobal && expression.name === "__dirname")
-              return { kind: "value", value: path8.dirname(frame2.file) };
+              return { kind: "value", value: path7.dirname(frame2.file) };
             if (isGlobal && expression.name === "__filename")
               return { kind: "value", value: frame2.file };
             break;
@@ -29007,9 +27762,9 @@ var init_config = __esm({
         if (source === null || imported === null)
           return null;
         if (source === "vitest/config" || source === "vitest/node") {
-          const defaults3 = this.vitestDefaults(imported, site);
-          if (defaults3)
-            return defaults3;
+          const defaults2 = this.vitestDefaults(imported, site);
+          if (defaults2)
+            return defaults2;
         }
         return this.fromModule(frame2, source, imported, site) ?? unknown(site);
       }
@@ -29026,9 +27781,9 @@ var init_config = __esm({
         if (name !== "configDefaults")
           return null;
         const typecheck = fromValue({ include: VITEST_TYPECHECK_INCLUDE, exclude });
-        const defaults3 = fromValue({ include: VITEST_INCLUDE, exclude, includeSource: [] });
-        defaults3.keys.set("typecheck", { ...typecheck, rest: unknown(site) });
-        return { ...defaults3, rest: unknown(site) };
+        const defaults2 = fromValue({ include: VITEST_INCLUDE, exclude, includeSource: [] });
+        defaults2.keys.set("typecheck", { ...typecheck, rest: unknown(site) });
+        return { ...defaults2, rest: unknown(site) };
       }
       /**
        * A constant's setting as the module leaves it: a key it changes later is unknown there, and all of it when the
@@ -29097,7 +27852,7 @@ var init_config = __esm({
             parsed,
             values: new Values(),
             relativeFilePath: module.relativeFilePath,
-            file: path8.resolve(this.root, module.relativeFilePath),
+            file: path7.resolve(this.root, module.relativeFilePath),
             readModule: module.readModule
           };
           this.frames.set(module, opened);
@@ -29128,13 +27883,13 @@ var init_config = __esm({
        */
       spreadInto(object2, argument, frame2, scopes) {
         const node = unwrap(argument);
-        const at = { frame: frame2, node };
-        const spreadOf = (expression) => spread(object2, this.evaluate(expression, frame2, scopes), at);
+        const at2 = { frame: frame2, node };
+        const spreadOf = (expression) => spread(object2, this.evaluate(expression, frame2, scopes), at2);
         if (node.type === "ConditionalExpression") {
-          return either(spreadOf(node.consequent), spreadOf(node.alternate), at);
+          return either(spreadOf(node.consequent), spreadOf(node.alternate), at2);
         }
         if (node.type === "LogicalExpression" && node.operator === "&&") {
-          return either(object2, spreadOf(node.right), at);
+          return either(object2, spreadOf(node.right), at2);
         }
         return spreadOf(node);
       }
@@ -29158,7 +27913,7 @@ var init_config = __esm({
       /** `import.meta.dirname`, `filename` and `url` of the file. */
       importMeta(name, frame2, site) {
         if (name === "dirname")
-          return { kind: "value", value: path8.dirname(frame2.file) };
+          return { kind: "value", value: path7.dirname(frame2.file) };
         if (name === "filename")
           return { kind: "value", value: frame2.file };
         return name === "url" ? { kind: "value", value: pathToFileURL(frame2.file).href } : unknown(site);
@@ -29192,9 +27947,9 @@ var init_config = __esm({
         const name = this.strings(call.arguments.slice(0, 1), frame2, scopes)?.[0];
         if (name === void 0)
           return null;
-        if (!/^\.\.?[\\/]/.test(name) && !path8.isAbsolute(name))
+        if (!/^\.\.?[\\/]/.test(name) && !path7.isAbsolute(name))
           return isRequire ? { kind: "value", value: name } : null;
-        const file = findFile(path8.resolve(path8.dirname(frame2.file), name));
+        const file = findFile(path7.resolve(path7.dirname(frame2.file), name));
         if (file === null)
           return null;
         return { kind: "value", value: isRequire ? file : pathToFileURL(file).href };
@@ -29429,11 +28184,11 @@ var init_config = __esm({
        */
       around(file) {
         const configs = [];
-        for (let folder = path8.dirname(file); ; folder = path8.dirname(folder)) {
+        for (let folder = path7.dirname(file); ; folder = path7.dirname(folder)) {
           const config = this.inFolder(folder);
           if (config)
             configs.unshift(config);
-          if (folder === this.root || path8.dirname(folder) === folder)
+          if (folder === this.root || path7.dirname(folder) === folder)
             return configs;
         }
       }
@@ -29448,7 +28203,7 @@ var init_config = __esm({
       }
       /** A path from the root, with `/` separators; `.` for the root itself. */
       relative(file) {
-        return path8.relative(this.root, file).replaceAll("\\", "/") || ".";
+        return path7.relative(this.root, file).replaceAll("\\", "/") || ".";
       }
       /** Lists a config in the output, as one that scanned files use. */
       use(config) {
@@ -29513,11 +28268,11 @@ var init_config = __esm({
         let rc = rcFile ? this.at(rcFile) : null;
         let manifest = typeof manifestFile === "string" ? manifestFile : null;
         for (const above of rcFile === void 0 || manifestFile === void 0 ? folders(folder) : []) {
-          const name = rc || rcFile !== void 0 ? void 0 : CONFIG_FILES.mocha.find((item) => existsSync2(path8.join(above, item)));
+          const name = rc || rcFile !== void 0 ? void 0 : CONFIG_FILES.mocha.find((item) => existsSync2(path7.join(above, item)));
           if (name)
-            rc = this.at(path8.join(above, name));
-          if (manifest === null && manifestFile === void 0 && existsSync2(path8.join(above, "package.json"))) {
-            manifest = path8.join(above, "package.json");
+            rc = this.at(path7.join(above, name));
+          if (manifest === null && manifestFile === void 0 && existsSync2(path7.join(above, "package.json"))) {
+            manifest = path7.join(above, "package.json");
           }
           if ((rc || rcFile !== void 0) && (manifest || manifestFile !== void 0))
             break;
@@ -29527,23 +28282,6 @@ var init_config = __esm({
         this.mocha.set(id, config);
         return config;
       }
-      /**
-       * The config the jasmine command reads, started in the root: the first of `spec/support/jasmine.mjs` (from Jasmine
-       * 5), `.json` and `.js` there; null without one.
-       */
-      jasmineConfig() {
-        const names = CONFIG_FILES.jasmine.filter((name2) => !name2.endsWith(".mjs") || atLeast(this.version, 5, 0));
-        const name = names.find((item) => existsSync2(path8.join(this.root, item)));
-        return name ? this.at(path8.join(this.root, name)) : null;
-      }
-      /**
-       * The config `cypress run` or `wdio` reads, started in the root without a config named: the first of its config
-       * files there; null without one.
-       */
-      rootConfig() {
-        const name = this.names().find((item) => existsSync2(path8.join(this.root, item)));
-        return name ? this.at(path8.join(this.root, name)) : null;
-      }
       /** The config the runner started in a folder would use; null when the folder has none. */
       inFolder(folder) {
         let config = this.inFolders.get(folder);
@@ -29551,8 +28289,8 @@ var init_config = __esm({
           if (this.framework === "jest") {
             config = this.jestConfigIn(folder);
           } else {
-            const name = this.names().find((item) => existsSync2(path8.join(folder, item)));
-            config = name ? this.at(path8.join(folder, name)) : null;
+            const name = this.names().find((item) => existsSync2(path7.join(folder, item)));
+            config = name ? this.at(path7.join(folder, name)) : null;
           }
           this.inFolders.set(folder, config);
         }
@@ -29560,7 +28298,7 @@ var init_config = __esm({
       }
       /**
        * Config file names, in the order the runner looks for them; Jest reads `.cts` from 30.0 and `.mts` from 30.4,
-       * Cypress `.mts` and `.cts` from 16.5.
+       * Cypress `.mts` and `.cts` from 16.5, Jasmine `.mjs` from 5.0.
        */
       names() {
         if (this.framework === "jest") {
@@ -29568,6 +28306,9 @@ var init_config = __esm({
         }
         if (this.framework === "cypress") {
           return CONFIG_FILES.cypress.filter((name) => !name.endsWith(".mts") && !name.endsWith(".cts") || atLeast(this.version, 16, 5));
+        }
+        if (this.framework === "jasmine" && !atLeast(this.version, 5, 0)) {
+          return CONFIG_FILES.jasmine.filter((name) => !name.endsWith(".mjs"));
         }
         return CONFIG_FILES[this.framework];
       }
@@ -29578,8 +28319,8 @@ var init_config = __esm({
        * one config in the folder, which is reported.
        */
       jestConfigIn(folder, anyManifest = false) {
-        const names = this.names().filter((item) => existsSync2(path8.join(folder, item)));
-        const manifest = path8.join(folder, "package.json");
+        const names = this.names().filter((item) => existsSync2(path7.join(folder, item)));
+        const manifest = path7.join(folder, "package.json");
         const key = existsSync2(manifest) ? manifestKey(manifest) : void 0;
         const KEY = "the jest key in package.json";
         if (key !== void 0)
@@ -29587,16 +28328,16 @@ var init_config = __esm({
         if (names.length > 1) {
           const listed = `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
           const message = `Jest finds more than one config in this folder, ${listed}, and refuses to start; the scan reads ${names[0]}.`;
-          const relativeFilePath = this.relative(path8.join(folder, names[0]));
+          const relativeFilePath = this.relative(path7.join(folder, names[0]));
           if (!this.reported.has(`${relativeFilePath}\0${message}`)) {
             this.reported.add(`${relativeFilePath}\0${message}`);
             this.diagnostics.push(fileDiagnostic("config-value-unknown", relativeFilePath, message));
           }
         }
         if (names.length > 0 && names[0] !== KEY)
-          return this.at(path8.join(folder, names[0]));
+          return this.at(path7.join(folder, names[0]));
         if (typeof key === "string" && atLeast(this.version, 30, 0))
-          return this.at(path8.resolve(folder, key));
+          return this.at(path7.resolve(folder, key));
         return key !== void 0 || (anyManifest || folder === this.root) && existsSync2(manifest) ? this.at(manifest) : null;
       }
       /**
@@ -29604,21 +28345,21 @@ var init_config = __esm({
        * sub-package above a file.
        */
       isUnconfiguredJestRoot(config) {
-        return config.file === path8.join(this.root, "package.json") && manifestKey(config.file) === void 0;
+        return config.file === path7.join(this.root, "package.json") && manifestKey(config.file) === void 0;
       }
       /**
        * The config Jest finds for a folder its `projects` names: from the folder up to the root, the first `jest.config`
        * file or `package.json`, which Jest reads there also without a `jest` key.
        */
       projectConfig(folder) {
-        for (let current = folder; ; current = path8.dirname(current)) {
+        for (let current = folder; ; current = path7.dirname(current)) {
           const config = this.jestConfigIn(current, true);
-          if (config || current === this.root || path8.dirname(current) === current)
+          if (config || current === this.root || path7.dirname(current) === current)
             return config;
         }
       }
       read(file) {
-        const relativeFilePath = path8.relative(this.root, file).replaceAll("\\", "/");
+        const relativeFilePath = path7.relative(this.root, file).replaceAll("\\", "/");
         const unreadable = (diagnostic) => {
           this.diagnostics.push(diagnostic);
           return { file, record: { relativeFilePath, extends: [] }, settings: { kind: "unknown", where: null } };
@@ -29634,14 +28375,14 @@ var init_config = __esm({
         if (/\.(jsonc?|ya?ml|toml)$/.test(file)) {
           let value;
           try {
-            const comments = file.endsWith(".jsonc") || path8.basename(file).startsWith(".mocharc");
+            const comments = file.endsWith(".jsonc") || path7.basename(file).startsWith(".mocharc");
             value = /\.ya?ml$/.test(file) ? readYaml(code2) : file.endsWith(".toml") ? readToml(code2) : JSON.parse(comments ? withoutJsonComments(code2) : code2);
           } catch (error) {
-            const at = error instanceof YamlError || error instanceof TomlError ? ` on line ${error.line}` : "";
-            const message = `The config could not be parsed${at}: ${error.message}, ${none}`;
+            const at2 = error instanceof YamlError || error instanceof TomlError ? ` on line ${error.line}` : "";
+            const message = `The config could not be parsed${at2}: ${error.message}, ${none}`;
             return unreadable(fileDiagnostic("config-value-unknown", relativeFilePath, message));
           }
-          const settings2 = path8.basename(file) === "package.json" ? manifestKeyOf(value, this.framework) : value;
+          const settings2 = path7.basename(file) === "package.json" ? manifestKeyOf(value, this.framework) : value;
           return { file, record: { relativeFilePath, extends: [] }, settings: fromValue(settings2 ?? {}) };
         }
         const parsed = parseFile(relativeFilePath, code2);
@@ -29684,11 +28425,246 @@ var init_config = __esm({
   }
 });
 
+// node_modules/test-inventory/dist/config-gates.js
+var init_config_gates = __esm({
+  async "node_modules/test-inventory/dist/config-gates.js"() {
+    await init_ast();
+    await init_parse();
+  }
+});
+
+// node_modules/test-inventory/dist/workflow-configs.js
+import { readdirSync as readdirSync2, readFileSync as readFileSync4, realpathSync as realpathSync4, statSync as statSync3 } from "node:fs";
+import path8 from "node:path";
+function fields(lines) {
+  const found = /* @__PURE__ */ new Map();
+  const indent = lines[0]?.search(/\S/);
+  let current;
+  for (const line of lines) {
+    const at2 = line.search(/\S/);
+    if (at2 > indent || at2 === indent && /^\s*- /.test(line)) {
+      current?.lines.push(line);
+      continue;
+    }
+    current = void 0;
+    const entry = /^(["']?)([\w.-]+)\1:(?:\s+(.*))?$/.exec(line.trim());
+    if (at2 === indent && entry) {
+      current = { value: entry.at(3) ?? "", lines: [] };
+      found.set(entry[2], current);
+    }
+  }
+  return found;
+}
+function mapping(block2) {
+  return fields(block2 && (!block2.value || block2.value.startsWith("#")) ? block2.lines : []);
+}
+function steps(block2) {
+  const items = [];
+  const lines = block2?.lines ?? [];
+  const indent = lines[0]?.search(/\S/);
+  for (const line of lines) {
+    const match = /^( *)-( +|$)/.exec(line);
+    if (match?.[1].length === indent) {
+      const first = line.slice(match[0].length);
+      items.push(first ? [" ".repeat(match[0].length) + first] : []);
+    } else
+      items.at(-1)?.push(line);
+  }
+  return items.map(fields);
+}
+function scalar2(block2) {
+  if (/^[|>][-+]?\s*(?:#.*)?$/.test(block2.value)) {
+    return block2.lines.map((line) => line.trim()).join(block2.value.startsWith("|") ? "\n" : " ");
+  }
+  try {
+    const value = readYaml("value: " + [block2.value, ...block2.lines.map((line) => line.trim())].join(" "));
+    const item = value.value;
+    return typeof item === "string" ? item : null;
+  } catch {
+    return null;
+  }
+}
+function defaults(record3) {
+  return mapping(mapping(record3.get("defaults")).get("run"));
+}
+function disabled(record3) {
+  const value = record3.get("if")?.value;
+  return value !== void 0 && /^(?:false|\$\{\{\s*false\s*\}\})\s*(?:#.*)?$/i.test(value);
+}
+function parseWorkflow(text3) {
+  const lines = text3.split(/\r?\n/).filter((line) => line.trim() && !line.trimStart().startsWith("#"));
+  return fields(lines);
+}
+function* runSteps(workflow) {
+  const global2 = defaults(workflow);
+  for (const job of mapping(workflow.get("jobs")).values()) {
+    const record3 = mapping(job);
+    if (disabled(record3))
+      continue;
+    const local2 = defaults(record3);
+    let ownCheckout = true;
+    for (const step of steps(record3.get("steps"))) {
+      if (disabled(step))
+        continue;
+      const uses = step.get("uses");
+      if (uses && /^actions\/checkout@/i.test(scalar2(uses) ?? "")) {
+        const options = mapping(step.get("with"));
+        ownCheckout = !["repository", "ref", "path"].some((key) => options.has(key)) && !step.get("with")?.value;
+      }
+      const shell = step.get("shell") ?? local2.get("shell") ?? global2.get("shell");
+      const interpreter = shell ? scalar2(shell) : "bash";
+      if (!ownCheckout || interpreter !== "bash" && interpreter !== "sh")
+        continue;
+      const run = step.get("run");
+      if (!run)
+        continue;
+      const script = scalar2(run);
+      if (!script)
+        continue;
+      const directory = step.get("working-directory") ?? local2.get("working-directory") ?? global2.get("working-directory");
+      yield { script, bash: interpreter === "bash", directory: directory ? scalar2(directory) : "." };
+    }
+  }
+}
+function local(root, file) {
+  const relative3 = path8.relative(root, file);
+  if (relative3.split(path8.sep).includes("..") || path8.isAbsolute(relative3))
+    return "unknown";
+  if (!statSync3(file, { throwIfNoEntry: false }))
+    return "missing";
+  return path8.relative(realpathSync4(root), realpathSync4(file)) === relative3 ? "present" : "unknown";
+}
+function directScript(script) {
+  const tokens = /#[^\n]*|<<|(?:'[^']*'|"(?:\\[\s\S]|[^"\\])*"|\\[\s\S]|[^\s'"\\;&|<])+|&&|\|\||[^\s]|\n/g;
+  const parts = [];
+  for (const [word] of script.matchAll(tokens)) {
+    if (word.startsWith("#"))
+      continue;
+    const startsCommand = parts.length === 0 || ["&&", "||", "|", ";"].includes(parts[parts.length - 1]);
+    if (word === "\n") {
+      if (!startsCommand)
+        parts.push(";");
+    } else {
+      if (word === "<<" || startsCommand && /^(?:if|for|while|case|function)$/.test(word))
+        return null;
+      parts.push(word.replaceAll(/\\\r?\n/g, ""));
+    }
+  }
+  return parts.join(" ");
+}
+function callSteps(workflow, callers) {
+  const triggers = mapping(workflow.get("on"));
+  const inputs = mapping(mapping(triggers.get("workflow_call")).get("inputs"));
+  const steps2 = [...runSteps(workflow)];
+  if (!inputs.size || !callers.length)
+    return steps2;
+  const bound = callers.flatMap((caller) => {
+    if (!caller)
+      return steps2;
+    const bind2 = (text3) => text3.replace(/\$\{\{\s*inputs\.([\w-]+)\s*\}\}/g, (expression, key) => {
+      const declaration = mapping(inputs.get(key));
+      const block2 = caller.get(key) ?? declaration.get("default");
+      const value = block2 && scalar2(block2);
+      const type = declaration.get("type");
+      return type && scalar2(type) === "string" && value && /^[\w./-]+$/.test(value) ? value : expression;
+    });
+    return steps2.map(({ script, directory, bash }) => ({
+      script: bind2(script),
+      directory: directory && bind2(directory),
+      bash
+    }));
+  });
+  return triggers.size === 1 ? bound : [...steps2, ...bound];
+}
+function workflowCommands(root, runner, unreadable) {
+  const folder = path8.join(root, ".github", "workflows");
+  const result = [];
+  let source = folder;
+  try {
+    if (local(root, folder) !== "present" || !statSync3(folder).isDirectory())
+      return result;
+    const names = readdirSync2(folder, { withFileTypes: true }).filter((entry) => entry.isFile() && /\.ya?ml$/.test(entry.name)).map((entry) => entry.name).sort();
+    const workflows = /* @__PURE__ */ new Map();
+    const callers = /* @__PURE__ */ new Map();
+    for (const name of names) {
+      source = path8.join(folder, name);
+      let workflow;
+      try {
+        workflow = parseWorkflow(readFileSync4(source, "utf8"));
+      } catch (error) {
+        unreadable(source, `The workflow configs could not be checked: ${readFailure(error)}.`);
+        continue;
+      }
+      workflows.set(name, workflow);
+      for (const job of mapping(workflow.get("jobs")).values()) {
+        const record3 = mapping(job);
+        const uses = record3.get("uses");
+        if (!uses || disabled(record3))
+          continue;
+        const target = /^[.$]\/\.github\/workflows\/([^/@]+\.ya?ml)$/.exec(scalar2(uses) ?? "");
+        if (!target)
+          continue;
+        const calls = callers.get(target[1]) ?? [];
+        const options = record3.get("with");
+        calls.push(options?.value && !options.value.startsWith("#") ? null : mapping(options));
+        callers.set(target[1], calls);
+      }
+    }
+    for (const [name, workflow] of workflows) {
+      source = path8.join(folder, name);
+      for (const { script, directory, bash } of callSteps(workflow, callers.get(name) ?? [])) {
+        const direct2 = directScript(script);
+        if (direct2 === null)
+          continue;
+        const cwd = path8.resolve(root, directory ?? ".");
+        const cwdState = directory !== null && /^[\p{L}\p{N}_ ./-]+$/u.test(directory) ? local(root, cwd) : "unknown";
+        if (cwdState === "missing")
+          continue;
+        const commands = runnerCommands(direct2, runner, (dir) => {
+          const state = local(root, path8.resolve(cwd, dir));
+          return state === "unknown" ? null : state === "present";
+        }, bash ? "bash" : "sh");
+        for (const command of commands) {
+          if (command.config === null && !command.unreadable)
+            continue;
+          const launch = path8.resolve(cwd, command.cwd ?? ".");
+          const base = runner === "vitest" || runner === "cypress" ? path8.resolve(launch, command.root ?? ".") : launch;
+          if (!command.unreadable && cwdState === "present") {
+            const locations = [local(root, base), local(root, path8.resolve(base, command.config))];
+            if (locations.includes("missing") && !locations.includes("unknown"))
+              continue;
+            command.unreadable = locations.includes("unknown");
+          } else
+            command.unreadable = true;
+          result.push({ manifest: source, folder: cwd, command });
+        }
+      }
+    }
+  } catch (error) {
+    unreadable(source, `The workflow configs could not be checked: ${readFailure(error)}.`);
+  }
+  return result;
+}
+var TEST_SCRIPT, TEST_RUNNER, RUNS_TESTS;
+var init_workflow_configs = __esm({
+  "node_modules/test-inventory/dist/workflow-configs.js"() {
+    init_files();
+    init_node_scripts();
+    init_yaml();
+    TEST_SCRIPT = String.raw`(?:[\w.-]+[:-])?(?:test|tests|e2e|unit|integration|coverage)(?:[:-][\w:.-]+)?|t`;
+    TEST_RUNNER = String.raw`vitest|jest|mocha|jasmine|wdio|playwright\s+test|cypress\s+run|ava|c8|nyc`;
+    RUNS_TESTS = [
+      new RegExp(String.raw`(?:^|[\s;&|(])(?:npm|pnpm|yarn|bun|npx|pnpx|bunx|turbo|nx|make|just|task)(?!\s+(?:i|ci|install|add|remove|publish)\s)[^\n;&|]*?\s(?:${TEST_SCRIPT}|${TEST_RUNNER})(?=$|[\s;&|)])`),
+      new RegExp(String.raw`(?:^|[\n;&|(])\s*(?:\w+=\S*\s+)*(?:\S*/)?(?:${TEST_RUNNER}|node\s[^\n;&|]*--test)(?=$|[\s;&|)])`)
+    ];
+  }
+});
+
 // node_modules/test-inventory/dist/guardrails.js
 function diffInventoryGuardrails(before, after) {
   const beforeList = "inventories" in before ? before.inventories : [before];
   const afterList = "inventories" in after ? after.inventories : [after];
-  const beforeNotRun = new Set(beforeList.flatMap((inv) => inv.diagnostics.filter((d) => d.code === "file-not-run").map((d) => d.relativeFilePath)));
+  const beforeNotRun = new Set(beforeList.flatMap((inv) => inv.diagnostics.filter((d2) => d2.code === "file-not-run").map((d2) => d2.relativeFilePath)));
   const seen = /* @__PURE__ */ new Set();
   const changes = [];
   for (const inv of afterList) {
@@ -29706,16 +28682,19 @@ function diffInventoryGuardrails(before, after) {
   }
   return changes.sort(compareGuardrails);
 }
-function compareGuardrails(a, b) {
-  return a.relativeFilePath.localeCompare(b.relativeFilePath) || a.kind.localeCompare(b.kind) || (a.lineStart ?? 0) - (b.lineStart ?? 0);
+function compareGuardrails(a2, b2) {
+  return a2.relativeFilePath.localeCompare(b2.relativeFilePath) || a2.kind.localeCompare(b2.kind) || (a2.lineStart ?? 0) - (b2.lineStart ?? 0);
 }
 var RUNNER_CONFIG_FILES, UNKNOWN_FILES, MISSING_TESTS, RUNNER_CONFIG_SET;
 var init_guardrails = __esm({
   async "node_modules/test-inventory/dist/guardrails.js"() {
-    await init_parse();
     await init_ast();
-    init_resolve();
+    await init_config_gates();
+    init_files();
     init_options();
+    await init_parse();
+    init_resolve();
+    init_workflow_configs();
     RUNNER_CONFIG_FILES = [
       "vitest.config.ts",
       "vitest.config.mts",
@@ -29745,242 +28724,22 @@ var init_guardrails = __esm({
   }
 });
 
-// node_modules/test-inventory/dist/workflow-configs.js
-import { readdirSync as readdirSync2, readFileSync as readFileSync4, realpathSync as realpathSync4, statSync as statSync3 } from "node:fs";
-import path9 from "node:path";
-function fields(lines) {
-  const found = /* @__PURE__ */ new Map();
-  const indent = lines[0]?.search(/\S/);
-  let current;
-  for (const line of lines) {
-    const at = line.search(/\S/);
-    if (at > indent || at === indent && /^\s*- /.test(line)) {
-      current?.lines.push(line);
-      continue;
-    }
-    current = void 0;
-    const entry = /^(["']?)([\w.-]+)\1:(?:\s+(.*))?$/.exec(line.trim());
-    if (at === indent && entry) {
-      current = { value: entry.at(3) ?? "", lines: [] };
-      found.set(entry[2], current);
-    }
-  }
-  return found;
-}
-function mapping(block2) {
-  return fields(block2 && (!block2.value || block2.value.startsWith("#")) ? block2.lines : []);
-}
-function steps(block2) {
-  const items = [];
-  const lines = block2?.lines ?? [];
-  const indent = lines[0]?.search(/\S/);
-  for (const line of lines) {
-    const match2 = /^( *)-( +|$)/.exec(line);
-    if (match2?.[1].length === indent) {
-      const first = line.slice(match2[0].length);
-      items.push(first ? [" ".repeat(match2[0].length) + first] : []);
-    } else
-      items.at(-1)?.push(line);
-  }
-  return items.map(fields);
-}
-function scalar2(block2) {
-  if (/^[|>][-+]?\s*(?:#.*)?$/.test(block2.value)) {
-    return block2.lines.map((line) => line.trim()).join(block2.value.startsWith("|") ? "\n" : " ");
-  }
-  try {
-    const value = readYaml("value: " + [block2.value, ...block2.lines.map((line) => line.trim())].join(" "));
-    const item = value.value;
-    return typeof item === "string" ? item : null;
-  } catch {
-    return null;
-  }
-}
-function defaults2(record3) {
-  return mapping(mapping(record3.get("defaults")).get("run"));
-}
-function disabled(record3) {
-  const value = record3.get("if")?.value;
-  return value !== void 0 && /^(?:false|\$\{\{\s*false\s*\}\})\s*(?:#.*)?$/i.test(value);
-}
-function parseWorkflow(text3) {
-  const lines = text3.split(/\r?\n/).filter((line) => line.trim() && !line.trimStart().startsWith("#"));
-  return fields(lines);
-}
-function* runSteps(workflow) {
-  const global2 = defaults2(workflow);
-  for (const job of mapping(workflow.get("jobs")).values()) {
-    const record3 = mapping(job);
-    if (disabled(record3))
-      continue;
-    const local2 = defaults2(record3);
-    let ownCheckout = true;
-    for (const step of steps(record3.get("steps"))) {
-      if (disabled(step))
-        continue;
-      const uses = step.get("uses");
-      if (uses && /^actions\/checkout@/i.test(scalar2(uses) ?? "")) {
-        const options = mapping(step.get("with"));
-        ownCheckout = !["repository", "ref", "path"].some((key) => options.has(key)) && !step.get("with")?.value;
-      }
-      const shell = step.get("shell") ?? local2.get("shell") ?? global2.get("shell");
-      const interpreter = shell ? scalar2(shell) : "bash";
-      if (!ownCheckout || interpreter !== "bash" && interpreter !== "sh")
-        continue;
-      const run = step.get("run");
-      if (!run)
-        continue;
-      const script = scalar2(run);
-      if (!script)
-        continue;
-      const directory = step.get("working-directory") ?? local2.get("working-directory") ?? global2.get("working-directory");
-      yield { script, bash: interpreter === "bash", directory: directory ? scalar2(directory) : "." };
-    }
-  }
-}
-function local(root, file) {
-  const relative3 = path9.relative(root, file);
-  if (relative3.split(path9.sep).includes("..") || path9.isAbsolute(relative3))
-    return "unknown";
-  if (!statSync3(file, { throwIfNoEntry: false }))
-    return "missing";
-  return path9.relative(realpathSync4(root), realpathSync4(file)) === relative3 ? "present" : "unknown";
-}
-function directScript(script) {
-  const tokens = /#[^\n]*|<<|(?:'[^']*'|"(?:\\[\s\S]|[^"\\])*"|\\[\s\S]|[^\s'"\\;&|<])+|&&|\|\||[^\s]|\n/g;
-  const parts = [];
-  for (const [word] of script.matchAll(tokens)) {
-    if (word.startsWith("#"))
-      continue;
-    const startsCommand = parts.length === 0 || ["&&", "||", "|", ";"].includes(parts[parts.length - 1]);
-    if (word === "\n") {
-      if (!startsCommand)
-        parts.push(";");
-    } else {
-      if (word === "<<" || startsCommand && /^(?:if|for|while|case|function)$/.test(word))
-        return null;
-      parts.push(word.replaceAll(/\\\r?\n/g, ""));
-    }
-  }
-  return parts.join(" ");
-}
-function callSteps(workflow, callers) {
-  const triggers = mapping(workflow.get("on"));
-  const inputs = mapping(mapping(triggers.get("workflow_call")).get("inputs"));
-  const steps2 = [...runSteps(workflow)];
-  if (!inputs.size || !callers.length)
-    return steps2;
-  const bound2 = callers.flatMap((caller) => {
-    if (!caller)
-      return steps2;
-    const bind2 = (text3) => text3.replace(/\$\{\{\s*inputs\.([\w-]+)\s*\}\}/g, (expression, key) => {
-      const declaration = mapping(inputs.get(key));
-      const block2 = caller.get(key) ?? declaration.get("default");
-      const value = block2 && scalar2(block2);
-      const type = declaration.get("type");
-      return type && scalar2(type) === "string" && value && /^[\w./-]+$/.test(value) ? value : expression;
-    });
-    return steps2.map(({ script, directory, bash }) => ({
-      script: bind2(script),
-      directory: directory && bind2(directory),
-      bash
-    }));
-  });
-  return triggers.size === 1 ? bound2 : [...steps2, ...bound2];
-}
-function workflowCommands(root, runner, unreadable) {
-  const folder = path9.join(root, ".github", "workflows");
-  const result = [];
-  let source = folder;
-  try {
-    if (local(root, folder) !== "present" || !statSync3(folder).isDirectory())
-      return result;
-    const names = readdirSync2(folder, { withFileTypes: true }).filter((entry) => entry.isFile() && /\.ya?ml$/.test(entry.name)).map((entry) => entry.name).sort();
-    const workflows = /* @__PURE__ */ new Map();
-    const callers = /* @__PURE__ */ new Map();
-    for (const name of names) {
-      source = path9.join(folder, name);
-      let workflow;
-      try {
-        workflow = parseWorkflow(readFileSync4(source, "utf8"));
-      } catch (error) {
-        unreadable(source, `The workflow configs could not be checked: ${readFailure(error)}.`);
-        continue;
-      }
-      workflows.set(name, workflow);
-      for (const job of mapping(workflow.get("jobs")).values()) {
-        const record3 = mapping(job);
-        const uses = record3.get("uses");
-        if (!uses || disabled(record3))
-          continue;
-        const target = /^[.$]\/\.github\/workflows\/([^/@]+\.ya?ml)$/.exec(scalar2(uses) ?? "");
-        if (!target)
-          continue;
-        const calls = callers.get(target[1]) ?? [];
-        const options = record3.get("with");
-        calls.push(options?.value && !options.value.startsWith("#") ? null : mapping(options));
-        callers.set(target[1], calls);
-      }
-    }
-    for (const [name, workflow] of workflows) {
-      source = path9.join(folder, name);
-      for (const { script, directory, bash } of callSteps(workflow, callers.get(name) ?? [])) {
-        const direct2 = directScript(script);
-        if (direct2 === null)
-          continue;
-        const cwd = path9.resolve(root, directory ?? ".");
-        const cwdState = directory !== null && /^[\p{L}\p{N}_ ./-]+$/u.test(directory) ? local(root, cwd) : "unknown";
-        if (cwdState === "missing")
-          continue;
-        const commands = runnerCommands(direct2, runner, (dir) => {
-          const state = local(root, path9.resolve(cwd, dir));
-          return state === "unknown" ? null : state === "present";
-        }, bash ? "bash" : "sh");
-        for (const command of commands) {
-          if (command.config === null && !command.unreadable)
-            continue;
-          const launch = path9.resolve(cwd, command.cwd ?? ".");
-          const base = runner === "vitest" || runner === "cypress" ? path9.resolve(launch, command.root ?? ".") : launch;
-          if (!command.unreadable && cwdState === "present") {
-            const locations = [local(root, base), local(root, path9.resolve(base, command.config))];
-            if (locations.includes("missing") && !locations.includes("unknown"))
-              continue;
-            command.unreadable = locations.includes("unknown");
-          } else
-            command.unreadable = true;
-          result.push({ manifest: source, folder: cwd, command });
-        }
-      }
-    }
-  } catch (error) {
-    unreadable(source, `The workflow configs could not be checked: ${readFailure(error)}.`);
-  }
-  return result;
-}
-var init_workflow_configs = __esm({
-  "node_modules/test-inventory/dist/workflow-configs.js"() {
-    init_files();
-    init_node_scripts();
-    init_yaml();
-  }
-});
-
 // node_modules/test-inventory/dist/frameworks/test-functions.js
-function shared(a, b) {
-  if (!a || a.kind !== b?.kind)
+function shared(a2, b2) {
+  if (!a2 || a2.kind !== b2?.kind)
     return null;
   const same = (link, index) => {
-    const other = b.links.at(index);
+    const other = b2.links.at(index);
     return other?.name === link.name && !link.args && !link.template && !other.args && !other.template;
   };
-  const differs = a.links.findIndex((link, index) => !same(link, index));
-  const common = differs === -1 ? a.links : a.links.slice(0, differs);
-  const table2 = a.links.at(-1);
-  const otherTable = b.links.at(-1);
+  const differs = a2.links.findIndex((link, index) => !same(link, index));
+  const common = differs === -1 ? a2.links : a2.links.slice(0, differs);
+  const table2 = a2.links.at(-1);
+  const otherTable = b2.links.at(-1);
   if (table2 && (table2.name === "each" || table2.name === "for") && otherTable?.name === table2.name && !table2.args && !table2.template && !otherTable.args && !otherTable.template && !common.includes(table2)) {
-    return { kind: a.kind, links: [...common, table2] };
+    return { kind: a2.kind, links: [...common, table2] };
   }
-  return { kind: a.kind, links: common };
+  return { kind: a2.kind, links: common };
 }
 function links(names) {
   return names.map((name) => ({ name, args: null, template: null }));
@@ -30080,10 +28839,10 @@ var init_test_functions = __esm({
           }
         }
         bindAll(declarators, (declarator) => {
-          const bound2 = this.bind(declarator);
-          if (bound2)
+          const bound = this.bind(declarator);
+          if (bound)
             this.declarations.add(declarator);
-          return bound2;
+          return bound;
         });
         this.functions.keep(declarators.filter((declarator) => !this.declarations.has(declarator)));
       }
@@ -30418,17 +29177,17 @@ var init_test_functions = __esm({
       choices(expression, lookup, held) {
         const node = unwrap(expression);
         if (node.type === "ConditionalExpression") {
-          const [yes, no] = [this.choices(node.consequent, lookup, true), this.choices(node.alternate, lookup, true)];
-          if (!yes || !no)
+          const [yes, no2] = [this.choices(node.consequent, lookup, true), this.choices(node.alternate, lookup, true)];
+          if (!yes || !no2)
             return null;
-          return { functions: [...yes.functions, ...no.functions], mayBeOther: yes.mayBeOther || no.mayBeOther };
+          return { functions: [...yes.functions, ...no2.functions], mayBeOther: yes.mayBeOther || no2.mayBeOther };
         }
         if (node.type === "LogicalExpression") {
           const [left, right] = [this.choices(node.left, lookup, true), this.choices(node.right, lookup, true)];
-          const isFunction = left !== null && !left.mayBeOther;
+          const isFunction3 = left !== null && !left.mayBeOther;
           if (node.operator === "&&")
-            return isFunction ? right : { functions: right?.functions ?? [], mayBeOther: true };
-          if (isFunction)
+            return isFunction3 ? right : { functions: right?.functions ?? [], mayBeOther: true };
+          if (isFunction3)
             return left;
           return {
             functions: [...left?.functions ?? [], ...right?.functions ?? []],
@@ -30547,13 +29306,13 @@ var init_test_functions = __esm({
 });
 
 // node_modules/test-inventory/dist/frameworks/mocha.js
-function dialect(ui) {
+function dialect(ui2) {
   return {
     name: "Mocha",
     source: SOURCE,
     mismatched: MISMATCHED,
-    starts: new Map(STARTS[ui].map(([name, kind, links2]) => [name, { kind, links: links2 }])),
-    hooks: new Map(HOOKS[ui]),
+    starts: new Map(STARTS[ui2].map(([name, kind, links2]) => [name, { kind, links: links2 }])),
+    hooks: new Map(HOOKS[ui2]),
     derivations: /* @__PURE__ */ new Set(),
     modifiers: MODIFIERS,
     carriesKinds: false,
@@ -30576,9 +29335,9 @@ function durationOf(value, name) {
   if (typeof value === "number") {
     ms = value;
   } else if (typeof value === "string") {
-    const match2 = DURATION.exec(value.trim());
-    if (match2)
-      ms = Number(match2[1]) * UNITS[match2[2] ?? "ms"];
+    const match = DURATION.exec(value.trim());
+    if (match)
+      ms = Number(match[1]) * UNITS[match[2] ?? "ms"];
   }
   if (ms === null || Number.isNaN(ms))
     return null;
@@ -30647,7 +29406,7 @@ var init_mocha = __esm({
       refusedEffect = "Mocha stops before it runs any test";
       /** Whether a number after a test's function is a retry count, as WebdriverIO reads it. */
       trailingRetries = false;
-      constructor(parsed, file, readModule, ui = "bdd", runner = dialect(ui), testPackages) {
+      constructor(parsed, file, readModule, ui2 = "bdd", runner = dialect(ui2), testPackages) {
         super(parsed, file, readModule, runner, MODIFIERS, testPackages);
       }
       methods = /* @__PURE__ */ new Map();
@@ -30867,7 +29626,7 @@ var init_mocha = __esm({
 // node_modules/test-inventory/dist/config-runs.js
 import { existsSync as existsSync3, readFileSync as readFileSync5, realpathSync as realpathSync5, statSync as statSync4 } from "node:fs";
 import { createRequire as createRequire3 } from "node:module";
-import path10 from "node:path";
+import path9 from "node:path";
 import { pathToFileURL as pathToFileURL2 } from "node:url";
 function emptySettings() {
   return { kind: "object", keys: /* @__PURE__ */ new Map(), rest: null };
@@ -30894,11 +29653,11 @@ function regExp(source, flags) {
   }
 }
 function posix2(file) {
-  return file.split(path10.sep).join("/");
+  return file.split(path9.sep).join("/");
 }
 function isInside(folder, file) {
-  const relative3 = path10.relative(folder, file);
-  return relative3 !== "" && relative3 !== ".." && !relative3.startsWith(`..${path10.sep}`) && !path10.isAbsolute(relative3);
+  const relative3 = path9.relative(folder, file);
+  return relative3 !== "" && relative3 !== ".." && !relative3.startsWith(`..${path9.sep}`) && !path9.isAbsolute(relative3);
 }
 function playwrightMatcher(list2) {
   const expressions = list2.filter((item) => item instanceof RegExp);
@@ -30911,7 +29670,7 @@ function playwrightMatcher(list2) {
 }
 function playwrightLocationFilter(file, root, records, matches3) {
   const source = records?.tests[0]?.declaredAt?.relativeFilePath;
-  if (!source || path10.extname(source) === path10.extname(file) || !records.tests.every((test) => test.declaredAt?.relativeFilePath === source) || matches3(path10.resolve(root, source)))
+  if (!source || path9.extname(source) === path9.extname(file) || !records.tests.every((test) => test.declaredAt?.relativeFilePath === source) || matches3(path9.resolve(root, source)))
     return null;
   const collections = /* @__PURE__ */ new WeakMap();
   return (test, suites) => {
@@ -30922,7 +29681,7 @@ function playwrightLocationFilter(file, root, records, matches3) {
     }
     for (let id = test.suiteId; id !== null; ) {
       const suite = byId.get(id);
-      if (matches3(path10.resolve(root, suite.declaredAt?.relativeFilePath ?? suite.relativeFilePath)))
+      if (matches3(path9.resolve(root, suite.declaredAt?.relativeFilePath ?? suite.relativeFilePath)))
         return true;
       id = suite.parentId;
     }
@@ -30967,7 +29726,7 @@ function strings(setting) {
 }
 function packageName2(folder) {
   try {
-    const { name } = JSON.parse(readFileSync5(path10.join(folder, "package.json"), "utf8"));
+    const { name } = JSON.parse(readFileSync5(path9.join(folder, "package.json"), "utf8"));
     return typeof name === "string" && name !== "" ? name : null;
   } catch {
     return null;
@@ -31004,34 +29763,34 @@ function mochaGlobRules(version3, platform) {
 }
 function mochaSpec(folder, spec, extensions, recursive, included, rules) {
   const key = (file) => rules.pathsIgnoreCase ? file.toLowerCase() : file;
-  const target = key(path10.resolve(folder, spec));
-  const literal2 = path10.isAbsolute(spec) ? spec : folder + path10.sep + spec;
-  const stat2 = statSync4(literal2, { throwIfNoEntry: false });
+  const target = key(path9.resolve(folder, spec));
+  const literal = path9.isAbsolute(spec) ? spec : folder + path9.sep + spec;
+  const stat2 = statSync4(literal, { throwIfNoEntry: false });
   if (stat2?.isFile())
     return (file) => key(file) === target && included(posix2(spec));
-  const lookupName = (file) => posix2(path10.isAbsolute(spec) ? file : path10.relative(folder, file));
+  const lookupName = (file) => posix2(path9.isAbsolute(spec) ? file : path9.relative(folder, file));
   if (!stat2?.isDirectory()) {
-    const written2 = posix2(path10.isAbsolute(spec) ? path10.relative(folder, spec) : spec).replace(/^(?:\.\/)+/, "");
-    const magic = rules.glob8 ? braceExpand(written2).length > 1 || import_picomatch4.default.scan(written2.replace(/[{}]/g, "_"), { nonegate: true }).isGlob : import_picomatch4.default.scan(written2.replace(/\[[^[\]\\]\]|[{}]/g, "_"), { nonegate: true }).isGlob;
-    const pattern = magic ? written2 : written2 + "+(" + extensions.map((ext2) => "." + ext2).join("|") + ")";
+    const written2 = posix2(path9.isAbsolute(spec) ? path9.relative(folder, spec) : spec).replace(/^(?:\.\/)+/, "");
+    const magic = rules.glob8 ? G(written2).length > 1 || import_picomatch4.default.scan(written2.replace(/[{}]/g, "_"), { nonegate: true }).isGlob : import_picomatch4.default.scan(written2.replace(/\[[^[\]\\]\]|[{}]/g, "_"), { nonegate: true }).isGlob;
+    const pattern = magic ? written2 : written2 + "+(" + extensions.map((ext) => "." + ext).join("|") + ")";
     const matches3 = specGlob(pattern, rules);
-    return (file) => matches3(posix2(path10.relative(folder, file))) && included(lookupName(file));
+    return (file) => matches3(posix2(path9.relative(folder, file))) && included(lookupName(file));
   }
   return (file) => {
-    if (!isInside(target, key(file)) || path10.basename(file).startsWith("."))
+    if (!isInside(target, key(file)) || path9.basename(file).startsWith("."))
       return false;
-    if (!recursive && key(path10.dirname(file)) !== target)
+    if (!recursive && key(path9.dirname(file)) !== target)
       return false;
     return extensions.some((extension) => file.endsWith(`.${extension}`)) && included(lookupName(file));
   };
 }
 function specGlob(pattern, rules) {
   const options = { ...SPEC_GLOB, nocase: rules.globsIgnoreCase };
-  const patterns2 = rules.pathsIgnoreCase && !rules.globsIgnoreCase ? braceExpand(pattern, SPEC_GLOB).map((expanded) => expanded.split("/").map((part2) => import_picomatch4.default.scan(part2, { nonegate: true }).isGlob ? part2 : anyCase(part2)).join("/")) : [pattern];
-  return (relative3) => patterns2.some((item) => minimatch(relative3, item, options));
+  const patterns2 = rules.pathsIgnoreCase && !rules.globsIgnoreCase ? G(pattern, SPEC_GLOB).map((expanded) => expanded.split("/").map((part2) => import_picomatch4.default.scan(part2, { nonegate: true }).isGlob ? part2 : anyCase(part2)).join("/")) : [pattern];
+  return (relative3) => patterns2.some((item) => R(relative3, item, options));
 }
 function anyCase(name) {
-  return name.replace(/./gsu, (char) => char.toLowerCase() === char.toUpperCase() ? escape(char, { windowsPathsNoEscape: true }) : `[${char.toLowerCase()}${char.toUpperCase()}]`);
+  return name.replace(/./gsu, (char) => char.toLowerCase() === char.toUpperCase() ? ur(char, { windowsPathsNoEscape: true }) : `[${char.toLowerCase()}${char.toUpperCase()}]`);
 }
 function withoutProjects(settings) {
   const root = settings;
@@ -31045,7 +29804,7 @@ function ignoreStatus(entry, rules, isFolder, from) {
   for (const rule of rules) {
     if (status === "included" === rule.negate)
       continue;
-    const relative3 = posix2(path10.relative(rule.folder, entry));
+    const relative3 = posix2(path9.relative(rule.folder, entry));
     const texts = [`/${relative3}`, relative3, ...isFolder ? [`/${relative3}/`, `${relative3}/`] : []];
     if (texts.some((text3) => rule.match(text3)))
       status = rule.negate ? "included" : "ignored";
@@ -31056,7 +29815,7 @@ function ignoreStatus(entry, rules, isFolder, from) {
 }
 function folders2(relative3) {
   const parts = relative3.split("/");
-  return parts.map((_, index) => parts.slice(0, parts.length - index).join("/"));
+  return parts.map((_2, index) => parts.slice(0, parts.length - index).join("/"));
 }
 function projectsRunning(projects, test, suites, file, configTags) {
   const titles = [...test.suitePath, test.title];
@@ -31067,7 +29826,7 @@ function projectsRunning(projects, test, suites, file, configTags) {
     const { name, grep, grepRoot } = project;
     if (grep && isDynamic)
       return null;
-    const text3 = [name, path10.relative(grepRoot, file), ...configTags ?? [], ...titles, ...tags].join(" ");
+    const text3 = [name, path9.relative(grepRoot, file), ...configTags ?? [], ...titles, ...tags].join(" ");
     if (grep && !grep(text3))
       continue;
     if (project.runsByDefault === null)
@@ -31129,9 +29888,9 @@ function metaIn(setting) {
 }
 function recordingSettings(project) {
   const read2 = (key) => {
-    const path22 = ["use", key];
-    const own = settingAt(project.settings, path22);
-    const setting = own && !isUnset(own) ? own : settingAt(project.config.settings, path22);
+    const path21 = ["use", key];
+    const own = settingAt(project.settings, path21);
+    const setting = own && !isUnset(own) ? own : settingAt(project.config.settings, path21);
     if (setting === null || isUnset(setting))
       return null;
     const value = metaIn(setting);
@@ -31146,27 +29905,27 @@ function recordingSettings(project) {
 function tagIn(setting) {
   if (setting.kind !== "object" || setting.rest !== null)
     return null;
-  const at = (key) => setting.keys.get(key) ?? null;
-  const name = at("name");
-  const priority = numberIn(at("priority"));
+  const at2 = (key) => setting.keys.get(key) ?? null;
+  const name = at2("name");
+  const priority = numberIn(at2("priority"));
   if (name?.kind !== "value" || typeof name.value !== "string" || priority === null)
     return null;
   const options = { run: {} };
   for (const flag of TAG_FLAGS) {
-    const value = at(flag);
+    const value = at2(flag);
     if (value?.kind !== "value" && value !== null)
       return null;
     if (value && !isUnset(value))
       options[flag] = Boolean(value.value);
   }
   for (const key of ["timeout", "repeats"]) {
-    const value = numberIn(at(key));
+    const value = numberIn(at2(key));
     if (value === null)
       return null;
     if (value !== void 0)
       options.run[key] = value;
   }
-  const retry = at("retry");
+  const retry = at2("retry");
   if (retry?.kind === "object" && settingAt(retry, ["condition"])?.kind === "unknown")
     return null;
   const count2 = retryIn(retry);
@@ -31174,7 +29933,7 @@ function tagIn(setting) {
     return null;
   if (count2 !== void 0)
     options.run.retry = count2;
-  const meta = at("meta");
+  const meta = at2("meta");
   if (meta && !isUnset(meta)) {
     const values = meta.kind === "object" ? metaIn(meta) : void 0;
     if (!values)
@@ -31207,24 +29966,24 @@ function configDefaults(projects) {
     return values.every((value) => value !== null && value !== void 0 && JSON.stringify(value) === first) ? values[0] : null;
   };
   const agreedText = (read2) => {
-    const texts = projects.map(({ defaults: defaults3 }) => {
-      const setting = read2(defaults3);
+    const texts = projects.map(({ defaults: defaults2 }) => {
+      const setting = read2(defaults2);
       return setting?.kind === "unknown" ? unknownText(setting) : null;
     });
     return texts.every((text3) => text3 === texts[0]) ? texts[0] : null;
   };
   return {
-    timeout: agreed((defaults3) => numberIn(defaults3.timeout)),
-    retry: agreed((defaults3) => retryIn(defaults3.retry)),
-    repeats: agreed((defaults3) => {
-      if (defaults3.repeatEach === null)
-        return numberIn(defaults3.repeats);
-      const repeatEach = numberIn(defaults3.repeatEach);
+    timeout: agreed((defaults2) => numberIn(defaults2.timeout)),
+    retry: agreed((defaults2) => retryIn(defaults2.retry)),
+    repeats: agreed((defaults2) => {
+      if (defaults2.repeatEach === null)
+        return numberIn(defaults2.repeats);
+      const repeatEach = numberIn(defaults2.repeatEach);
       return typeof repeatEach === "number" ? Math.max(repeatEach - 1, 0) : repeatEach;
     }),
-    timeoutText: agreedText((defaults3) => defaults3.timeout),
+    timeoutText: agreedText((defaults2) => defaults2.timeout),
     retryText: agreedText(({ retry }) => retry?.kind === "object" ? settingAt(retry, ["count"]) : retry),
-    repeatsText: agreedText((defaults3) => defaults3.repeatEach ?? defaults3.repeats),
+    repeatsText: agreedText((defaults2) => defaults2.repeatEach ?? defaults2.repeats),
     parallel: agreed(({ parallel }) => {
       if (parallel === null || isUnset(parallel))
         return void 0;
@@ -31243,7 +30002,7 @@ function fileConfig(placement, framework, version3, file) {
         forbidOnly,
         tags,
         configTags: [],
-        forTest: (test, suites) => filters.some((filter2) => filter2(test, suites)) ? NO_CONFIG : { projects: [], defaults: null }
+        forTest: (test, suites) => filters.some((filter) => filter(test, suites)) ? NO_CONFIG : { projects: [], defaults: null }
       };
     }
     return framework === "vitest" ? { forbidOnly, forTest: () => NO_CONFIG, tags, configTags: [] } : null;
@@ -31309,7 +30068,7 @@ function onlyRule(framework, settings) {
   return { message: `The config sets allowOnly to ${String(allow.value)}, so ${effect}.`, isSure: true };
 }
 function agreedTags(projects) {
-  const [first, ...others] = (projects ?? []).map(({ defaults: defaults3 }) => defaults3.tags);
+  const [first, ...others] = (projects ?? []).map(({ defaults: defaults2 }) => defaults2.tags);
   const text3 = JSON.stringify(first ?? null);
   return first && others.every((tags) => JSON.stringify(tags) === text3) ? first : null;
 }
@@ -31317,10 +30076,10 @@ function jestRootDir(settings, folder) {
   const setting = settingAt(settings, ["rootDir"]);
   if (setting === null || isUnset(setting))
     return folder;
-  return setting.kind === "value" && typeof setting.value === "string" ? path10.resolve(folder, replaceRootDir(folder, setting.value)) : unknownAt(setting);
+  return setting.kind === "value" && typeof setting.value === "string" ? path9.resolve(folder, replaceRootDir(folder, setting.value)) : unknownAt(setting);
 }
 function replaceRootDir(rootDir, item) {
-  return item.startsWith("<rootDir>") ? path10.join(rootDir, item.slice("<rootDir>".length)) : item;
+  return item.startsWith("<rootDir>") ? path9.join(rootDir, item.slice("<rootDir>".length)) : item;
 }
 function jestGlobs(globs) {
   const matchers = globs.map((glob2) => {
@@ -31355,9 +30114,9 @@ function mochaSettings(settings, args) {
       items: [...added.map((value) => ({ kind: "value", value })), ...existing]
     });
   }
-  const ui = args.options.get("ui")?.at(-1);
-  if (ui !== void 0)
-    keys.set("ui", { kind: "value", value: ui });
+  const ui2 = args.options.get("ui")?.at(-1);
+  if (ui2 !== void 0)
+    keys.set("ui", { kind: "value", value: ui2 });
   const recursive = args.options.get("recursive");
   if (recursive)
     keys.set("recursive", { kind: "value", value: recursive[0] !== "false" });
@@ -31374,16 +30133,16 @@ function isFileAt(file) {
 }
 function mochaInterface(placement, configs) {
   const { config, settings } = placement;
-  const ui = settings ? settingAt(settings, ["ui"]) : null;
-  if (ui === null || isUnset(ui))
+  const ui2 = settings ? settingAt(settings, ["ui"]) : null;
+  if (ui2 === null || isUnset(ui2))
     return "bdd";
-  if (ui.kind !== "value") {
-    configs.reportUnknown(unknownAt(ui), "ui", "the scan reads the tests as Mocha's default, BDD");
+  if (ui2.kind !== "value") {
+    configs.reportUnknown(unknownAt(ui2), "ui", "the scan reads the tests as Mocha's default, BDD");
     return "bdd";
   }
-  if (ui.value === "bdd" || ui.value === "tdd")
-    return ui.value;
-  const message = `The config's ui '${String(ui.value)}' is an interface the scan doesn't read, so it reads the tests as Mocha's default, BDD.`;
+  if (ui2.value === "bdd" || ui2.value === "tdd")
+    return ui2.value;
+  const message = `The config's ui '${String(ui2.value)}' is an interface the scan doesn't read, so it reads the tests as Mocha's default, BDD.`;
   if (config)
     configs.reportConfig(config, message);
   return "bdd";
@@ -31435,7 +30194,7 @@ function importMap(placement, framework) {
 function readImportMap(config, settings, placement, framework) {
   const map2 = { aliases: [], paths: [], directories: [], root: null };
   if (framework === "vitest") {
-    map2.root = placement.projects?.[0]?.root ?? path10.dirname(config.file);
+    map2.root = placement.projects?.[0]?.root ?? path9.dirname(config.file);
     const sources = settings === config.settings ? [settings] : [settings, config.settings];
     for (const source of sources) {
       for (const key of [
@@ -31448,7 +30207,7 @@ function readImportMap(config, settings, placement, framework) {
       }
     }
   } else if (framework === "jest") {
-    const rootDir = placement.projects?.[0]?.root ?? path10.dirname(config.file);
+    const rootDir = placement.projects?.[0]?.root ?? path9.dirname(config.file);
     const mapper = settingAt(settings, ["moduleNameMapper"]);
     for (const [pattern, target] of mapper?.kind === "object" ? mapper.keys : []) {
       const replacements = (target.kind === "list" ? strings(target) : stringOf(target)).map((item) => replaceRootDir(rootDir, item));
@@ -31458,10 +30217,10 @@ function readImportMap(config, settings, placement, framework) {
     }
     if (mapper?.kind === "unknown")
       map2.aliases.push({ find: /./, replacements: [], replacesName: true });
-    map2.paths = strings(settingAt(settings, ["modulePaths"])).map((item) => path10.resolve(rootDir, replaceRootDir(rootDir, item)));
+    map2.paths = strings(settingAt(settings, ["modulePaths"])).map((item) => path9.resolve(rootDir, replaceRootDir(rootDir, item)));
     for (const item of strings(settingAt(settings, ["moduleDirectories"]))) {
       const directory = replaceRootDir(rootDir, item);
-      if (path10.isAbsolute(directory))
+      if (path9.isAbsolute(directory))
         map2.paths.push(directory);
       else if (directory !== "node_modules")
         map2.directories.push(directory);
@@ -31521,10 +30280,11 @@ function nodeTestArguments(manifest, setups = false) {
 var import_picomatch4, PLAYWRIGHT_TEST_MATCH, VITEST_CONFIG, JEST_TEST_MATCH, JEST_CONFIG_EXTENSIONS, JEST_EXTENSIONS, NEUTRAL_PRESETS, VITEST_WORKSPACES, NO_DEFAULTS, ASSUMED, SCRIPT_RUNNERS, NOT_FOUND, UNNAMED, CANDIDATES, CANDIDATE_RUNNERS, ConfigRuns, SPEC_GLOB, TAG_FLAGS, NO_CONFIG, UNKNOWN_DEFAULTS, WDIO_EXTENSIONS, importMaps;
 var init_config_runs = __esm({
   async "node_modules/test-inventory/dist/config-runs.js"() {
-    init_esm4();
+    init_index_min();
     import_picomatch4 = __toESM(require_picomatch2(), 1);
     init_dist2();
     await init_config();
+    init_framework_version();
     await init_guardrails();
     init_workflow_configs();
     await init_common();
@@ -31574,7 +30334,7 @@ var init_config_runs = __esm({
       nodeRuns = null;
       /** What the `node --test` scripts of a folder's package.json run, by the folder; null for none. */
       nodeFolders = /* @__PURE__ */ new Map();
-      bunFiles = null;
+      bunFiles = /* @__PURE__ */ new Map();
       /** The Vitest configs whose projects are being found, with their names, to stop at one whose projects name itself. */
       expanding = /* @__PURE__ */ new Map();
       /** The routes the scripts of a folder's package.json give the runner, by the folder. */
@@ -31587,12 +30347,12 @@ var init_config_runs = __esm({
         this.framework = framework;
         this.version = version3;
         this.findsFiles = candidates !== null;
-        this.candidates = framework === "playwright" && candidates ? candidates.map((file) => file.split(path10.sep)).sort((a, b) => {
-          let i = 0;
-          while (a[i] === b[i] && i < a.length - 1)
-            i++;
-          return a[i].localeCompare(b[i]);
-        }).map((parts) => parts.join(path10.sep)) : candidates ?? [];
+        this.candidates = framework === "playwright" && candidates ? candidates.map((file) => file.split(path9.sep)).sort((a2, b2) => {
+          let i2 = 0;
+          while (a2[i2] === b2[i2] && i2 < a2.length - 1)
+            i2++;
+          return a2[i2].localeCompare(b2[i2]);
+        }).map((parts) => parts.join(path9.sep)) : candidates ?? [];
         this.selection = selection;
       }
       /**
@@ -31623,7 +30383,7 @@ var init_config_runs = __esm({
       *scriptRoutesAbove(file) {
         if (!isInside(this.configs.root, file))
           return;
-        for (let folder = path10.dirname(file); ; folder = path10.dirname(folder)) {
+        for (let folder = path9.dirname(file); ; folder = path9.dirname(folder)) {
           yield* this.routesIn(folder);
           if (folder === this.configs.root)
             break;
@@ -31632,12 +30392,9 @@ var init_config_runs = __esm({
       placeByConfigs(file) {
         if (this.framework === "mocha")
           return this.placeMocha(file);
-        if (this.framework === "jasmine")
-          return this.placeJasmine(file);
-        if (this.framework === "cypress")
-          return this.placeCypress(file);
-        if (this.framework === "webdriverio")
-          return this.placeWebdriverIO(file);
+        if (this.framework === "jasmine" || this.framework === "cypress" || this.framework === "webdriverio") {
+          return this.placeInOwnFolder(file);
+        }
         if (this.framework === "node")
           return this.placeNode(file);
         if (this.framework === "bun")
@@ -31688,7 +30445,7 @@ var init_config_runs = __esm({
       candidateSubfolders() {
         const folders3 = /* @__PURE__ */ new Set();
         for (const candidate of this.candidates) {
-          for (let folder = path10.dirname(candidate); isInside(this.configs.root, folder); folder = path10.dirname(folder)) {
+          for (let folder = path9.dirname(candidate); isInside(this.configs.root, folder); folder = path9.dirname(folder)) {
             if (folders3.has(folder))
               break;
             folders3.add(folder);
@@ -31796,15 +30553,15 @@ var init_config_runs = __esm({
                     continue;
                   if (!this.projectsOfRoute(other).includes(item.project) || other.selects?.(file, item.project) === false)
                     continue;
-                  const filter2 = other.testFilter?.(file, item.project);
-                  if (!filter2) {
+                  const filter = other.testFilter?.(file, item.project);
+                  if (!filter) {
                     alternatives2.length = 0;
                     break;
                   }
-                  alternatives2.push(filter2);
+                  alternatives2.push(filter);
                 }
                 if (alternatives2.length)
-                  testFilters.set(item.project.about, (test, suites) => alternatives2.some((filter2) => filter2(test, suites)));
+                  testFilters.set(item.project.about, (test, suites) => alternatives2.some((filter) => filter(test, suites)));
               }
             }
             let preloaded = route.preloaded?.get(file);
@@ -31854,14 +30611,14 @@ var init_config_runs = __esm({
         if (cached)
           return cached;
         const routes = [];
-        const manifest = path10.join(folder, "package.json");
+        const manifest = path9.join(folder, "package.json");
         let scripts = {};
         try {
           scripts = JSON.parse(readFileSync5(manifest, "utf8")).scripts ?? {};
         } catch {
         }
         const canEnter = (dir) => {
-          const cwd = path10.resolve(folder, dir);
+          const cwd = path9.resolve(folder, dir);
           if (cwd !== this.configs.root && !isInside(this.configs.root, cwd))
             return null;
           return statSync4(cwd, { throwIfNoEntry: false })?.isDirectory() === true;
@@ -31888,7 +30645,7 @@ var init_config_runs = __esm({
             routes.push({ manifest: manifest2, unknown: unknown2 });
             continue;
           }
-          const cwd = path10.resolve(start, command.cwd ?? ".");
+          const cwd = path9.resolve(start, command.cwd ?? ".");
           if (this.framework === "mocha") {
             const route2 = this.mochaRoute(cwd, command.config, command.args);
             if (route2 === null)
@@ -31900,13 +30657,13 @@ var init_config_runs = __esm({
             routes.push({ config: route2.config, root: cwd, mocha: route2.args, workflow });
             continue;
           }
-          const root = command.root === null ? cwd : path10.resolve(cwd, command.root);
+          const root = command.root === null ? cwd : path9.resolve(cwd, command.root);
           const from = this.framework === "vitest" || this.framework === "cypress" ? root : cwd;
           let config;
           if (command.config === null)
             config = this.defaultConfigIn(root);
           else {
-            const target = path10.resolve(from, command.config);
+            const target = path9.resolve(from, command.config);
             const stat2 = statSync4(target, { throwIfNoEntry: false });
             if (!stat2)
               continue;
@@ -31962,14 +30719,14 @@ var init_config_runs = __esm({
       }
       matchScriptFiles(filters, folder, route) {
         if (this.framework === "jest") {
-          const paths = new Set(filters.map((filter2) => path10.resolve(folder, filter2)));
+          const paths = new Set(filters.map((filter) => path9.resolve(folder, filter)));
           return (file) => paths.has(file);
         }
         if (this.framework === "playwright") {
           const patterns2 = [];
-          for (const filter2 of filters) {
-            const literal2 = /^\/(.*)\/([gi]*)$/.exec(filter2);
-            const pattern = literal2 ? regExp(literal2[1], literal2[2]) : new RegExp(filter2, "i");
+          for (const filter of filters) {
+            const literal = /^\/(.*)\/([gi]*)$/.exec(filter);
+            const pattern = literal ? regExp(literal[1], literal[2]) : new RegExp(filter, "i");
             if (!pattern)
               return () => false;
             patterns2.push(pattern);
@@ -32031,22 +30788,22 @@ var init_config_runs = __esm({
               return false;
             if (!project.runs?.(file))
               return true;
-            const filter2 = locationFilter(file);
-            if (!filter2)
+            const filter = locationFilter(file);
+            if (!filter)
               return true;
             const records = selectedTests(file);
-            return records.tests.some((test) => filter2(test, records.suites));
+            return records.tests.some((test) => filter(test, records.suites));
           };
         }
         return (file, project) => {
           const dir = project.about.testDir;
-          const test = posix2(path10.relative(dir, file)).toLocaleLowerCase();
-          return filters.some((filter2) => {
-            if (path10.isAbsolute(filter2) && posix2(file).startsWith(filter2))
+          const test = posix2(path9.relative(dir, file)).toLocaleLowerCase();
+          return filters.some((filter) => {
+            if (path9.isAbsolute(filter) && posix2(file).startsWith(filter))
               return true;
-            const relative3 = posix2(path10.relative(dir, path10.resolve(folder, filter2)));
-            const resolved = filter2.endsWith("/") ? path10.posix.join(relative3, "/") : relative3;
-            return test.includes(filter2.toLocaleLowerCase()) || test.includes(resolved.toLocaleLowerCase());
+            const relative3 = posix2(path9.relative(dir, path9.resolve(folder, filter)));
+            const resolved = filter.endsWith("/") ? path9.posix.join(relative3, "/") : relative3;
+            return test.includes(filter.toLocaleLowerCase()) || test.includes(resolved.toLocaleLowerCase());
           });
         };
       }
@@ -32060,7 +30817,7 @@ var init_config_runs = __esm({
         if (own || this.framework !== "vitest" || atLeast(this.version, 5, 0))
           return own;
         const { root } = this.configs;
-        for (let above = path10.dirname(folder); above === root || isInside(root, above); above = path10.dirname(above)) {
+        for (let above = path9.dirname(folder); above === root || isInside(root, above); above = path9.dirname(above)) {
           const config = this.configs.inFolder(above);
           if (config)
             return config;
@@ -32074,11 +30831,11 @@ var init_config_runs = __esm({
        */
       mochaRoute(folder, named, words) {
         const args = mochaArguments(words);
-        const rc = args.options.has("no-config") ? false : named === null ? void 0 : path10.resolve(folder, named);
+        const rc = args.options.has("no-config") ? false : named === null ? void 0 : path9.resolve(folder, named);
         if (rc && !isFileAt(rc))
           return null;
         const manifest = args.options.has("no-package") ? false : args.options.get("package")?.at(-1);
-        const config = this.configs.mochaConfig(folder, rc, manifest === void 0 ? void 0 : manifest && path10.resolve(folder, manifest));
+        const config = this.configs.mochaConfig(folder, rc, manifest === void 0 ? void 0 : manifest && path9.resolve(folder, manifest));
         return { config, args };
       }
       /** A route's projects, as the runner started in its folder finds them; Vitest's defaults there without a config. */
@@ -32093,6 +30850,8 @@ var init_config_runs = __esm({
             projects = this.vitestProjects(config, null, route.root);
           else if (this.framework === "cypress")
             projects = this.cypressProjects(config, route.root);
+          else if (this.framework === "webdriverio")
+            projects = [this.webdriverioProject(config, route.root)];
           else
             projects = this.projectsOf(config);
           this.routeProjects.set(key, projects);
@@ -32184,20 +30943,20 @@ var init_config_runs = __esm({
         if (recursiveSetting?.kind === "unknown")
           return this.unknownProject(config, recursiveSetting, "recursive");
         const recursive = recursiveSetting?.kind === "value" && recursiveSetting.value === true;
-        const extensions = lists.extension.map((ext2) => ext2.replace(/^\./, ""));
+        const extensions = lists.extension.map((ext) => ext.replace(/^\./, ""));
         const ignores = [...lists.ignore, ...lists.exclude];
-        const included = (file) => !ignores.some((pattern) => minimatch(file, pattern, { windowsPathsNoEscape: true }));
+        const included = (file) => !ignores.some((pattern) => R(file, pattern, { windowsPathsNoEscape: true }));
         const rules = mochaGlobRules(this.version, process.platform);
         const specs = lists.spec.map((spec) => mochaSpec(folder, spec, extensions, recursive, included, rules));
         const loaded = /* @__PURE__ */ new Set();
         for (const entry of lists.file) {
-          const target = path10.resolve(folder, entry);
+          const target = path9.resolve(folder, entry);
           if (isFileAt(target))
             loaded.add(target);
           else {
             try {
               const resolved = createRequire3(import.meta.url).resolve(target);
-              loaded.add(path10.resolve(folder, path10.relative(realpathSync5(folder), resolved)));
+              loaded.add(path9.resolve(folder, path9.relative(realpathSync5(folder), resolved)));
             } catch {
             }
           }
@@ -32226,7 +30985,7 @@ var init_config_runs = __esm({
           about,
           unknown: null,
           runs: (file) => {
-            const relative3 = posix2(path10.relative(folder, file));
+            const relative3 = posix2(path9.relative(folder, file));
             if (loaded.has(file))
               return "test";
             return (this.findsFiles ? specs.some((spec) => spec(file)) : included(relative3)) ? "test" : false;
@@ -32234,28 +30993,58 @@ var init_config_runs = __esm({
         };
       }
       /**
-       * Jasmine runs one set of files, from its config. Without one it runs none, unless it is given files: Karma and
-       * Angular projects give it theirs from their own configs, which the scan doesn't read, so their globs decide.
+       * The configs a file may run with under a runner that reads only the config of the folder it starts in: the root's or,
+       * without one, those of the folders below, which are projects of their own. One that a package.json script starts the
+       * runner with is left to `placeByScripts`, which knows the folder the script starts in.
        */
-      placeJasmine(file) {
-        const config = this.configs.jasmineConfig();
-        if (!config)
-          return { config: null, settings: null, runs: this.findsFiles ? false : "test", projects: null };
-        const [project] = this.projectsOf(config);
-        if (project.unknown) {
-          this.configs.reportUnknown(project.unknown.setting, project.unknown.key, this.findsFiles ? NOT_FOUND : ASSUMED);
-          return { config, settings: project.settings, runs: null, projects: null };
+      ownConfigs(file) {
+        const { root } = this.configs;
+        const rootConfig = this.configs.inFolder(root);
+        if (rootConfig)
+          return [rootConfig];
+        if (!isInside(root, file))
+          return [];
+        const scripted = /* @__PURE__ */ new Set();
+        if (this.findsFiles && SCRIPT_RUNNERS.has(this.framework)) {
+          for (const route of this.scriptRoutesAbove(file))
+            if ("config" in route && route.config)
+              scripted.add(route.config);
         }
-        const runs = project.runs(file);
-        return { config, settings: project.settings, runs, projects: runs ? [project.about] : [] };
+        return this.configs.around(file).filter((config) => !scripted.has(config));
       }
       /**
-       * The files Jasmine runs: those under `spec_dir`, from the root, that a `spec_files` glob matches, less those a glob
+       * Jasmine, Cypress and WebdriverIO run the files of the config in the folder they start in: the root, or a folder
+       * below it with a config of its own. The outermost config that runs a file wins; for a file the patterns give, the
+       * nearest. Without a config they run nothing, unless they are given files, as Karma and Angular give Jasmine theirs.
+       */
+      placeInOwnFolder(file) {
+        const around = this.ownConfigs(file);
+        const nearest = around.at(-1);
+        if (!nearest)
+          return { config: null, settings: null, runs: this.findsFiles ? false : "test", projects: null };
+        let unknown2;
+        for (const config of this.findsFiles ? around : [...around].reverse()) {
+          const projects = this.projectsOf(config);
+          const running = projects.filter((project) => project.runs?.(file));
+          if (running.length > 0) {
+            const { settings } = running[0];
+            return { config, settings, runs: "test", projects: running.map((project) => project.about) };
+          }
+          unknown2 ??= projects.find((project) => project.unknown);
+        }
+        if (unknown2?.unknown) {
+          this.configs.reportUnknown(unknown2.unknown.setting, unknown2.unknown.key, this.findsFiles ? NOT_FOUND : ASSUMED);
+          return { config: unknown2.config, settings: unknown2.settings, runs: null, projects: null };
+        }
+        return { config: nearest, settings: nearest.settings, runs: false, projects: [] };
+      }
+      /**
+       * The files Jasmine runs: those under `spec_dir`, from the folder it starts in, that a `spec_files` glob matches, less those a glob
        * starting with `!` matches, dot files included. With globs, every file they match, as files given to Jasmine replace
        * `spec_files`.
        */
       jasmineProject(config) {
-        const folder = this.configs.root;
+        const folder = path9.resolve(this.configs.root, this.configs.relative(config.file).replace(/(^|\/)(?:spec\/support\/)?[^/]+$/, "$1"));
         const settings = config.settings;
         const dirSetting = settingAt(settings, ["spec_dir"]);
         if (dirSetting?.kind === "unknown")
@@ -32267,13 +31056,13 @@ var init_config_runs = __esm({
           return this.unknownProject(config, found, "spec_files");
         const globs = found.map((glob2) => ({ exclude: glob2.startsWith("!"), glob: glob2.replace(/^!/, "") }));
         const matcher = (exclude) => {
-          const list2 = globs.filter((item) => item.exclude === exclude).map((item) => posix2(path10.join(specDir, item.glob)));
+          const list2 = globs.filter((item) => item.exclude === exclude).map((item) => posix2(path9.join(specDir, item.glob)));
           return list2.length > 0 ? (0, import_picomatch4.default)(list2, { dot: exclude }) : () => false;
         };
         const [included, excluded] = [matcher(false), matcher(true)];
         const about = {
           name: "",
-          testDir: path10.resolve(folder, specDir),
+          testDir: path9.resolve(folder, specDir),
           dependencies: [],
           settings,
           root: folder,
@@ -32292,47 +31081,26 @@ var init_config_runs = __esm({
           runs: (file) => {
             if (!this.findsFiles)
               return "test";
-            const relative3 = posix2(path10.relative(folder, file));
+            const relative3 = posix2(path9.relative(folder, file));
             return included(relative3) && !excluded(relative3) ? "test" : false;
           }
-        };
-      }
-      /**
-       * Cypress runs a file in its e2e project, or in its component project when the config sets up component testing.
-       * Without a config it runs nothing, unless it is given files.
-       */
-      placeCypress(file) {
-        const config = this.configs.rootConfig();
-        if (!config)
-          return { config: null, settings: null, runs: this.findsFiles ? false : "test", projects: null };
-        const projects = this.projectsOf(config);
-        const unknown2 = projects.find((project) => project.unknown);
-        if (unknown2?.unknown) {
-          this.configs.reportUnknown(unknown2.unknown.setting, unknown2.unknown.key, this.findsFiles ? NOT_FOUND : ASSUMED);
-          return { config, settings: unknown2.settings, runs: null, projects: null };
-        }
-        const running = projects.filter((project) => project.runs?.(file));
-        return {
-          config,
-          settings: config.settings,
-          runs: running.length > 0 ? "test" : false,
-          projects: running.map((project) => project.about)
         };
       }
       /**
        * Cypress's testing types as projects: `e2e`, and `component` when the config has it. Each runs the files under the
        * config's folder that its `specPattern` matches, dot files left out, without those its `excludeSpecPattern` matches,
        * dot files included, and those in `node_modules` unless a `specPattern` names it; component testing also leaves out
-       * the files e2e's `specPattern` matches. `cypress run` matches each pattern against the whole path, as globby does.
+       * the files e2e's `specPattern` matches. `cypress run` matches each pattern against the whole path, as globby does,
+       * and runs a file given to it only when the testing type's `specPattern` takes the file too.
        */
-      cypressProjects(config, folder = path10.dirname(config.file)) {
+      cypressProjects(config, folder = path9.dirname(config.file)) {
         const types = [
           ["e2e", ["cypress/e2e/**/*.cy.{js,jsx,ts,tsx}"], ["*.hot-update.js"]]
         ];
         if (settingAt(config.settings, ["component"]) !== null) {
           types.push(["component", ["**/*.cy.{js,jsx,ts,tsx}"], ["**/__snapshots__/*", "**/__image_snapshots__/*"]]);
         }
-        const relative3 = (glob2) => posix2(glob2.startsWith(folder + path10.sep) ? path10.relative(folder, glob2) : glob2);
+        const relative3 = (glob2) => posix2(glob2.startsWith(folder + path9.sep) ? path9.relative(folder, glob2) : glob2);
         const projects = [];
         let e2eSpecs = [];
         for (const [type, defaultSpecs, defaultExcludes] of types) {
@@ -32351,7 +31119,7 @@ var init_config_runs = __esm({
           if (type === "e2e")
             e2eSpecs = specs;
           const below = (glob2) => [glob2, `${glob2.replace(/\/+$/, "")}/**`];
-          const isFolder = (glob2) => !import_picomatch4.default.scan(glob2).isGlob && statSync4(path10.resolve(folder, glob2), { throwIfNoEntry: false })?.isDirectory();
+          const isFolder = (glob2) => !import_picomatch4.default.scan(glob2).isGlob && statSync4(path9.resolve(folder, glob2), { throwIfNoEntry: false })?.isDirectory();
           const isSpec = (0, import_picomatch4.default)(specs.filter((glob2) => !glob2.startsWith("!")).map(relative3).flatMap((glob2) => isFolder(glob2) ? below(glob2) : [glob2]));
           const excluded = [...excludes, ...type === "component" ? e2eSpecs : []].map((glob2) => relative3(glob2.replace(/^!/, ""))).flatMap(below);
           excluded.push(...specs.filter((glob2) => glob2.startsWith("!")).flatMap((glob2) => below(relative3(glob2.slice(1)))));
@@ -32381,36 +31149,53 @@ var init_config_runs = __esm({
             about,
             unknown: null,
             runs: (file) => {
-              const from = posix2(path10.relative(folder, file));
+              const from = posix2(path9.relative(folder, file));
               return isSpec(from) && !isExcluded(from) ? "test" : false;
             }
           });
         }
         return projects;
       }
-      /** `bun test` runs the files of `bunFilesOf`, with the settings of the `bunfig.toml` in the root, when there is one. */
+      /**
+       * `bun test` runs the files of `bunFilesOf`, with the settings of the `bunfig.toml` in the folder it starts in: the
+       * root or, when neither its `bunfig.toml` nor its scripts have to do with tests, a folder below it whose `bunfig.toml`
+       * has a `[test]` table, which then is a project of its own.
+       */
       placeBun(file) {
-        const config = this.configs.rootConfig();
-        if (!this.bunFiles) {
-          this.bunFiles = this.bunFilesOf(config);
-          if (this.bunFiles.refused)
-            this.configs.reportConfig(config, this.bunFiles.refused);
+        const { root } = this.configs;
+        const rootConfig = this.configs.inFolder(root);
+        const isForTests = (config) => config !== null && settingAt(config.settings, ["test"]) !== null;
+        const below = isForTests(rootConfig) || !isInside(root, file) || declares(path9.join(root, "package.json"), "bun") ? [] : this.configs.around(file).filter((config) => config !== rootConfig && isForTests(config));
+        const configs = below.length > 0 ? below : [rootConfig];
+        for (const config of this.findsFiles ? configs : [...configs].reverse()) {
+          const found = this.bunFilesOf(config);
+          if (found.refused !== null || this.findsFiles && !found.runs(file))
+            continue;
+          const projects = config && [found.isConcurrent(file) ? found.concurrent : found.about];
+          return { config, settings: config?.settings ?? null, runs: "test", projects };
         }
-        const found = this.bunFiles;
-        const runs = found.refused === null && (!this.findsFiles || found.runs(file)) ? "test" : false;
-        if (!config)
-          return { config: null, settings: null, runs, projects: null };
-        const projects = runs ? [found.isConcurrent(file) ? found.concurrent : found.about] : [];
-        return { config, settings: config.settings, runs, projects };
+        const nearest = configs.at(-1);
+        return { config: nearest, settings: nearest?.settings ?? null, runs: false, projects: nearest && [] };
+      }
+      /** What `bunFilesOf` reads from a config, once, reporting a config Bun refuses. */
+      bunFilesOf(config) {
+        let found = this.bunFiles.get(config);
+        if (!found) {
+          found = this.readBunFiles(config);
+          this.bunFiles.set(config, found);
+          if (config && found.refused !== null)
+            this.configs.reportConfig(config, found.refused);
+        }
+        return found;
       }
       /**
-       * The files `bun test` runs: those under `[test] root`, the root by default, whose name without its extension ends
+       * The files `bun test` runs: those under `[test] root`, the folder it starts in by default, whose name without its extension ends
        * with `.test`, `_test`, `.spec` or `_spec`, with a JavaScript or TypeScript extension, outside dot folders and
        * `node_modules`, and from Bun 1.3.11 outside the folders and files a `pathIgnorePatterns` glob matches. `[test] retry`
        * applies to every test, and the tests of the files a `concurrentTestGlob` glob matches run at once.
        */
-      bunFilesOf(config) {
-        const folder = this.configs.root;
+      readBunFiles(config) {
+        const folder = config ? path9.dirname(config.file) : this.configs.root;
         const settings = config?.settings ?? emptySettings();
         const read2 = (key) => {
           const setting = settingAt(settings, ["test", key]);
@@ -32425,7 +31210,7 @@ var init_config_runs = __esm({
         const concurrent = read2("concurrentTestGlob");
         const wrong = ignored === null ? "pathIgnorePatterns" : concurrent === null ? "concurrentTestGlob" : null;
         const refused2 = wrong && `The config's test.${wrong} is not a string or a list of strings, so Bun refuses the config and runs no test.`;
-        const testRoot = path10.resolve(folder, roots[0] ?? ".");
+        const testRoot = path9.resolve(folder, roots[0] ?? ".");
         const isIgnored = (0, import_picomatch4.default)(ignored ?? []);
         const isConcurrent = (0, import_picomatch4.default)(concurrent ?? [], { dot: true });
         const about = (parallel) => ({
@@ -32454,11 +31239,11 @@ var init_config_runs = __esm({
           runs: (file) => {
             if (!isInside(testRoot, file))
               return false;
-            const relative3 = posix2(path10.relative(folder, file));
+            const relative3 = posix2(path9.relative(folder, file));
             const parts = relative3.split("/");
             if (parts.some((part2) => part2.startsWith(".") || part2 === "node_modules"))
               return false;
-            if (parts.some((_, index) => isIgnored(parts.slice(0, index + 1).join("/"))))
+            if (parts.some((_2, index) => isIgnored(parts.slice(0, index + 1).join("/"))))
               return false;
             return /(\.test|_test|\.spec|_spec)\.(js|jsx|ts|tsx|mjs|cjs|mts|cts)$/i.test(relative3);
           }
@@ -32469,7 +31254,7 @@ var init_config_runs = __esm({
         if (!this.findsFiles)
           return { config: null, settings: null, runs: "test", projects: null };
         this.nodeRuns ??= this.nodeFiles();
-        const runs = this.nodeRuns(posix2(path10.relative(this.configs.root, file)));
+        const runs = this.nodeRuns(posix2(path9.relative(this.configs.root, file)));
         return { config: null, settings: null, runs: runs ? "test" : false, projects: null };
       }
       /**
@@ -32486,10 +31271,10 @@ var init_config_runs = __esm({
         const hasSubpackageNode = rootNode === null && [...this.candidateSubfolders()].some((folder) => this.nodeFolderFiles(folder) !== null);
         const fromRoot = rootNode ?? (hasSubpackageNode ? () => false : this.nodeGlobs(root, [[]]));
         return (relative3) => {
-          const file = path10.join(root, relative3);
+          const file = path9.join(root, relative3);
           let runs = fromRoot(relative3);
-          for (let folder = path10.dirname(file); !runs && folder !== root; folder = path10.dirname(folder)) {
-            runs = this.nodeFolderFiles(folder)?.(posix2(path10.relative(folder, file))) ?? false;
+          for (let folder = path9.dirname(file); !runs && folder !== root; folder = path9.dirname(folder)) {
+            runs = this.nodeFolderFiles(folder)?.(posix2(path9.relative(folder, file))) ?? false;
           }
           return runs && !relative3.split("/").includes("node_modules");
         };
@@ -32498,7 +31283,7 @@ var init_config_runs = __esm({
       nodeFolderFiles(folder) {
         let runs = this.nodeFolders.get(folder);
         if (runs === void 0) {
-          const commands = nodeTestArguments(path10.join(folder, "package.json"));
+          const commands = nodeTestArguments(path9.join(folder, "package.json"));
           runs = commands.length > 0 ? this.nodeGlobs(folder, commands) : null;
           this.nodeFolders.set(folder, runs);
         }
@@ -32507,28 +31292,15 @@ var init_config_runs = __esm({
       /** The files node:test commands started in a folder run, each command as the files it gives, from the folder. */
       nodeGlobs(folder, commands) {
         const extensions = stripsTypes(this.version) ? "cjs,mjs,js,cts,mts,ts" : "cjs,mjs,js";
-        const defaults3 = ["**/*.test", "**/*-test", "**/*_test", "**/test-*", "**/test", "**/test/**/*"].map((glob2) => `${glob2}.{${extensions}}`);
+        const defaults2 = ["**/*.test", "**/*-test", "**/*_test", "**/test-*", "**/test", "**/test/**/*"].map((glob2) => `${glob2}.{${extensions}}`);
         const searchesFolders = atLeast(this.version, 26, 8);
-        const globs = commands.flatMap((files) => files.length === 0 ? defaults3 : files.flatMap((argument) => {
-          const target = path10.resolve(folder, argument);
+        const globs = commands.flatMap((files) => files.length === 0 ? defaults2 : files.flatMap((argument) => {
+          const target = path9.resolve(folder, argument);
           if (!searchesFolders || !existsSync3(target) || !statSync4(target).isDirectory())
             return [argument];
-          return defaults3.map((glob2) => `${argument.replace(/\/+$/, "")}/${glob2}`);
+          return defaults2.map((glob2) => `${argument.replace(/\/+$/, "")}/${glob2}`);
         }));
-        return (0, import_picomatch4.default)(globs.map((glob2) => path10.posix.normalize(posix2(glob2))));
-      }
-      /** WebdriverIO runs the files of the config in the root; without one, it runs nothing, unless it is given files. */
-      placeWebdriverIO(file) {
-        const config = this.configs.rootConfig();
-        if (!config)
-          return { config: null, settings: null, runs: this.findsFiles ? false : "test", projects: null };
-        const [project] = this.projectsOf(config);
-        if (project.unknown) {
-          this.configs.reportUnknown(project.unknown.setting, project.unknown.key, this.findsFiles ? NOT_FOUND : ASSUMED);
-          return { config, settings: project.settings, runs: null, projects: null };
-        }
-        const runs = project.runs(file);
-        return { config, settings: project.settings, runs, projects: runs ? [project.about] : [] };
+        return (0, import_picomatch4.default)(globs.map((glob2) => path9.posix.normalize(posix2(glob2))));
       }
       /**
        * The files `wdio` runs: those under `rootDir`, the config's folder by default, or before WebdriverIO 8 the folder it
@@ -32542,14 +31314,14 @@ var init_config_runs = __esm({
        * Some rules changed in a patch release, and the version holds no patch, so a whole minor version follows its newest
        * release: 8.14.0 to 8.14.4 match names in the folder only, and 8.29.0 and 8.29.1 read every entry as a glob.
        */
-      webdriverioProject(config) {
+      webdriverioProject(config, start = path9.dirname(config.file)) {
         const { settings } = config;
         const since2 = (major, minor) => atLeast(this.version, major, minor);
         const writtenRoot2 = since2(8, 0) ? settingAt(settings, ["rootDir"]) : null;
         if (writtenRoot2 !== null && !isUnset(writtenRoot2) && !(writtenRoot2.kind === "value" && typeof writtenRoot2.value === "string")) {
           return this.unknownProject(config, unknownAt(writtenRoot2), "rootDir");
         }
-        const folder = writtenRoot2?.kind === "value" && typeof writtenRoot2.value === "string" ? path10.resolve(this.configs.root, writtenRoot2.value) : since2(8, 0) ? path10.dirname(config.file) : this.configs.root;
+        const folder = writtenRoot2?.kind === "value" && typeof writtenRoot2.value === "string" ? path9.resolve(start, writtenRoot2.value) : since2(8, 0) ? path9.dirname(config.file) : start;
         const globs = (owner2, keys) => {
           const setting = keys.map((key) => settingAt(owner2, [key])).find((item) => item !== null && !isUnset(item));
           if (!setting)
@@ -32560,7 +31332,7 @@ var init_config_runs = __esm({
         };
         const fromRoot = (glob2) => {
           const slashed = glob2.replaceAll("\\", "/");
-          return path10.posix.normalize(path10.isAbsolute(slashed) ? posix2(path10.relative(folder, slashed)) : slashed);
+          return path9.posix.normalize(path9.isAbsolute(slashed) ? posix2(path9.relative(folder, slashed)) : slashed);
         };
         const relativeGlobs = (list2) => list2.filter((glob2) => !glob2.startsWith("!")).map((glob2) => since2(8, 14) && !/[/\\]/.test(glob2) ? `**/${fromRoot(glob2)}` : fromRoot(glob2));
         const matcher = (list2) => (0, import_picomatch4.default)(relativeGlobs(list2));
@@ -32633,7 +31405,7 @@ var init_config_runs = __esm({
           about,
           unknown: null,
           runs: (file) => {
-            const relative3 = posix2(path10.relative(folder, file));
+            const relative3 = posix2(path9.relative(folder, file));
             const running = runs.some((run) => (!this.findsFiles || run.isSpec(relative3)) && !run.isExcluded(file, relative3));
             return running ? "test" : false;
           }
@@ -32680,10 +31452,10 @@ var init_config_runs = __esm({
       unknownProject(config, setting, key, files = {}) {
         const about = {
           name: "",
-          testDir: path10.dirname(config.file),
+          testDir: path9.dirname(config.file),
           dependencies: [],
           settings: setting,
-          root: path10.dirname(config.file),
+          root: path9.dirname(config.file),
           container: null,
           config,
           grep: null,
@@ -32769,14 +31541,14 @@ var init_config_runs = __esm({
           }
           return null;
         };
-        const folder = path10.dirname(config.file);
+        const folder = path9.dirname(config.file);
         const testDir = take("testDir");
         const testMatch = take("testMatch");
         const testIgnore = take("testIgnore");
         const respectGitIgnore = take("respectGitIgnore");
-        const match2 = testMatch ? patterns(testMatch.setting, true) : [PLAYWRIGHT_TEST_MATCH];
-        if (!Array.isArray(match2))
-          return this.unknownProject(config, match2, testMatch.key);
+        const match = testMatch ? patterns(testMatch.setting, true) : [PLAYWRIGHT_TEST_MATCH];
+        if (!Array.isArray(match))
+          return this.unknownProject(config, match, testMatch.key);
         const ignore = testIgnore ? patterns(testIgnore.setting, true) : [];
         if (!Array.isArray(ignore))
           return this.unknownProject(config, ignore, testIgnore.key);
@@ -32786,7 +31558,7 @@ var init_config_runs = __esm({
           if (setting.kind !== "value" || typeof setting.value !== "string") {
             return this.unknownProject(config, unknownAt(setting), key);
           }
-          root = path10.resolve(folder, setting.value);
+          root = path9.resolve(folder, setting.value);
         }
         let gitIgnore = testDir === null;
         if (respectGitIgnore) {
@@ -32795,7 +31567,7 @@ var init_config_runs = __esm({
             return this.unknownProject(config, unknownAt(setting), key);
           gitIgnore = setting.value === true;
         }
-        const isMatch = playwrightMatcher(match2);
+        const isMatch = playwrightMatcher(match);
         const isIgnored = playwrightMatcher(ignore);
         const grep = take("grep");
         const grepInvert = take("grepInvert");
@@ -32820,7 +31592,7 @@ var init_config_runs = __esm({
           container: null,
           config,
           grep: grep || grepInvert ? (title) => (grep === null || isGrepped(title)) && !(grepInvert && isInverted(title)) : null,
-          grepRoot: configDir?.kind === "value" && typeof configDir.value === "string" ? path10.resolve(folder, configDir.value) : folder,
+          grepRoot: configDir?.kind === "value" && typeof configDir.value === "string" ? path9.resolve(folder, configDir.value) : folder,
           runsByDefault,
           defaults: {
             timeout: take("timeout")?.setting ?? null,
@@ -32850,7 +31622,7 @@ var init_config_runs = __esm({
        * file out, as Playwright reads them.
        */
       isGitIgnored(root, file) {
-        const folder = this.folderState(root, path10.dirname(file));
+        const folder = this.folderState(root, path9.dirname(file));
         return folder.status === "ignored" || ignoreStatus(file, folder.rules, false, folder.status) !== "included";
       }
       /** A folder's status and the rules inside it, worked out once per project folder however many files it holds. */
@@ -32861,7 +31633,7 @@ var init_config_runs = __esm({
           if (folder === root) {
             state = { status: "included", rules: this.rulesIn(folder) };
           } else {
-            const parent = this.folderState(root, path10.dirname(folder));
+            const parent = this.folderState(root, path9.dirname(folder));
             const status = parent.status === "ignored" ? "ignored" : ignoreStatus(folder, parent.rules, true, parent.status);
             state = { status, rules: [...parent.rules, ...this.rulesIn(folder)] };
           }
@@ -32874,7 +31646,7 @@ var init_config_runs = __esm({
         if (!rules) {
           let text3 = "";
           try {
-            text3 = readFileSync5(path10.join(folder, ".gitignore"), "utf8");
+            text3 = readFileSync5(path9.join(folder, ".gitignore"), "utf8");
           } catch {
           }
           rules = text3.split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== "" && line !== "!" && !line.startsWith("#")).map((line) => {
@@ -32889,7 +31661,7 @@ var init_config_runs = __esm({
       }
       /** A config for the defaults of a runner started where no config is found. */
       noConfig(folder = this.configs.root) {
-        const file = path10.join(folder, "package.json");
+        const file = path9.join(folder, "package.json");
         return { file, record: { relativeFilePath: this.configs.relative(file), extends: [] }, settings: emptySettings() };
       }
       /**
@@ -32898,7 +31670,7 @@ var init_config_runs = __esm({
        * config's folder. The config's own test files then count only when an entry names its folder.
        */
       jestProjects(config) {
-        const folder = path10.dirname(config.file);
+        const folder = path9.dirname(config.file);
         const list2 = settingAt(config.settings, ["projects"]);
         const isEmpty = list2?.kind === "list" && list2.items.length === 0;
         if (list2 === null || isUnset(list2) || isEmpty) {
@@ -32916,10 +31688,10 @@ var init_config_runs = __esm({
             return [this.unknownProject(config, unknownAt(item), "projects")];
           }
           const entry = replaceRootDir(rootDir, item.value);
-          const pattern = posix2(path10.isAbsolute(entry) ? path10.relative(this.configs.root, entry) : entry);
+          const pattern = posix2(path9.isAbsolute(entry) ? path9.relative(this.configs.root, entry) : entry);
           const matches3 = import_picomatch4.default.scan(pattern).isGlob ? globSync(pattern, { cwd: this.configs.root, absolute: true, onlyFiles: false, expandDirectories: false }) : [];
-          const requirable = matches3.filter((match2) => statSync4(match2).isDirectory() || JEST_CONFIG_EXTENSIONS.some((extension) => match2.endsWith(extension)));
-          const targets = matches3.length > 0 ? requirable : [path10.resolve(this.configs.root, entry)];
+          const requirable = matches3.filter((match) => statSync4(match).isDirectory() || JEST_CONFIG_EXTENSIONS.some((extension) => match.endsWith(extension)));
+          const targets = matches3.length > 0 ? requirable : [path9.resolve(this.configs.root, entry)];
           return targets.sort().flatMap((target) => {
             if (!existsSync3(target))
               return [];
@@ -32927,7 +31699,7 @@ var init_config_runs = __esm({
             const nested = isFile3 ? this.configs.at(target) : this.configs.projectConfig(target);
             if (!nested || nested === config)
               return [this.jestProject(config, config.settings, folder, config.settings)];
-            return [this.jestProject(nested, nested.settings, path10.dirname(nested.file), config.settings)];
+            return [this.jestProject(nested, nested.settings, path9.dirname(nested.file), config.settings)];
           });
         });
       }
@@ -32944,7 +31716,7 @@ var init_config_runs = __esm({
         const { settings, refusal: presetRefusal } = this.withPreset(written2, rootDir);
         const isJest30 = this.version === null || this.version[0] >= 30;
         const lists = {};
-        const defaults3 = [
+        const defaults2 = [
           ["roots", ["<rootDir>"]],
           ["testMatch", isJest30 ? JEST_TEST_MATCH[30] : JEST_TEST_MATCH[29]],
           ["testRegex", []],
@@ -32952,7 +31724,7 @@ var init_config_runs = __esm({
           ["modulePathIgnorePatterns", []],
           ["moduleFileExtensions", isJest30 ? [...JEST_EXTENSIONS, "mts", "cts"] : JEST_EXTENSIONS]
         ];
-        for (const [key, fallback] of defaults3) {
+        for (const [key, fallback] of defaults2) {
           const setting = settingAt(settings, [key]);
           const found = isJestSet(setting) ? patterns(setting, key === "testRegex") : fallback;
           if (!Array.isArray(found) && key.endsWith("IgnorePatterns")) {
@@ -32966,7 +31738,7 @@ var init_config_runs = __esm({
           lists[key] = found;
         }
         const testRegex = lists.testRegex.map((item) => typeof item === "string" ? regExp(item, "") : item);
-        const invalid3 = lists.testRegex.find((_, index) => testRegex[index] === null);
+        const invalid3 = lists.testRegex.find((_2, index) => testRegex[index] === null);
         const testMatchSetting = settingAt(settings, ["testMatch"]);
         let refusal = presetRefusal;
         if (invalid3 !== void 0) {
@@ -32974,7 +31746,7 @@ var init_config_runs = __esm({
         } else if (testRegex.length > 0 && isJestSet(testMatchSetting)) {
           refusal ??= "The config sets both testMatch and testRegex, which Jest refuses, so it runs no tests.";
         }
-        const roots = lists.roots.map((item) => replaceRootDir(rootDir, item)).map((root) => path10.resolve(rootDir, root));
+        const roots = lists.roots.map((item) => replaceRootDir(rootDir, item)).map((root) => path9.resolve(rootDir, root));
         const escaped = posix2(rootDir).replaceAll(/([!()*?[\\\]{}])/g, "\\$1");
         const testMatch = testRegex.length > 0 ? [] : lists.testMatch.map((glob2) => posix2(replaceRootDir(escaped, glob2)));
         const isTestMatch = jestGlobs(testMatch);
@@ -33029,7 +31801,7 @@ var init_config_runs = __esm({
           unknown: null,
           runs: (file) => {
             const unix = posix2(file);
-            if (refusal || !extensions.has(path10.extname(file).slice(1)))
+            if (refusal || !extensions.has(path9.extname(file).slice(1)))
               return false;
             if (!roots.some((root) => isInside(root, file)) || moduleIgnored?.test(unix))
               return false;
@@ -33053,7 +31825,7 @@ var init_config_runs = __esm({
         const preset = settingAt(settings, ["preset"]);
         if (preset?.kind !== "value" || typeof preset.value !== "string" || !isLocalPreset(preset.value))
           return { settings, refusal: null };
-        const target = path10.resolve(rootDir, replaceRootDir(rootDir, preset.value));
+        const target = path9.resolve(rootDir, replaceRootDir(rootDir, preset.value));
         const file = ["", ".js", ".json", ".cjs"].map((extension) => target + extension).find(isFileAt);
         if (!file) {
           return {
@@ -33066,7 +31838,7 @@ var init_config_runs = __esm({
           return { settings, refusal: null };
         return { settings: { ...settings, keys: new Map([...base.keys, ...settings.keys]) }, refusal: null };
       }
-      vitestProjects(config, container = null, folder = path10.dirname(config.file)) {
+      vitestProjects(config, container = null, folder = path9.dirname(config.file)) {
         const list2 = settingAt(config.settings, ["test", "projects"]);
         const isVitest3 = this.version !== null && this.version[0] < 4;
         const workspace = isVitest3 ? settingAt(config.settings, ["test", "workspace"]) : null;
@@ -33075,7 +31847,7 @@ var init_config_runs = __esm({
           const unknown2 = workspace.kind === "unknown" ? workspace : { kind: "unknown", where: test.where ?? null };
           return [this.unknownProject(config, unknown2, "test.workspace", this.vitestCandidates(config, folder))];
         }
-        if (isVitest3 && VITEST_WORKSPACES.some((name2) => existsSync3(path10.join(path10.dirname(config.file), name2)))) {
+        if (isVitest3 && VITEST_WORKSPACES.some((name2) => existsSync3(path9.join(path9.dirname(config.file), name2)))) {
           return [this.unknownProject(config, { kind: "unknown", where: null }, "test.projects")];
         }
         const name = container ?? vitestName(config.settings, "", null);
@@ -33085,7 +31857,7 @@ var init_config_runs = __esm({
           return [this.unknownProject(config, unknownAt(list2), "test.projects", this.vitestCandidates(config, folder))];
         }
         const written2 = writtenRoot(config.settings);
-        const root = typeof written2 === "string" ? path10.resolve(folder, written2) : folder;
+        const root = typeof written2 === "string" ? path9.resolve(folder, written2) : folder;
         this.expanding.set(config, name);
         const globs = [];
         let index = 0;
@@ -33097,7 +31869,7 @@ var init_config_runs = __esm({
             if (pattern.startsWith("!") || import_picomatch4.default.scan(pattern).isGlob)
               globs.push(pattern);
             else
-              return this.vitestPath(config, path10.resolve(root, pattern), container);
+              return this.vitestPath(config, path9.resolve(root, pattern), container);
             return [];
           }
           return this.vitestEntry(config, item, folder, String(index++), container);
@@ -33110,7 +31882,7 @@ var init_config_runs = __esm({
           expandDirectories: false,
           ignore: ["**/node_modules/**"]
         }) : [];
-        projects.push(...matches3.flatMap((match2) => this.vitestPath(config, path10.resolve(match2), container)));
+        projects.push(...matches3.flatMap((match) => this.vitestPath(config, path9.resolve(match), container)));
         this.expanding.delete(config);
         if (atLeast(this.version, 5, 0))
           return projects;
@@ -33139,7 +31911,7 @@ var init_config_runs = __esm({
         const extended = settingAt(entry, ["extends"]);
         let base = emptySettings();
         if (extended?.kind === "value" && typeof extended.value === "string") {
-          base = this.configs.at(path10.resolve(folder, extended.value)).settings;
+          base = this.configs.at(path9.resolve(folder, extended.value)).settings;
         } else if (extended?.kind === "value" ? extended.value === true : this.version === null || this.version[0] >= 5) {
           base = withoutProjects(config.settings);
         }
@@ -33158,15 +31930,15 @@ var init_config_runs = __esm({
        */
       inlineRoot(config, entry, folder) {
         const parent = writtenRoot(config.settings);
-        const parentRoot = typeof parent === "string" ? path10.resolve(folder, parent) : parent ?? folder;
+        const parentRoot = typeof parent === "string" ? path9.resolve(folder, parent) : parent ?? folder;
         const own = writtenRoot(entry);
         if (own === null)
           return parentRoot;
         if (typeof own !== "string")
           return own;
         if (!atLeast(this.version, 5, 0))
-          return path10.resolve(folder, own);
-        return typeof parentRoot === "string" ? path10.resolve(parentRoot, own) : parentRoot;
+          return path9.resolve(folder, own);
+        return typeof parentRoot === "string" ? path9.resolve(parentRoot, own) : parentRoot;
       }
       /**
        * The projects of a config file or folder `test.projects` names: the config's own, also the projects it lists in
@@ -33174,10 +31946,10 @@ var init_config_runs = __esm({
        * after the package.json in its folder, else the folder.
        */
       vitestPath(config, target, container) {
-        const nested = VITEST_CONFIG.test(path10.basename(target)) ? this.configs.at(target) : this.configs.inFolder(target);
-        const folder = nested ? path10.dirname(nested.file) : target;
+        const nested = VITEST_CONFIG.test(path9.basename(target)) ? this.configs.at(target) : this.configs.inFolder(target);
+        const folder = nested ? path9.dirname(nested.file) : target;
         const listing = nested && this.expanding.get(nested);
-        const fallback = packageName2(folder) ?? path10.basename(folder);
+        const fallback = packageName2(folder) ?? path9.basename(folder);
         const name = listing ?? this.listedName(nested?.settings ?? emptySettings(), fallback, container);
         if (!nested)
           return this.vitestProject(config, emptySettings(), target, null, name);
@@ -33227,9 +31999,9 @@ var init_config_runs = __esm({
             return this.unknownProject(config, unknownAt(setting), key);
           }
           if (key === "test.dir")
-            dir = path10.resolve(root, setting.value);
+            dir = path9.resolve(root, setting.value);
           else if (key === "test.root" || !hasTestRoot)
-            root = path10.resolve(folder, setting.value);
+            root = path9.resolve(folder, setting.value);
           if (key === "test.root")
             hasTestRoot = true;
         }
@@ -33255,7 +32027,7 @@ var init_config_runs = __esm({
           }
           if (!Array.isArray(found))
             return this.unknownProject(config, found, key);
-          const relative3 = found.map((glob2) => path10.isAbsolute(glob2) ? posix2(path10.relative(base, glob2)) : glob2).filter((glob2) => glob2 !== "");
+          const relative3 = found.map((glob2) => path9.isAbsolute(glob2) ? posix2(path9.relative(base, glob2)) : glob2).filter((glob2) => glob2 !== "");
           const isMatch = (0, import_picomatch4.default)(relative3, { dot: true });
           matchers.push(isExclude ? (file) => folders2(file).some((part2) => isMatch(part2) || isMatch(`${part2}/`)) : isMatch);
         }
@@ -33295,7 +32067,7 @@ var init_config_runs = __esm({
           about,
           unknown: null,
           runs: (file) => {
-            const relative3 = posix2(path10.relative(base, file));
+            const relative3 = posix2(path9.relative(base, file));
             const runsTests = !(checksTypes && onlyTypes);
             if (runsTests && isTest(relative3) && !isExcluded(relative3))
               return "test";
@@ -33333,7 +32105,7 @@ var init_config_runs = __esm({
 });
 
 // node_modules/test-inventory/dist/config-dependencies.js
-import path11 from "node:path";
+import path10 from "node:path";
 function written(setting, keys) {
   const found = settingAt(setting, keys);
   if (found?.kind !== "unknown")
@@ -33432,7 +32204,7 @@ var init_config_dependencies = __esm({
       nodeSetup() {
         if (this.nodeRuns)
           return this.nodeRuns;
-        const manifest = path11.join(this.root, "package.json");
+        const manifest = path10.join(this.root, "package.json");
         const files = nodeTestArguments(manifest, true).flat();
         const own = files.length > 0 ? this.module(manifest) : null;
         if (!own)
@@ -33496,8 +32268,8 @@ var init_config_dependencies = __esm({
               else if (!places.has(item.where.node)) {
                 places.add(item.where.node);
                 const { frame: frame2, node } = item.where;
-                const at = { relativeFilePath: frame2.relativeFilePath, source: frame2.parsed.source, span: node };
-                gaps.push({ ...at, message, isQuiet: found.isInherited });
+                const at2 = { relativeFilePath: frame2.relativeFilePath, source: frame2.parsed.source, span: node };
+                gaps.push({ ...at2, message, isQuiet: found.isInherited });
               }
             }
           }
@@ -33505,7 +32277,7 @@ var init_config_dependencies = __esm({
         const { projects } = placement;
         if (projects === null)
           gaps.push({ module: own, text: null, message: UNKNOWN_PROJECTS, isQuiet: true });
-        const folder = path11.dirname(config.file);
+        const folder = path10.dirname(config.file);
         if (this.framework === "playwright") {
           for (const keys of SETUP_KEYS.playwright)
             setup(own, config.settings, folder, keys);
@@ -33522,7 +32294,7 @@ var init_config_dependencies = __esm({
             if (this.framework === "jasmine") {
               const dir = settingAt(project.settings, ["spec_dir"]);
               const specDir = dir?.kind === "value" && typeof dir.value === "string" ? dir.value : "";
-              setup(written2, project.settings, path11.resolve(this.root, specDir), ["helpers"], true);
+              setup(written2, project.settings, path10.resolve(this.root, specDir), ["helpers"], true);
             }
             if (this.framework === "cypress") {
               const type = "name" in project && project.name === "component" ? "component" : "e2e";
@@ -33535,7 +32307,7 @@ var init_config_dependencies = __esm({
             const outer = container && this.module(container.file);
             if (container && outer) {
               modules.add(outer);
-              setup(outer, container.settings, path11.dirname(container.file), ["test", "globalSetup"]);
+              setup(outer, container.settings, path10.dirname(container.file), ["test", "globalSetup"]);
             }
           }
         }
@@ -33545,7 +32317,7 @@ var init_config_dependencies = __esm({
       isDefault(config, placement, keys, found) {
         if (keys[0] !== "snapshotDir" || found.kind !== "value" || typeof found.value !== "string")
           return false;
-        const folder = path11.resolve(path11.dirname(config.file), found.value);
+        const folder = path10.resolve(path10.dirname(config.file), found.value);
         const projects = placement.projects ?? [];
         return projects.length > 0 && projects.every((project) => project.testDir === folder);
       }
@@ -33599,9 +32371,9 @@ var init_config_dependencies = __esm({
        * which is a package, whose code is left out as installed code is.
        */
       setupFile(root, file, map2 = null) {
-        const relative3 = path11.isAbsolute(file) ? path11.relative(root, file).replaceAll("\\", "/") : file;
+        const relative3 = path10.isAbsolute(file) ? path10.relative(root, file).replaceAll("\\", "/") : file;
         const isPath = /^\.\.?[\\/]/.test(relative3);
-        const reader = this.readerFor(path11.join(root, "config"), map2);
+        const reader = this.readerFor(path10.join(root, "config"), map2);
         const read2 = reader(relative3);
         if (!("reason" in read2) || isPath)
           return read2;
@@ -33612,7 +32384,7 @@ var init_config_dependencies = __esm({
       }
       /** A file the scan reads code from, by its absolute path, as the modules a test imports are read. */
       module(file) {
-        const read2 = this.readerFor(file)(`./${path11.basename(file)}`);
+        const read2 = this.readerFor(file)(`./${path10.basename(file)}`);
         return "reason" in read2 ? null : read2;
       }
     };
@@ -33621,11 +32393,11 @@ var init_config_dependencies = __esm({
 
 // node_modules/test-inventory/dist/module-globs.js
 import { readdirSync as readdirSync3, realpathSync as realpathSync6 } from "node:fs";
-import path12 from "node:path";
+import path11 from "node:path";
 function modulePatterns(call, from) {
   const first = call.arguments.at(0);
   const options = call.arguments.at(1);
-  if (options && (call.arguments.length !== 2 || options.type !== "ObjectExpression" || !options.properties.every((p) => p.type === "Property" && !p.computed && p.key.type === "Identifier" && p.key.name === "eager" && p.value.type === "Literal" && typeof p.value.value === "boolean")))
+  if (options && (call.arguments.length !== 2 || options.type !== "ObjectExpression" || !options.properties.every((p2) => p2.type === "Property" && !p2.computed && p2.key.type === "Identifier" && p2.key.name === "eager" && p2.value.type === "Literal" && typeof p2.value.value === "boolean")))
     return null;
   const items = first?.type === "ArrayExpression" ? first.elements : [first];
   const patterns2 = [];
@@ -33633,15 +32405,15 @@ function modulePatterns(call, from) {
     if (item?.type !== "Literal" || typeof item.value !== "string")
       return null;
     const negative = item.value.startsWith("!");
-    const literal2 = negative ? item.value.slice(1) : item.value;
-    if (!/^\.\.?\//.test(literal2) || !ALLOWED_GLOB_CHARS.test(literal2) || literal2.replace(/^(?:\.\.?\/)+/, "").split("/").includes(".."))
+    const literal = negative ? item.value.slice(1) : item.value;
+    if (!/^\.\.?\//.test(literal) || !ALLOWED_GLOB_CHARS.test(literal) || literal.replace(/^(?:\.\.?\/)+/, "").split("/").includes(".."))
       return null;
-    const target = path12.posix.join(path12.posix.dirname(from), literal2);
+    const target = path11.posix.join(path11.posix.dirname(from), literal);
     if (target.split("/").some((segment) => segment === "." || segment === ".." || segment === ".git" || segment === "node_modules") || !ALLOWED_GLOB_CHARS.test(target))
       return null;
     patterns2.push((negative ? "!" : "") + target);
   }
-  if (!patterns2.some((p) => !p.startsWith("!")) || !ALLOWED_FROM_CHARS.test(from))
+  if (!patterns2.some((p2) => !p2.startsWith("!")) || !ALLOWED_FROM_CHARS.test(from))
     return null;
   return [.../* @__PURE__ */ new Set([...patterns2, "!" + from])].sort();
 }
@@ -33656,12 +32428,12 @@ function moduleMatches(root, patterns2) {
     fs: {
       readdirSync: ((folder) => {
         try {
-          if (path12.relative(realpathSync6(root), realpathSync6(folder)) !== path12.relative(root, folder)) {
+          if (path11.relative(realpathSync6(root), realpathSync6(folder)) !== path11.relative(root, folder)) {
             unreadable.add(folder);
             return [];
           }
           const entries = readdirSync3(folder, { withFileTypes: true });
-          if (entries.some((e) => e.isSymbolicLink()))
+          if (entries.some((e2) => e2.isSymbolicLink()))
             unreadable.add(folder);
           return entries;
         } catch {
@@ -33671,7 +32443,7 @@ function moduleMatches(root, patterns2) {
       })
     }
   });
-  return unreadable.size > 0 || files.some((f) => /[?#\\]/.test(f)) ? null : files.sort();
+  return unreadable.size > 0 || files.some((f2) => /[?#\\]/.test(f2)) ? null : files.sort();
 }
 var ALLOWED_GLOB_CHARS, ALLOWED_FROM_CHARS;
 var init_module_globs = __esm({
@@ -33759,7 +32531,12 @@ var init_hash = __esm({
 });
 
 // node_modules/test-inventory/dist/dependency-hash.js
-import path13 from "node:path";
+import path12 from "node:path";
+function writtenTitle(call) {
+  const title = call.arguments.at(0);
+  const isWritten = title?.type === "TemplateLiteral" ? title.expressions.length === 0 : title !== void 0 && isStringLiteral(title);
+  return title && isWritten ? [title] : [];
+}
 function snapshotName(argument) {
   if (argument.type === "Literal" && typeof argument.value === "string")
     return { name: argument.value, isParts: false };
@@ -33802,11 +32579,11 @@ function componentScript(code2) {
   let script = "";
   let end = 0;
   let lang = "js";
-  for (const match2 of code2.matchAll(COMPONENT_BLOCK)) {
-    const [whole, attributes, body] = match2;
+  for (const match of code2.matchAll(COMPONENT_BLOCK)) {
+    const [whole, attributes, body] = match;
     if (whole.startsWith("<!--") || !isScriptCode(attributes))
       continue;
-    const start = match2.index + "<script".length + attributes.length + 1;
+    const start = match.index + "<script".length + attributes.length + 1;
     script += blank(code2.slice(end, start)) + body;
     end = start + body.length;
     lang = /(?:^|\s)lang\s*=\s*["']?(\w+)/.exec(attributes)?.[1] ?? lang;
@@ -33823,7 +32600,7 @@ function specifierFrom(module, built) {
     return file;
   if (!file.startsWith(`${PROJECT}/`))
     return null;
-  const relative3 = path13.posix.relative(path13.posix.dirname(path13.posix.join(PROJECT, module.relativeFilePath)), file);
+  const relative3 = path12.posix.relative(path12.posix.dirname(path12.posix.join(PROJECT, module.relativeFilePath)), file);
   return /^\.\.?\//.test(relative3) ? relative3 : `./${relative3}`;
 }
 function isLocalSpecifier(specifier) {
@@ -33836,9 +32613,9 @@ function pathTo(from, target) {
   if (from === target)
     return [];
   for (const child2 of childNodes(from)) {
-    const path22 = pathTo(child2, target);
-    if (path22)
-      return [child2, ...path22];
+    const path21 = pathTo(child2, target);
+    if (path21)
+      return [child2, ...path21];
   }
   return null;
 }
@@ -33882,28 +32659,28 @@ function isLoadCode(statement) {
   return !DECLARATIONS.has(statement.type) || runsOnLoad(statement);
 }
 function hashesByFile(reaches) {
-  const byFile = /* @__PURE__ */ new Map();
+  const byFile2 = /* @__PURE__ */ new Map();
   for (const item of reaches) {
     for (const [file, hashes] of item.byFile)
-      byFile.set(file, [...byFile.get(file) ?? [], ...hashes]);
+      byFile2.set(file, [...byFile2.get(file) ?? [], ...hashes]);
   }
-  return byFile;
+  return byFile2;
 }
 function part(file, hashes) {
   return JSON.stringify([file, hashes.sort()]);
 }
-function combine2(merged, reach) {
+function combine(merged, reach) {
   if (reach.byFile.size === 0)
     return merged;
-  const byFile = new Map(merged.byFile);
+  const byFile2 = new Map(merged.byFile);
   const parts = new Map(merged.parts);
   for (const [file, hashes] of reach.byFile) {
     const all = [...merged.byFile.get(file) ?? [], ...hashes];
     parts.set(file, part(file, all));
-    byFile.set(file, all);
+    byFile2.set(file, all);
   }
   const files = [.../* @__PURE__ */ new Set([...merged.files, ...reach.byFile.keys()])].sort();
-  return { files, byFile, parts };
+  return { files, byFile: byFile2, parts };
 }
 function otherDeclaration(name, scopes, types) {
   for (let index = scopes.length - 1; index >= 0; index--) {
@@ -33935,24 +32712,24 @@ function jsonStringIn(text3, value) {
   return start === -1 ? null : { start, end: start + written2.length };
 }
 function snapshotPaths(testFile, uses, framework) {
-  const folder = path13.posix.dirname(testFile);
-  const name = path13.posix.basename(testFile);
+  const folder = path12.posix.dirname(testFile);
+  const name = path12.posix.basename(testFile);
   const found = /* @__PURE__ */ new Set();
   const folders3 = /* @__PURE__ */ new Map();
   const named = (target, stem) => {
-    const file = stem === null ? null : path13.posix.join(target, stem);
-    const where = file === null ? target : path13.posix.dirname(file);
-    folders3.set(where, [...folders3.get(where) ?? [], file === null ? null : path13.posix.basename(file)]);
+    const file = stem === null ? null : path12.posix.join(target, stem);
+    const where = file === null ? target : path12.posix.dirname(file);
+    folders3.set(where, [...folders3.get(where) ?? [], file === null ? null : path12.posix.basename(file)]);
   };
   for (const use of uses) {
     if (framework === "playwright")
-      named(path13.posix.join(folder, `${name}-snapshots`), playwrightStem(use));
+      named(path12.posix.join(folder, `${name}-snapshots`), playwrightStem(use));
     else if (use.matcher === "toMatchScreenshot") {
-      named(path13.posix.join(folder, "__screenshots__", name), use.name === null ? null : vitestStem(use.name));
+      named(path12.posix.join(folder, "__screenshots__", name), use.name === null ? null : vitestStem(use.name));
     } else if (use.matcher === "toMatchFileSnapshot")
-      found.add(path13.posix.join(folder, use.name));
+      found.add(path12.posix.join(folder, use.name));
     else
-      found.add(path13.posix.join(folder, "__snapshots__", `${name}.snap`));
+      found.add(path12.posix.join(folder, "__snapshots__", `${name}.snap`));
   }
   const isInside2 = (file) => !file.startsWith("../");
   return {
@@ -33969,7 +32746,7 @@ function vitestStem(name) {
   return name.replace(/\.png$/, "").replace(/^\.\//, "").replaceAll("..", "").replace(/\s+/g, "-").replace(/[^\w-]/g, "").replace(/-{2,}/g, "-");
 }
 function isAbsolute2(file) {
-  return path13.posix.isAbsolute(file) || path13.win32.isAbsolute(file);
+  return path12.posix.isAbsolute(file) || path12.win32.isAbsolute(file);
 }
 function unplacedFile(isComputed) {
   const why = isComputed ? "is worked out at run time" : "is an absolute path, which the scan doesn't place";
@@ -34000,7 +32777,7 @@ function fileDependencies(graph, main2, extraction, types, report2, runsWith = {
           moduleOf(suite.frame),
           [suite.call, ...bodyNodes(fn).filter(isLoadCode)],
           // Offsets in another file could match these by chance.
-          [fn, ...callback2, ...suite.cuts, ...suite.frame === main2 ? registered : []],
+          [fn, ...callback2, ...writtenTitle(suite.call), ...suite.cuts, ...suite.frame === main2 ? registered : []],
           types
         ),
         ...registering(suite.registeredBy)
@@ -34015,7 +32792,7 @@ function fileDependencies(graph, main2, extraction, types, report2, runsWith = {
     ...runsWith.gaps.map((gap) => graph.gapUnit(gap))
   ];
   const base = graph.reach([load2, ...config]);
-  const baseMerged = combine2(NOTHING_MERGED, base);
+  const baseMerged = combine(NOTHING_MERGED, base);
   const contexts = /* @__PURE__ */ new Map();
   const contextOf = (scope, registeredBy) => {
     const byCall = contexts.get(scope) ?? /* @__PURE__ */ new Map();
@@ -34028,7 +32805,7 @@ function fileDependencies(graph, main2, extraction, types, report2, runsWith = {
           roots.push(...suiteUnit(around.suite));
       }
       const reach = graph.reach(roots, [base]);
-      context = { reach, merged: combine2(baseMerged, reach) };
+      context = { reach, merged: combine(baseMerged, reach) };
       byCall.set(registeredBy, context);
     }
     return context;
@@ -34064,9 +32841,7 @@ function fileDependencies(graph, main2, extraction, types, report2, runsWith = {
   return (test) => {
     let own = calls.get(test.call);
     if (!own) {
-      const firstArg = test.call.arguments.at(0);
-      const titleCut = firstArg?.type === "Literal" && typeof firstArg.value === "string" ? [{ start: firstArg.start, end: firstArg.end }] : [];
-      own = graph.unit(moduleOf(test.frame), [test.call], titleCut, types);
+      own = graph.unit(moduleOf(test.frame), [test.call], writtenTitle(test.call), types);
       calls.set(test.call, own);
     }
     const roots = [own];
@@ -34198,12 +32973,12 @@ var init_dependency_hash = __esm({
     COMPUTED = "The module this loads is worked out at run time, so dependencyHash doesn't cover it.";
     PROJECT = "/__project__";
     PATH_FUNCTIONS2 = {
-      "path.join": (...parts) => path13.posix.join(...parts),
+      "path.join": (...parts) => path12.posix.join(...parts),
       // Without an absolute part, the path is resolved from the folder the run starts in.
-      "path.resolve": (...parts) => parts.some((part2) => path13.posix.isAbsolute(part2)) ? path13.posix.resolve(...parts) : null,
-      "path.dirname": (part2) => path13.posix.dirname(part2),
+      "path.resolve": (...parts) => parts.some((part2) => path12.posix.isAbsolute(part2)) ? path12.posix.resolve(...parts) : null,
+      "path.dirname": (part2) => path12.posix.dirname(part2),
       "url.fileURLToPath": (url2) => fileUrlPath(url2),
-      "url.pathToFileURL": (file) => path13.posix.isAbsolute(file) ? new URL(`file://${file}`).href : null
+      "url.pathToFileURL": (file) => path12.posix.isAbsolute(file) ? new URL(`file://${file}`).href : null
     };
     DependencyGraph = class {
       root;
@@ -34281,7 +33056,7 @@ var init_dependency_hash = __esm({
           unit.edges ??= this.edgesOf(unit);
           pending.push(...unit.with, ...unit.edges);
         }
-        const byFile = /* @__PURE__ */ new Map();
+        const byFile2 = /* @__PURE__ */ new Map();
         const places = [];
         const fixtures = [];
         let asks = [];
@@ -34292,8 +33067,8 @@ var init_dependency_hash = __esm({
           for (const glob2 of unit.globs ?? []) {
             globs.push(glob2.patterns);
             for (const file of glob2.files)
-              if (!byFile.has(file))
-                byFile.set(file, []);
+              if (!byFile2.has(file))
+                byFile2.set(file, []);
           }
           if (unit.place)
             places.push(unit.place);
@@ -34306,15 +33081,15 @@ var init_dependency_hash = __esm({
           const hash = this.hashOf(unit);
           if (hash === null)
             continue;
-          const hashes = byFile.get(unit.module.relativeFilePath);
+          const hashes = byFile2.get(unit.module.relativeFilePath);
           if (hashes)
             hashes.push(hash);
           else
-            byFile.set(unit.module.relativeFilePath, [hash]);
+            byFile2.set(unit.module.relativeFilePath, [hash]);
         }
-        for (const hashes of byFile.values())
+        for (const hashes of byFile2.values())
           hashes.sort();
-        return { units, byFile, places, fixtures, asks, snapshots, globs };
+        return { units, byFile: byFile2, places, fixtures, asks, snapshots, globs };
       }
       /**
        * Everything a test's roots reach on top of `bases`, such as the code its file runs when loaded, which all its tests
@@ -34392,8 +33167,8 @@ var init_dependency_hash = __esm({
           reached.push(this.reach(snapshots(uses), reached));
         const places = reached.flatMap((item) => item.places);
         const start = (place) => place.problem.node.start;
-        const path22 = (a, b) => a.relativeFilePath < b.relativeFilePath ? -1 : a.relativeFilePath > b.relativeFilePath ? 1 : 0;
-        places.sort((a, b) => path22(a, b) || start(a) - start(b));
+        const path21 = (a2, b2) => a2.relativeFilePath < b2.relativeFilePath ? -1 : a2.relativeFilePath > b2.relativeFilePath ? 1 : 0;
+        places.sort((a2, b2) => path21(a2, b2) || start(a2) - start(b2));
         for (const place of places) {
           const key = `${place.relativeFilePath}\0${start(place)}\0${place.problem.message}`;
           if (place.isQuiet || this.reported.has(key))
@@ -34408,7 +33183,7 @@ var init_dependency_hash = __esm({
           return own ? part(file, [...shared2.byFile.get(file) ?? [], ...own]) : shared2.parts.get(file);
         });
         const unfollowed = places.map((place) => `${place.relativeFilePath}:${place.source.position(start(place)).line}`);
-        const groups3 = new Map(reached.flatMap((r) => r.globs).map((group) => [JSON.stringify(group), group]));
+        const groups3 = new Map(reached.flatMap((r2) => r2.globs).map((group) => [JSON.stringify(group), group]));
         const globs = [...groups3.keys()].sort().map((key) => groups3.get(key));
         return { globs, hash: shortHash(`[${parts.join(",")}]`), files, unfollowed: [...new Set(unfollowed)] };
       }
@@ -34494,9 +33269,9 @@ var init_dependency_hash = __esm({
       }
       /** The unit of a declaration: a declarator, function, class, enum, namespace or `import x = require()`. */
       declarationUnit(module, declaration, types, roots) {
-        const cache2 = this.units[Number(types)];
+        const cache = this.units[Number(types)];
         const key = roots ?? declaration;
-        let unit = cache2.get(key);
+        let unit = cache.get(key);
         if (!unit) {
           const program = module.parsed.program;
           const scopes = scopesAt(program, declaration);
@@ -34504,7 +33279,7 @@ var init_dependency_hash = __esm({
           const inner = roots ? [...scopes, declaration] : scopes;
           unit = this.newUnit(module, nodes.map((node) => ({ node, scopes: inner })), /* @__PURE__ */ new Map(), types);
           unit.with.push(this.loadUnit(module, types));
-          cache2.set(key, unit);
+          cache.set(key, unit);
         }
         return unit;
       }
@@ -34552,15 +33327,15 @@ var init_dependency_hash = __esm({
         return unit;
       }
       /** A place in a module the scan can't follow, as a unit that marks the tests that reach it. */
-      placeUnit(module, at, message, isQuiet2 = false) {
+      placeUnit(module, at2, message, isQuiet2 = false) {
         const source = module.parsed?.source ?? new SourceText(module.text);
         const unit = this.newUnit(module, [], /* @__PURE__ */ new Map(), false);
         unit.edges = /* @__PURE__ */ new Set();
-        const text3 = snippet(source.slice(at.start, at.end)) || null;
+        const text3 = snippet(source.slice(at2.start, at2.end)) || null;
         unit.place = {
           relativeFilePath: module.relativeFilePath,
           source,
-          problem: problem("dependency-not-followed", at, message, text3),
+          problem: problem("dependency-not-followed", at2, message, text3),
           isQuiet: isQuiet2
         };
         return unit;
@@ -34584,12 +33359,12 @@ var init_dependency_hash = __esm({
       gapUnit(gap) {
         if ("module" in gap) {
           const module2 = this.moduleOf(gap.module);
-          let at = null;
+          let at2 = null;
           if (gap.text !== null && module2.parsed)
-            at = literalIn(module2.parsed.program, gap.text);
+            at2 = literalIn(module2.parsed.program, gap.text);
           else if (gap.text !== null)
-            at = jsonStringIn(module2.text, gap.text);
-          return this.placeUnit(module2, at ?? { start: 0, end: 0 }, gap.message, gap.isQuiet);
+            at2 = jsonStringIn(module2.text, gap.text);
+          return this.placeUnit(module2, at2 ?? { start: 0, end: 0 }, gap.message, gap.isQuiet);
         }
         const module = this.newModule(gap.relativeFilePath, null, null, new Values(), null);
         const unit = this.newUnit(module, [], /* @__PURE__ */ new Map(), false);
@@ -34608,12 +33383,12 @@ var init_dependency_hash = __esm({
        * the declaration it exports, `*` for all of it, or `''` for the code it runs when loaded. Installed packages give
        * nothing; a local module that can't be read gives a place.
        */
-      imported(from, specifier, name, types, at) {
-        const key = `${Number(types)}\0${specifier}\0${name}\0${at.start}`;
+      imported(from, specifier, name, types, at2) {
+        const key = `${Number(types)}\0${specifier}\0${name}\0${at2.start}`;
         let units = from.imports.get(key);
         if (!units) {
           from.imports.set(key, IN_PROGRESS);
-          units = this.readImport(from, specifier, name, types, at);
+          units = this.readImport(from, specifier, name, types, at2);
           if (units === IN_PROGRESS)
             from.imports.delete(key);
           else
@@ -34632,15 +33407,15 @@ var init_dependency_hash = __esm({
         }
         return read2;
       }
-      readImport(from, specifier, name, types, at) {
+      readImport(from, specifier, name, types, at2) {
         const read2 = this.read(from, specifier);
         if (read2 === null) {
-          return isLocalSpecifier(specifier) ? [this.placeUnit(from, at, `'${specifier}' is not read.`, true)] : [];
+          return isLocalSpecifier(specifier) ? [this.placeUnit(from, at2, `'${specifier}' is not read.`, true)] : [];
         }
         if ("reason" in read2) {
           if (PACKAGE_REASONS.has(read2.reason))
             return [];
-          return [this.placeUnit(from, at, `'${specifier}' ${read2.reason}, so dependencyHash doesn't cover it.`)];
+          return [this.placeUnit(from, at2, `'${specifier}' ${read2.reason}, so dependencyHash doesn't cover it.`)];
         }
         const module = this.moduleOf(read2);
         if (module.parsed === null)
@@ -34649,11 +33424,11 @@ var init_dependency_hash = __esm({
           if (name === "")
             return [];
           return [
-            this.placeUnit(from, at, `'${specifier}' leads to a declaration file, so dependencyHash doesn't cover the code that runs.`)
+            this.placeUnit(from, at2, `'${specifier}' leads to a declaration file, so dependencyHash doesn't cover the code that runs.`)
           ];
         }
         if (module.parsed.error) {
-          const place = this.placeUnit(from, at, `'${specifier}' could not be parsed, so dependencyHash doesn't cover it.`);
+          const place = this.placeUnit(from, at2, `'${specifier}' could not be parsed, so dependencyHash doesn't cover it.`);
           return module.text === null ? [place] : [this.textUnit(module), place];
         }
         if (module.text !== null)
@@ -34779,12 +33554,12 @@ var init_dependency_hash = __esm({
        * define, which each test takes as it needs them. Null for any other value.
        */
       testObjectUnit(module, declarator, types) {
-        const cache2 = this.testObjects[Number(types)];
-        if (!cache2.has(declarator)) {
-          cache2.set(declarator, null);
-          cache2.set(declarator, this.readTestObject(module, declarator, types));
+        const cache = this.testObjects[Number(types)];
+        if (!cache.has(declarator)) {
+          cache.set(declarator, null);
+          cache.set(declarator, this.readTestObject(module, declarator, types));
         }
-        return cache2.get(declarator) ?? null;
+        return cache.get(declarator) ?? null;
       }
       readTestObject(module, declarator, types) {
         const scopes = scopesAt(module.parsed.program, declarator);
@@ -34867,8 +33642,8 @@ var init_dependency_hash = __esm({
           const root = unit.roots.at(0)?.node;
           if (root?.type !== "VariableDeclarator" || root.init === null)
             continue;
-          const at = root === declaration ? scopes : scopesAt(unit.module.parsed.program, root);
-          const framework = this.frameworkOf(unit.module, root.init, at, types, seen);
+          const at2 = root === declaration ? scopes : scopesAt(unit.module.parsed.program, root);
+          const framework = this.frameworkOf(unit.module, root.init, at2, types, seen);
           if (framework)
             return framework;
         }
@@ -34937,9 +33712,9 @@ var init_dependency_hash = __esm({
       builtPath(module, value, scopes, types, depth = 0) {
         if (depth > MAX_VALUE_DEPTH)
           return null;
-        const { module: at, node, scopes: where } = this.valueOf(module, value, scopes, types);
-        const of = (part2) => part2.type === "SpreadElement" ? null : this.builtPath(at, part2, where, types, depth + 1);
-        const file = path13.posix.join(PROJECT, at.relativeFilePath);
+        const { module: at2, node, scopes: where } = this.valueOf(module, value, scopes, types);
+        const of = (part2) => part2.type === "SpreadElement" ? null : this.builtPath(at2, part2, where, types, depth + 1);
+        const file = path12.posix.join(PROJECT, at2.relativeFilePath);
         switch (node.type) {
           case "Literal":
             return typeof node.value === "string" ? node.value : null;
@@ -34954,16 +33729,16 @@ var init_dependency_hash = __esm({
             return left === null || right === null ? null : left + right;
           }
           case "Identifier":
-            if (at.values.declarationOf(node.name, where) !== null)
+            if (at2.values.declarationOf(node.name, where) !== null)
               return null;
-            return node.name === "__dirname" ? path13.posix.dirname(file) : node.name === "__filename" ? file : null;
+            return node.name === "__dirname" ? path12.posix.dirname(file) : node.name === "__filename" ? file : null;
           case "MemberExpression": {
             if (node.computed)
               return null;
             const { name } = node.property;
             if (node.object.type === "MetaProperty") {
               if (name === "dirname")
-                return path13.posix.dirname(file);
+                return path12.posix.dirname(file);
               if (name === "filename")
                 return file;
               return name === "url" ? new URL(`file://${file}`).href : null;
@@ -34974,12 +33749,12 @@ var init_dependency_hash = __esm({
             return name === "href" ? url2 : name === "pathname" ? fileUrlPath(url2) : null;
           }
           case "NewExpression": {
-            const isUrl = node.callee.type === "Identifier" && node.callee.name === "URL" && !at.values.declarationOf("URL", where);
+            const isUrl = node.callee.type === "Identifier" && node.callee.name === "URL" && !at2.values.declarationOf("URL", where);
             const parts = isUrl ? node.arguments.map(of) : [null];
             return parts.includes(null) ? null : URL.parse(...parts)?.href ?? null;
           }
           case "CallExpression": {
-            const name = this.nodeFunction(at, node.callee, where);
+            const name = this.nodeFunction(at2, node.callee, where);
             const parts = name === null ? [null] : node.arguments.map(of);
             return parts.includes(null) ? null : PATH_FUNCTIONS2[name]?.(...parts) ?? null;
           }
@@ -35018,8 +33793,8 @@ var init_dependency_hash = __esm({
           if (root?.type === "FunctionDeclaration")
             return { module: unit.module, node: root, scopes };
           if (root?.type === "VariableDeclarator" && root.init && isConst(unit.module, root)) {
-            const at = scopesAt(unit.module.parsed.program, root);
-            return this.valueOf(unit.module, root.init, at, types, depth + 1);
+            const at2 = scopesAt(unit.module.parsed.program, root);
+            return this.valueOf(unit.module, root.init, at2, types, depth + 1);
           }
         }
         return { module, node, scopes };
@@ -35047,15 +33822,15 @@ var init_dependency_hash = __esm({
             return;
           add(this.toDeclaration(module, declaration, name, member, types));
         };
-        const loadsByPath = (argument, scopes, at) => {
+        const loadsByPath = (argument, scopes, at2) => {
           if (argument?.type === "ImportExpression")
             return;
           const built = argument && argument.type !== "SpreadElement" ? this.builtPath(module, argument, scopes, types) : null;
           const specifier = argument?.type === "Literal" && typeof argument.value === "string" ? argument.value : built === null ? null : specifierFrom(module, built);
           if (specifier === null)
-            edges.add(this.placeUnit(module, at, COMPUTED));
+            edges.add(this.placeUnit(module, at2, COMPUTED));
           else
-            add(this.imported(module, specifier, "*", types, at));
+            add(this.imported(module, specifier, "*", types, at2));
         };
         const asks = (call, scopes) => {
           const { callee } = call;
@@ -35132,8 +33907,8 @@ var init_dependency_hash = __esm({
               break;
             }
             case "ImportExpression": {
-              const prefix2 = this.framework === "node" && node.source.type === "TemplateLiteral" ? node.source.quasis[0].value.cooked : null;
-              const file = prefix2?.match(/^(\.\.?\/[\w./-]+\.(?:mjs|js|cjs|json))\?/)?.[1];
+              const prefix = this.framework === "node" && node.source.type === "TemplateLiteral" ? node.source.quasis[0].value.cooked : null;
+              const file = prefix?.match(/^(\.\.?\/[\w./-]+\.(?:mjs|js|cjs|json))\?/)?.[1];
               if (file)
                 add(this.imported(module, file, "*", types, node));
               else
@@ -35164,7 +33939,7 @@ var init_dependency_hash = __esm({
                   if (patterns2 && files) {
                     (unit.globs ??= []).push({ patterns: patterns2, files });
                     for (const file of files) {
-                      const relative3 = path13.posix.relative(path13.posix.dirname(module.relativeFilePath), file);
+                      const relative3 = path12.posix.relative(path12.posix.dirname(module.relativeFilePath), file);
                       add(this.imported(module, relative3.startsWith("../") ? relative3 : "./" + relative3, "*", types, node));
                     }
                   } else
@@ -35401,7 +34176,7 @@ function countBy(tests, keys) {
     for (const key of new Set(keys(test)))
       counts.set(key, (counts.get(key) ?? 0) + 1);
   }
-  return Object.fromEntries([...counts].sort(([a], [b]) => a < b ? -1 : 1));
+  return Object.fromEntries([...counts].sort(([a2], [b2]) => a2 < b2 ? -1 : 1));
 }
 function summarize(fileCount, suites, tests, diagnostics) {
   const count2 = (key) => tests.filter((test) => test[key] === true).length;
@@ -35439,7 +34214,7 @@ var init_summary = __esm({
 var toolVersion;
 var init_version = __esm({
   "node_modules/test-inventory/dist/version.js"() {
-    toolVersion = "0.20.0";
+    toolVersion = "0.21.0";
   }
 });
 
@@ -35694,8 +34469,8 @@ function classifyAssertCall(method, call, values, scopes) {
   const first = argExpression(call, 0);
   const second = argExpression(call, 1);
   if (method === null || method === "ok" || method === "isOk") {
-    const lit3 = readPrimitive(first, values, scopes);
-    if (lit3.ok && Boolean(lit3.value))
+    const lit2 = readPrimitive(first, values, scopes);
+    if (lit2.ok && Boolean(lit2.value))
       return { count: 1, weak: 0, vacuous: 1 };
     const unwrapped = first ? unwrap(first) : null;
     const isComparison = unwrapped?.type === "BinaryExpression" && COMPARISON_OPS.has(unwrapped.operator);
@@ -35718,8 +34493,8 @@ function classifyAssertCall(method, call, values, scopes) {
       return { count: 1, weak: 0, vacuous: 1 };
     return { count: 1, weak: 0, vacuous: 0 };
   }
-  const lit2 = readPrimitive(first, values, scopes);
-  if (lit2.ok && (method === "isTrue" && lit2.value === true || method === "isFalse" && lit2.value === false || method === "isNull" && lit2.value === null || method === "isUndefined" && lit2.value === void 0 || method === "isDefined" && lit2.value !== void 0 || method === "exists" && lit2.value !== null && lit2.value !== void 0 || method === "isNotOk" && !lit2.value)) {
+  const lit = readPrimitive(first, values, scopes);
+  if (lit.ok && (method === "isTrue" && lit.value === true || method === "isFalse" && lit.value === false || method === "isNull" && lit.value === null || method === "isUndefined" && lit.value === void 0 || method === "isDefined" && lit.value !== void 0 || method === "exists" && lit.value !== null && lit.value !== void 0 || method === "isNotOk" && !lit.value)) {
     return { count: 1, weak: 0, vacuous: 1 };
   }
   const weak = WEAK_CHAI_METHODS.has(method) || THROW_METHODS.has(method) && call.arguments.length < 2;
@@ -35749,15 +34524,29 @@ function classifyCypressAssertion(call, values, scopes) {
   const weak = first.ok && typeof first.value === "string" && WEAK_CYPRESS_CHAINERS.has(first.value) ? 1 : 0;
   return { count: 1, weak, vacuous: 0 };
 }
-function isBareDiscardedParent(parent) {
-  return parent?.type === "ExpressionStatement" || parent?.type === "AwaitExpression" || parent?.type === "UnaryExpression" && parent.operator === "void";
+function useOf(around) {
+  const at2 = around.findLastIndex((node) => !TRANSPARENT_WRAPPERS.has(node.type));
+  return { parent: around.at(at2), outer: around.slice(0, Math.max(at2, 0)) };
 }
-function classifyChaiPropertyAssertion(member, parent, values, scopes, extraPackages) {
+function isDiscarded(around) {
+  const { parent, outer } = useOf(around);
+  if (parent?.type === "ExpressionStatement" || parent?.type === "AwaitExpression")
+    return true;
+  if (parent?.type === "UnaryExpression")
+    return parent.operator === "void";
+  if (parent?.type !== "ArrowFunctionExpression")
+    return false;
+  const call = useOf(outer).parent;
+  const callee = call?.type === "CallExpression" ? unwrap(call.callee) : null;
+  return callee?.type === "MemberExpression" && propertyName(callee) === "forEach";
+}
+function classifyChaiPropertyAssertion(member, around, values, scopes, extraPackages) {
+  const { parent } = useOf(around);
   if (parent?.type === "MemberExpression" && unwrap(parent.object) === member || parent?.type === "CallExpression" && unwrap(parent.callee) === member) {
     return NONE;
   }
   const prop = propertyName(member);
-  if (prop === null || !CHAI_PROPERTY_ASSERTIONS.has(prop))
+  if (prop === null || !CHAI_PROPERTY_ASSERTIONS.has(prop) && !CHAIN_MODIFIERS.has(prop))
     return NONE;
   let current = unwrap(member.object);
   let negated2 = false;
@@ -35775,6 +34564,9 @@ function classifyChaiPropertyAssertion(member, parent, values, scopes, extraPack
   if (current.type !== "CallExpression" || current.optional)
     return NONE;
   const baseTarget = classifyTarget(current.callee, values, scopes, extraPackages);
+  if (CHAIN_MODIFIERS.has(prop)) {
+    return EXPECT_CALLS.has(baseTarget) && isDiscarded(around) ? { count: 0, weak: 0, vacuous: 1 } : NONE;
+  }
   if (baseTarget !== "expect" && baseTarget !== "expectCall")
     return NONE;
   const subject = readPrimitive(argExpression(current, 0), values, scopes);
@@ -35787,12 +34579,12 @@ function classifyChaiPropertyAssertion(member, parent, values, scopes, extraPack
   const weak = negated2 ? prop === "null" || prop === "undefined" || prop === "NaN" : prop === "exist" || prop === "ok" || prop === "defined";
   return { count: 0, weak: weak ? 1 : 0, vacuous: 0 };
 }
-function classifyAssertionCall(call, values, scopes, extraPackages, assertionHelpers, parent) {
+function classifyAssertionCall(call, values, scopes, extraPackages, assertionHelpers, around = []) {
   if (call.optional)
     return NONE;
   const api = classifyTarget(call.callee, values, scopes, extraPackages);
   if (EXPECT_CALLS.has(api)) {
-    return { count: 1, weak: 0, vacuous: isBareDiscardedParent(parent) ? 1 : 0 };
+    return { count: 1, weak: 0, vacuous: isDiscarded(around) ? 1 : 0 };
   }
   if (api === "nodeAssert")
     return classifyAssertCall(null, call, values, scopes);
@@ -35891,7 +34683,7 @@ function bodyAssertion(fn, values, outer, extraPackages, assertionHelpers) {
   const body = inspect(fn.body);
   return body === false && fn.params.some((param) => param.type !== "Identifier") ? null : body;
 }
-var ASSERTION_MODULES, EXPECT_META, NODE_ASYNC_METHODS, PLAYWRIGHT_ASYNC_MATCHERS, WDIO_ASYNC_MATCHERS, VITEST_ASYNC_MATCHERS, CHAI_METHODS, NODE_ASSERT, NODE_METHODS, EQUALITY_MATCHERS, ASSERT_EQUAL, ASSERT_NOT_EQUAL, WEAK_POSITIVE_MATCHERS, WEAK_NEGATED_MATCHERS, WEAK_CHAI_METHODS, THROW_MATCHERS, THROW_METHODS, EXPECT_CALLS, CHAI_CHAIN, COMPARISON_OPS, NONE, WEAK_CYPRESS_CHAINERS, CHAI_PROPERTY_ASSERTIONS;
+var ASSERTION_MODULES, EXPECT_META, NODE_ASYNC_METHODS, PLAYWRIGHT_ASYNC_MATCHERS, WDIO_ASYNC_MATCHERS, VITEST_ASYNC_MATCHERS, CHAI_METHODS, NODE_ASSERT, NODE_METHODS, EQUALITY_MATCHERS, ASSERT_EQUAL, ASSERT_NOT_EQUAL, WEAK_POSITIVE_MATCHERS, WEAK_NEGATED_MATCHERS, WEAK_CHAI_METHODS, THROW_MATCHERS, THROW_METHODS, EXPECT_CALLS, CHAI_CHAIN, CHAIN_MODIFIERS, TRANSPARENT_WRAPPERS, COMPARISON_OPS, NONE, WEAK_CYPRESS_CHAINERS, CHAI_PROPERTY_ASSERTIONS;
 var init_assertion_call = __esm({
   async "node_modules/test-inventory/dist/assertion-call.js"() {
     await init_ast();
@@ -36060,7 +34852,22 @@ sameDeepOrderedMembers sameMembers sameOrderedMembers sealed strictEqual throw t
       "but",
       "does",
       "still",
-      "also"
+      "also",
+      "deep",
+      "nested",
+      "own",
+      "ordered",
+      "any",
+      "all"
+    ]);
+    CHAIN_MODIFIERS = /* @__PURE__ */ new Set([...CHAI_CHAIN, "not", "resolves", "rejects", "eventually"]);
+    TRANSPARENT_WRAPPERS = /* @__PURE__ */ new Set([
+      "ParenthesizedExpression",
+      "TSAsExpression",
+      "TSNonNullExpression",
+      "TSSatisfiesExpression",
+      "TSTypeAssertion",
+      "ChainExpression"
     ]);
     COMPARISON_OPS = /* @__PURE__ */ new Set(["===", "!==", "==", "!=", "<", "<=", ">", ">=", "in", "instanceof"]);
     NONE = { count: 0, weak: 0, vacuous: 0 };
@@ -36079,7 +34886,7 @@ function chainAfter(call, around) {
       chain.push(parent);
     else if (parent.type === "CallExpression" && parent.callee === current)
       chain.push(parent);
-    else if (!TRANSPARENT.has(parent.type))
+    else if (!TRANSPARENT_WRAPPERS.has(parent.type))
       break;
     current = parent;
   }
@@ -36095,15 +34902,15 @@ function fingerprint(name, code2) {
   return `${name}:${hashNodes([code2]).slice(0, 8)}`;
 }
 function specificAssertion(call, around, { values, scopes, testPackages, assertionHelpers }) {
-  const own = classifyAssertionCall(call, values, scopes, testPackages, assertionHelpers, around.at(-1));
+  const own = classifyAssertionCall(call, values, scopes, testPackages, assertionHelpers, around);
   if (own.count === 0 || own.weak > 0 || own.vacuous > 0)
     return null;
   const name = lastName(call.callee);
   if (!isExpectCall(call, values, scopes, testPackages))
     return fingerprint(name, call);
   const chain = chainAfter(call, around);
-  for (const [index, node] of chain.entries()) {
-    const found = node.type === "CallExpression" ? classifyAssertionCall(node, values, scopes, testPackages) : classifyChaiPropertyAssertion(node, chain[index + 1], values, scopes, testPackages);
+  for (const node of chain) {
+    const found = node.type === "CallExpression" ? classifyAssertionCall(node, values, scopes, testPackages) : classifyChaiPropertyAssertion(node, around.slice(0, around.indexOf(node)), values, scopes, testPackages);
     if (found.weak > 0 || found.vacuous > 0)
       return null;
   }
@@ -36154,8 +34961,8 @@ function cannotFail(node, around, leaves) {
   for (let index = around.length - 1; index >= 0; index--) {
     const parent = around[index];
     if (parent.type === "BlockStatement" && current.type !== "FunctionDeclaration") {
-      const at = parent.body.findIndex((statement) => statement === current);
-      if (parent.body.slice(0, at).some((statement) => leaves(statement)))
+      const at2 = parent.body.findIndex((statement) => statement === current);
+      if (parent.body.slice(0, at2).some((statement) => leaves(statement)))
         return true;
     } else if (parent.type === "IfStatement" || parent.type === "ConditionalExpression") {
       const value = constant(parent.test);
@@ -36172,20 +34979,12 @@ function cannotFail(node, around, leaves) {
   }
   return false;
 }
-var TRANSPARENT, LOOPS, ITERATORS, ASSERTION_NAME;
+var LOOPS, ITERATORS, ASSERTION_NAME;
 var init_assertion_evidence = __esm({
   async "node_modules/test-inventory/dist/assertion-evidence.js"() {
     await init_assertion_call();
     await init_ast();
     init_hash();
-    TRANSPARENT = /* @__PURE__ */ new Set([
-      "ParenthesizedExpression",
-      "TSAsExpression",
-      "TSNonNullExpression",
-      "TSSatisfiesExpression",
-      "TSTypeAssertion",
-      "ChainExpression"
-    ]);
     LOOPS = /* @__PURE__ */ new Set([
       "ForStatement",
       "ForInStatement",
@@ -36466,8 +35265,8 @@ function resumeExpression(expression, operands, evaluate, enterCall) {
     else
       return "unknown";
     const last = parts.findLastIndex(suspends);
-    for (let i = 0; i <= last; i++) {
-      const part2 = parts[i];
+    for (let i2 = 0; i2 <= last; i2++) {
+      const part2 = parts[i2];
       if (part2.type === "SpreadElement" || part2.type === "PrivateIdentifier")
         return "unknown";
       const value = read2(part2);
@@ -36554,8 +35353,8 @@ function stepGenerator(body, position, method, argument, { locals, evaluate, bin
     const { node, scopes } = entry;
     if (node.type === "BlockStatement") {
       const inside = [...scopes, node];
-      for (let i = node.body.length - 1; i >= 0; i--)
-        push({ kind: "statement", node: node.body[i], scopes: inside });
+      for (let i2 = node.body.length - 1; i2 >= 0; i2--)
+        push({ kind: "statement", node: node.body[i2], scopes: inside });
     } else if (node.type === "TryStatement") {
       if (node.finalizer)
         push({ kind: "finally", node: node.finalizer, scopes });
@@ -36846,12 +35645,26 @@ function isConfigured(expression) {
   const object2 = unwrap(callee.object);
   return object2.type === "Identifier" && object2.name === "expect";
 }
-function usesImport(fn, program, at) {
-  const find = (node2) => node2.start === at.start && node2.end === at.end ? node2 : childNodes(node2).filter((child2) => child2.start <= at.start && at.end <= child2.end).map(find).find((found) => found !== void 0);
+function usesImport(fn, program, at2) {
+  const find = (node2) => node2.start === at2.start && node2.end === at2.end ? node2 : childNodes(node2).filter((child2) => child2.start <= at2.start && at2.end <= child2.end).map(find).find((found) => found !== void 0);
   const node = program.body.map(find).find((found) => found !== void 0);
   const names = new Set(node.type === "ImportDeclaration" ? node.specifiers.map((specifier) => specifier.local.name) : node.type === "VariableDeclarator" ? bindingNames(node.id) : [node.local.name]);
   const uses = (node2) => node2.type === "Identifier" && names.has(node2.name) || childNodes(node2).some(uses);
   return uses(fn.body);
+}
+function isNeverRun(node, around, body) {
+  if (node.type === "FunctionDeclaration")
+    return true;
+  if (!isFunctionNode(node))
+    return false;
+  const parent = around.findLast((item) => !TRANSPARENT_WRAPPERS.has(item.type));
+  if (parent?.type === "ExpressionStatement")
+    return true;
+  if (parent?.type !== "VariableDeclarator" || parent.id.type !== "Identifier" || !body)
+    return false;
+  const { name } = parent.id;
+  const uses = (item) => item !== parent && (item.type === "Identifier" && item.name === name || childNodes(item).some(uses));
+  return !uses(body);
 }
 var MAX_DEPTH4, MAX_CALLS, MAX_EXPANDED, LOOP_METHODS, EACH_HOOKS, DIRECTIVE, TS_RUNTIME, Walker2;
 var init_extract = __esm({
@@ -37008,8 +35821,8 @@ var init_extract = __esm({
         }
         for (const entry of this.deferred)
           this.walkWhereWritten(entry);
-        this.tests.sort((a, b) => a.order - b.order);
-        this.suites.sort((a, b) => a.order - b.order);
+        this.tests.sort((a2, b2) => a2.order - b2.order);
+        this.suites.sort((a2, b2) => a2.order - b2.order);
         const exported = this.exportedFunctions(this.main.parsed.program);
         this.applyHelpers(exported);
         this.checkFunctionTests(exported);
@@ -37121,7 +35934,7 @@ var init_extract = __esm({
           }
           case "MemberExpression": {
             if (context.test && !context.quiet && !context.inUncalledFunction) {
-              const classified = classifyChaiPropertyAssertion(node, this.parents.at(-2), this.frame.values, this.scopes, this.options.testPackages);
+              const classified = classifyChaiPropertyAssertion(node, this.parents.slice(0, -1), this.frame.values, this.scopes, this.options.testPackages);
               context.test.weakAssertionCount += classified.weak;
               context.test.vacuousAssertionCount += classified.vacuous;
             }
@@ -37264,7 +36077,7 @@ var init_extract = __esm({
             if (node.argument) {
               this.visit(node.argument, context);
               const target = context.iteratorReturn;
-              if (target && this.scopes.findLast((n) => n.type === "FunctionDeclaration" || isFunctionNode(n)) === target.fn) {
+              if (target && this.scopes.findLast((n2) => n2.type === "FunctionDeclaration" || isFunctionNode(n2)) === target.fn) {
                 target.value = this.frame.values.iteratorOf(node.argument, this.scopes);
               }
             }
@@ -37358,7 +36171,7 @@ var init_extract = __esm({
             this.visitChildren(node, {
               ...context,
               isInFunction: true,
-              inUncalledFunction: Boolean(context.inUncalledFunction) || context.test !== null && node.type === "FunctionDeclaration",
+              inUncalledFunction: Boolean(context.inUncalledFunction) || context.test !== null && isNeverRun(node, this.parents.slice(0, -1), context.test.body),
               helper: helper ?? context.helper,
               registration: void 0,
               guards: helper ? [] : context.guards
@@ -37502,9 +36315,9 @@ var init_extract = __esm({
         if (node.type !== "NewExpression" || node.callee.type !== "Identifier" || node.callee.name !== "Promise")
           return null;
         const executor = node.arguments[0];
-        if (!isFunctionNode(executor) || !executor.params.every((p) => p.type === "Identifier") || executor.body?.type !== "BlockStatement")
+        if (!isFunctionNode(executor) || !executor.params.every((p2) => p2.type === "Identifier") || executor.body?.type !== "BlockStatement")
           return null;
-        return executor.body.body.every((s) => s.type === "VariableDeclaration" && ["var", "let", "const"].includes(s.kind) && s.declarations.every((d) => d.id.type === "Identifier" && d.init?.type === "Literal")) ? "pending" : null;
+        return executor.body.body.every((s2) => s2.type === "VariableDeclaration" && ["var", "let", "const"].includes(s2.kind) && s2.declarations.every((d2) => d2.id.type === "Identifier" && d2.init?.type === "Literal")) ? "pending" : null;
       }
       /** Resume in the active file suite, retaining the lexical environment where the helper suspended. */
       deferStatements(statements, index, context, body) {
@@ -37681,8 +36494,8 @@ var init_extract = __esm({
        * Where what an expansion registers is ordered: the outermost expansion in the scanned file. In a helper walked at a
        * call, the call already orders what it registers, and the helper may be in another file.
        */
-      expandedAt(context, at) {
-        return context.expandedAt ?? (context.registeredBy === null ? at : null);
+      expandedAt(context, at2) {
+        return context.expandedAt ?? (context.registeredBy === null ? at2 : null);
       }
       /**
        * Whether to walk a loop or describe table once per value: with `expandCases`, outside test and hook bodies, which
@@ -37696,8 +36509,8 @@ var init_extract = __esm({
           return "no";
         if (loop && !(loop.left.type === "VariableDeclaration" && loop.left.kind !== "var"))
           return "no";
-        const limit2 = context.isExpanding ? 10 * MAX_EXPANDED : MAX_EXPANDED;
-        if (this.expandedPasses + values.length > limit2)
+        const limit = context.isExpanding ? 10 * MAX_EXPANDED : MAX_EXPANDED;
+        if (this.expandedPasses + values.length > limit)
           return "limit";
         this.expandedPasses += values.length;
         return "yes";
@@ -37942,14 +36755,14 @@ var init_extract = __esm({
       /** A method choosing to register or skip the same declaration still creates one test. */
       conditionalRegistration(node, context, guard) {
         const yes = node.consequent;
-        const no = node.alternate;
-        if (yes.type !== "CallExpression" || no.type !== "CallExpression" || yes.arguments.length !== no.arguments.length)
+        const no2 = node.alternate;
+        if (yes.type !== "CallExpression" || no2.type !== "CallExpression" || yes.arguments.length !== no2.arguments.length)
           return false;
         const source = this.frame.parsed.source;
-        if (!yes.arguments.every((arg, i) => source.slice(arg.start, arg.end) === source.slice(no.arguments[i].start, no.arguments[i].end)))
+        if (!yes.arguments.every((arg, i2) => source.slice(arg.start, arg.end) === source.slice(no2.arguments[i2].start, no2.arguments[i2].end)))
           return false;
         const yesTest = this.classify(yes, context);
-        const noTest = this.classify(no, context);
+        const noTest = this.classify(no2, context);
         if (yesTest?.kind !== "test" || noTest?.kind !== "test" || yesTest.isOnly !== noTest.isOnly)
           return false;
         const skipYes = yesTest.states.length !== 0;
@@ -37959,7 +36772,7 @@ var init_extract = __esm({
         if (active.states.length !== 0 || skip?.state !== "skip")
           return false;
         const states = [{ ...skip, condition: skipYes ? guard : `!(${guard})` }];
-        return this.handle(skipYes ? yes : no, { ...skipped, states }, context);
+        return this.handle(skipYes ? yes : no2, { ...skipped, states }, context);
       }
       assignedMethod(member) {
         const name = propertyName(member);
@@ -38054,7 +36867,7 @@ var init_extract = __esm({
         return {
           adapter: frame2.adapter,
           values: values ?? null,
-          returnsOf: (name, at) => this.returnsOf(name, at, frame2)
+          returnsOf: (name, at2) => this.returnsOf(name, at2, frame2)
         };
       }
       /**
@@ -38472,7 +37285,7 @@ var init_extract = __esm({
        * `expect.hasAssertions()`.
        */
       expectCall(call, test) {
-        const classified = classifyAssertionCall(call, this.frame.values, this.scopes, this.options.testPackages, this.options.assertionHelpers, this.parents[this.parents.length - 2]);
+        const classified = classifyAssertionCall(call, this.frame.values, this.scopes, this.options.testPackages, this.options.assertionHelpers, this.parents.slice(0, -1));
         test.assertionCount += classified.count;
         test.weakAssertionCount += classified.weak;
         test.vacuousAssertionCount += classified.vacuous;
@@ -38576,8 +37389,8 @@ var init_extract = __esm({
         const reached = /* @__PURE__ */ new Set();
         let expanded = /* @__PURE__ */ new Map();
         let steps2 = 0;
-        const expand2 = (fn, guards, path22) => {
-          if (path22.has(fn) || exported.has(fn))
+        const expand = (fn, guards, path21) => {
+          if (path21.has(fn) || exported.has(fn))
             return [];
           const conditions = expanded.get(fn) ?? /* @__PURE__ */ new Set();
           const key = guards.join("\0");
@@ -38587,7 +37400,7 @@ var init_extract = __esm({
           reached.add(fn);
           return (this.effects.get(fn) ?? []).flatMap((effect) => {
             if (effect.kind === "call")
-              return expand2(effect.fn, [...guards, ...effect.guards], /* @__PURE__ */ new Set([...path22, fn]));
+              return expand(effect.fn, [...guards, ...effect.guards], /* @__PURE__ */ new Set([...path21, fn]));
             if (effect.kind === "configure")
               return [effect];
             if (effect.kind === "run")
@@ -38599,7 +37412,7 @@ var init_extract = __esm({
         for (const call of this.helperCalls) {
           expanded = /* @__PURE__ */ new Map();
           steps2 = 0;
-          for (const effect of expand2(call.fn, call.guards, /* @__PURE__ */ new Set())) {
+          for (const effect of expand(call.fn, call.guards, /* @__PURE__ */ new Set())) {
             if (effect.kind === "state")
               call.target.states.push(effect.setting);
             if (effect.kind === "run")
@@ -38779,39 +37592,44 @@ var init_extract = __esm({
       }
       /**
        * Follows the project helpers a test calls (same file or local imports), with cycle and call-budget bounds, so that
-       * moving assertions into a helper keeps what the test checks. Their counts are added only to a test that writes no
-       * assertion itself, as `assertionCount` is about the body.
+       * moving assertions into a helper keeps what the test checks. They add to `assertionCount` only in a test that writes
+       * no assertion itself, as that is about the body, while one that always passes or isn't awaited counts in any test.
        */
       countHelperAssertions(body, test) {
-        const visited = /* @__PURE__ */ new Set();
+        const visited = /* @__PURE__ */ new Map();
         const counts = test.assertionCount === 0;
         let calls = 0;
         const inspectFunction = ({ fn, frame: frame2 }, place) => {
           const countAssertions = place !== null;
           if (visited.has(fn) || visited.size > MAX_DEPTH4 || calls >= MAX_CALLS)
             return;
-          visited.add(fn);
+          const isCounted = isFunctionNode(fn) && [...visited].some(([outer, at2]) => at2 === frame2 && outer.start <= fn.start && fn.end <= outer.end);
+          const isNew = countAssertions && !isCounted;
+          visited.set(fn, frame2);
           if (countAssertions)
             calls++;
           const scopes = [...countAssertions ? this.scopeChain(fn, frame2) : this.scopes, fn];
           const around = [];
-          const walk = (node, parent) => {
-            if (node.type === "FunctionDeclaration")
+          const walk = (node) => {
+            if (isNeverRun(node, around, fn))
               return;
             const pushed = isScopeNode(node);
             if (pushed)
               scopes.push(node);
-            if (countAssertions && counts) {
+            if (isNew) {
               if (node.type === "ExpressionStatement") {
                 this.countDiscardedAsyncAssertions(node.expression, test, frame2, scopes);
               } else if (node.type === "MemberExpression") {
-                const chai = classifyChaiPropertyAssertion(node, parent, frame2.values, scopes, this.options.testPackages);
-                test.weakAssertionCount += chai.weak;
+                const chai = classifyChaiPropertyAssertion(node, around, frame2.values, scopes, this.options.testPackages);
+                if (counts)
+                  test.weakAssertionCount += chai.weak;
                 test.vacuousAssertionCount += chai.vacuous;
               } else if (node.type === "CallExpression") {
-                const classified = classifyAssertionCall(node, frame2.values, scopes, this.options.testPackages, this.options.assertionHelpers, parent);
-                test.assertionCount += classified.count;
-                test.weakAssertionCount += classified.weak;
+                const classified = classifyAssertionCall(node, frame2.values, scopes, this.options.testPackages, this.options.assertionHelpers, around);
+                if (counts) {
+                  test.assertionCount += classified.count;
+                  test.weakAssertionCount += classified.weak;
+                }
                 test.vacuousAssertionCount += classified.vacuous;
                 this.inspectForEachCallback(node, test, frame2, scopes);
               }
@@ -38819,9 +37637,9 @@ var init_extract = __esm({
             if (node.type === "CallExpression") {
               const target = this.waitHelper(unwrap(node.callee), frame2, scopes);
               const { testPackages, assertionHelpers } = this.options;
-              if (classifyAssertionCall(node, frame2.values, scopes, testPackages, assertionHelpers, parent).count > 0) {
+              if (classifyAssertionCall(node, frame2.values, scopes, testPackages, assertionHelpers, around).count > 0) {
                 if (place)
-                  this.recordAssertion(node, around, test, frame2, scopes, place);
+                  this.recordAssertion(node, around, test, frame2, scopes, { ...place, counts: isNew });
               } else {
                 const ignored = (place?.ignored ?? false) || cannotFail(node, around, alwaysLeaves);
                 const named = target || ignored ? null : assertionNamedCall(node);
@@ -38829,18 +37647,18 @@ var init_extract = __esm({
                   test.specificAssertions.push(named);
                 if (target) {
                   const repeated = (place?.repeated ?? false) || isRepeated(around);
-                  inspectFunction(target, { counts, repeated, ignored });
+                  inspectFunction(target, { counts: true, repeated, ignored });
                 }
               }
             }
             around.push(node);
             for (const child2 of childNodes(node))
-              walk(child2, node);
+              walk(child2);
             around.pop();
             if (pushed)
               scopes.pop();
           };
-          walk(fn.body, fn);
+          walk(fn.body);
         };
         inspectFunction({ fn: body, frame: this.frame }, null);
         if (counts && test.assertionCount > 0)
@@ -38904,9 +37722,9 @@ var init_extract = __esm({
           }
           if (value.type === "Identifier") {
             const owner2 = frame2.values.declarationOf(value.name, scopes);
-            const bound2 = owner2 !== null ? active.get(owner2)?.numbers.get(value.name) : void 0;
-            if (bound2 !== void 0)
-              return bound2;
+            const bound = owner2 !== null ? active.get(owner2)?.numbers.get(value.name) : void 0;
+            if (bound !== void 0)
+              return bound;
           }
           const resolved = frame2.values.resolve(value, scopes);
           return resolved.ok && typeof resolved.value === "number" && Number.isFinite(resolved.value) && resolved.value >= 0 ? resolved.value : null;
@@ -39036,7 +37854,7 @@ var init_extract = __esm({
                   inBody: true,
                   passedDown: null,
                   testContext: null,
-                  returnsOf: (name, at) => this.returnsOf(name, at, frame2)
+                  returnsOf: (name, at2) => this.returnsOf(name, at2, frame2)
                 });
                 if (api?.kind === "step" && api.fn)
                   target = { fn: api.fn, frame: frame2 };
@@ -39198,11 +38016,11 @@ var init_extract = __esm({
 });
 
 // node_modules/test-inventory/dist/frameworks/playwright.js
-function sharedMembers(a, b) {
-  if (!a || !b || a[0] === "describe" !== (b[0] === "describe"))
+function sharedMembers(a2, b2) {
+  if (!a2 || !b2 || a2[0] === "describe" !== (b2[0] === "describe"))
     return null;
-  const differs = a.findIndex((name, index) => b[index] !== name);
-  return differs === -1 ? a : a.slice(0, differs);
+  const differs = a2.findIndex((name, index) => b2[index] !== name);
+  return differs === -1 ? a2 : a2.slice(0, differs);
 }
 function isPlaywrightSource(source) {
   return source === "@playwright/test" || source === "playwright/test" || source.startsWith("@playwright/experimental-ct-") || // Files generated from Gherkin features import Playwright's `test` from playwright-bdd, which extends it.
@@ -39317,10 +38135,10 @@ var init_playwright = __esm({
         }
         const declarators = allDeclarators(program);
         bindAll(declarators, (declarator) => {
-          const bound2 = this.bind(declarator);
-          if (bound2)
+          const bound = this.bind(declarator);
+          if (bound)
             this.declarations.add(declarator);
-          return bound2;
+          return bound;
         });
         this.functions.keep(declarators.filter((declarator) => !this.declarations.has(declarator)));
       }
@@ -39544,20 +38362,20 @@ var init_playwright = __esm({
         }
         if (base.type === "Identifier") {
           const declaration = this.file.values.declarationOf(base.name, scopes);
-          const bound2 = declaration !== null && this.bindings.declarations.has(declaration);
+          const bound = declaration !== null && this.bindings.declarations.has(declaration);
           const local2 = declaration !== null && this.imports.get(base.name)?.node === declaration;
-          const alias = declaration?.type === "VariableDeclarator" && !bound2 && !local2 ? this.alias(declaration, base.name, lookup) : null;
-          if (bound2 && this.bindings.namespaces.has(base.name) && links2[0]?.name === "test" && !links2[0].args) {
+          const alias = declaration?.type === "VariableDeclarator" && !bound && !local2 ? this.alias(declaration, base.name, lookup) : null;
+          if (bound && this.bindings.namespaces.has(base.name) && links2[0]?.name === "test" && !links2[0].args) {
             return links2.slice(1);
           }
-          if (bound2 && this.bindings.testNames.has(base.name))
+          if (bound && this.bindings.testNames.has(base.name))
             return links2;
           if (alias)
             return withMembers(alias);
           if (local2 && this.worthFollowing(base.name, links2, args) && this.follow(base.name, !inBody && mayDeclareTests(base.name, links2))) {
             return links2;
           }
-          return declaration !== null && !bound2 && this.assumeLocal(declaration, base.name, links2, args) ? links2 : null;
+          return declaration !== null && !bound && this.assumeLocal(declaration, base.name, links2, args) ? links2 : null;
         }
         if (this.bindings.isModule(base) && links2[0]?.name === "test" && !links2[0].args)
           return links2.slice(1);
@@ -39649,17 +38467,17 @@ var init_playwright = __esm({
       choices(expression, lookup) {
         const node = unwrap(expression);
         if (node.type === "ConditionalExpression") {
-          const [yes, no] = [this.choices(node.consequent, lookup), this.choices(node.alternate, lookup)];
-          if (!yes || !no)
+          const [yes, no2] = [this.choices(node.consequent, lookup), this.choices(node.alternate, lookup)];
+          if (!yes || !no2)
             return null;
-          return { members: [...yes.members, ...no.members], mayBeOther: yes.mayBeOther || no.mayBeOther };
+          return { members: [...yes.members, ...no2.members], mayBeOther: yes.mayBeOther || no2.mayBeOther };
         }
         if (node.type === "LogicalExpression") {
           const [left, right] = [this.choices(node.left, lookup), this.choices(node.right, lookup)];
-          const isFunction = left !== null && !left.mayBeOther;
+          const isFunction3 = left !== null && !left.mayBeOther;
           if (node.operator === "&&")
-            return isFunction ? right : { members: right?.members ?? [], mayBeOther: true };
-          if (isFunction)
+            return isFunction3 ? right : { members: right?.members ?? [], mayBeOther: true };
+          if (isFunction3)
             return left;
           return {
             members: [...left?.members ?? [], ...right?.members ?? []],
@@ -40135,16 +38953,16 @@ function vitestCaseTitle(template, items, index, version3, truncate = 40) {
   let output = "";
   let used = 0;
   let last = 0;
-  for (const match2 of text3.matchAll(PLACEHOLDER)) {
-    const between = replaceAttributes(text3.slice(last, match2.index), rules === 5 ? ATTRIBUTE_5 : ATTRIBUTE_3, attribute);
+  for (const match of text3.matchAll(PLACEHOLDER)) {
+    const between = replaceAttributes(text3.slice(last, match.index), rules === 5 ? ATTRIBUTE_5 : ATTRIBUTE_3, attribute);
     if (between === null)
       return null;
     output += between;
-    const placeholder = printf(match2[0], [items[used++]], rules, truncate);
+    const placeholder = printf(match[0], [items[used++]], rules, truncate);
     if (placeholder === null)
       return null;
     output += placeholder;
-    last = match2.index + match2[0].length;
+    last = match.index + match[0].length;
   }
   const rest = replaceAttributes(text3.slice(last), rules === 5 ? ATTRIBUTE_5 : ATTRIBUTE_3, attribute);
   return rest === null ? null : output + rest;
@@ -40155,9 +38973,9 @@ function isPrimitive2(value) {
 function isObject2(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-function objectAttr(source, path22, fallback) {
+function objectAttr(source, path21, fallback) {
   let result = source;
-  for (const key of path22.replace(/\[(\d+)\]/g, ".$1").split(".")) {
+  for (const key of path21.replace(/\[(\d+)\]/g, ".$1").split(".")) {
     if (result === null || result === void 0)
       return fallback;
     const object2 = Object(result);
@@ -40175,23 +38993,23 @@ function objectAttr(source, path22, fallback) {
 }
 function negativeFloats(template, items) {
   let text3 = template;
-  template.match(/%f/g).forEach((_, index) => {
+  template.match(/%f/g).forEach((_2, index) => {
     if (!Object.is(items[index], -0))
       return;
     let occurrence = 0;
-    text3 = text3.replace(/%f/g, (match2) => ++occurrence === index + 1 ? "-%f" : match2);
+    text3 = text3.replace(/%f/g, (match) => ++occurrence === index + 1 ? "-%f" : match);
   });
   return text3;
 }
 function replaceAttributes(text3, pattern, attribute) {
   let output = "";
   let last = 0;
-  for (const match2 of text3.matchAll(pattern)) {
-    const value = attribute(match2[1]);
+  for (const match of text3.matchAll(pattern)) {
+    const value = attribute(match[1]);
     if (value === null)
       return null;
-    output += text3.slice(last, match2.index) + value;
-    last = match2.index + match2[0].length;
+    output += text3.slice(last, match.index) + value;
+    last = match.index + match[0].length;
   }
   return output + text3.slice(last);
 }
@@ -40199,13 +39017,13 @@ function printf(template, args, rules, truncate) {
   let used = 0;
   let output = "";
   let last = 0;
-  for (const match2 of template.matchAll(PLACEHOLDER)) {
-    const placeholder = match2[0];
+  for (const match of template.matchAll(PLACEHOLDER)) {
+    const placeholder = match[0];
     const formatted = placeholder === "%%" ? "%" : used >= args.length ? placeholder : formatValue(placeholder, args[used++], rules, truncate);
     if (formatted === null)
       return null;
-    output += template.slice(last, match2.index) + formatted;
-    last = match2.index + placeholder.length;
+    output += template.slice(last, match.index) + formatted;
+    last = match.index + placeholder.length;
   }
   output += template.slice(last);
   for (const value of args.slice(used)) {
@@ -40332,24 +39150,24 @@ function jestKeysTitle(template, item, index, version3, keepsEscapes) {
 }
 function interpolateKeys(template, item, version3) {
   const [major, minor] = version3 ?? [Infinity, 0];
-  const show2 = (value) => isPrimitive2(value) ? String(value) : prettyFormatMin(value);
+  const show = (value) => isPrimitive2(value) ? String(value) : prettyFormatMin(value);
   if (major === 29 && minor < 4) {
     const matches3 = Object.keys(item).flatMap((key) => template.match(new RegExp(`\\$${key}[\\.\\w]*`, "g")) ?? []);
-    return matches3.reduce((title, match2) => title.replace(match2, show2(keyPath(item, match2, false))), template);
+    return matches3.reduce((title, match) => title.replace(match, show(keyPath(item, match, false))), template);
   }
   let keys = Object.keys(item);
   if (major > 30 || major === 30 && minor >= 5) {
-    keys = keys.filter((key) => key.length > 0).sort((a, b) => b.length - a.length);
+    keys = keys.filter((key) => key.length > 0).sort((a2, b2) => b2.length - a2.length);
     if (keys.length === 0)
       return template;
     keys = keys.map((key) => key.replaceAll(/[$()*+.?[\\\]^{|}]/g, "\\$&"));
   }
   const pattern = new RegExp(`\\$(${keys.join("|")})[.\\w]*`, "g");
-  return template.replaceAll(pattern, (match2) => show2(keyPath(item, match2, major >= 30)));
+  return template.replaceAll(pattern, (match) => show(keyPath(item, match, major >= 30)));
 }
-function keyPath(item, match2, endsAtNull) {
+function keyPath(item, match, endsAtNull) {
   let value = item;
-  for (const key of match2.slice(1).split(".")) {
+  for (const key of match.slice(1).split(".")) {
     if (endsAtNull && (value === null || value === void 0))
       return String(value);
     if (!key || !Object.prototype.hasOwnProperty.call(value, key))
@@ -40370,11 +39188,11 @@ function prettyFormatMin(value, depth = 0) {
   const keys = Object.keys(value).sort();
   return `{${keys.map((key) => `${prettyFormatMin(key)}: ${prettyFormatMin(value[key], depth + 1)}`).join(", ")}}`;
 }
-function bunProperty(row, path22) {
-  if (!path22 || /^\d/.test(path22))
+function bunProperty(row, path21) {
+  if (!path21 || /^\d/.test(path21))
     return void 0;
   let value = row;
-  for (const key of path22.split(".")) {
+  for (const key of path21.split(".")) {
     if (value === null || value === void 0)
       return BUN_INVALID_TITLE;
     const object2 = Object(value);
@@ -40390,20 +39208,20 @@ function bunCaseTitle(template, args, index, version3) {
   let out = "";
   let used = 0;
   let known = true;
-  for (let at = 0; at < template.length; at++) {
-    const char = template[at];
+  for (let at2 = 0; at2 < template.length; at2++) {
+    const char = template[at2];
     if (char === "$" && first !== null && typeof first === "object") {
-      BUN_KEY_PATH.lastIndex = at + 1;
-      const path22 = BUN_KEY_PATH.exec(template)?.[0] ?? "";
-      at += path22.length;
-      if (template.charCodeAt(at + 1) > 127)
+      BUN_KEY_PATH.lastIndex = at2 + 1;
+      const path21 = BUN_KEY_PATH.exec(template)?.[0] ?? "";
+      at2 += path21.length;
+      if (template.charCodeAt(at2 + 1) > 127)
         return null;
-      const value = bunProperty(first, path22);
+      const value = bunProperty(first, path21);
       if (value === BUN_INVALID_TITLE)
         return value;
       if (value === void 0 || value === null) {
-        out += "$" + path22;
-        at++;
+        out += "$" + path21;
+        at2++;
       } else if (typeof value === "string")
         out += quotes ? JSON.stringify(value) : value.toWellFormed();
       else if (typeof value === "number")
@@ -40414,11 +39232,11 @@ function bunCaseTitle(template, args, index, version3) {
         known = false;
       continue;
     }
-    if (char !== "%" || at === template.length - 1 || used >= args.length) {
+    if (char !== "%" || at2 === template.length - 1 || used >= args.length) {
       out += char;
       continue;
     }
-    const placeholder = template[at + 1];
+    const placeholder = template[at2 + 1];
     if (placeholder === "#")
       out += String(index);
     else if (placeholder === "%")
@@ -40434,7 +39252,7 @@ function bunCaseTitle(template, args, index, version3) {
         out += formatted;
     } else
       continue;
-    at++;
+    at2++;
   }
   return known ? out : null;
 }
@@ -40632,9 +39450,9 @@ var init_vitest = __esm({
           }
         }
         if (atLeast(file.version, 4, 1)) {
-          for (const match2 of parsed.source.text.matchAll(/(\/\/|\*)\s*@module-tag\s+([\w\-/]+)\b/g)) {
-            const span = { start: match2.index, end: match2.index + match2[0].length };
-            this.fileTags.push(match2[2]);
+          for (const match of parsed.source.text.matchAll(/(\/\/|\*)\s*@module-tag\s+([\w\-/]+)\b/g)) {
+            const span = { start: match.index, end: match.index + match[0].length };
+            this.fileTags.push(match[2]);
             this.fileTagSpans.push(span);
             this.tagsUsed(span);
           }
@@ -41108,7 +39926,7 @@ var init_vitest = __esm({
           if (!values.every((item) => item.ok))
             return null;
           const header = templateHeader(table2.template);
-          cases = values.length === 0 ? table2.template.quasis.map((quasi) => quasi.value.cooked ?? void 0) : Array.from({ length: Math.floor(values.length / header.length) }, (_, row) => Object.fromEntries(header.map((name, column) => [name, values[row * header.length + column].value])));
+          cases = values.length === 0 ? table2.template.quasis.map((quasi) => quasi.value.cooked ?? void 0) : Array.from({ length: Math.floor(values.length / header.length) }, (_2, row) => Object.fromEntries(header.map((name, column) => [name, values[row * header.length + column].value])));
         } else {
           const first2 = table2.args.at(0);
           const resolved = first2 && first2.type !== "SpreadElement" ? this.file.values.resolve(first2, context.scopes) : null;
@@ -41227,11 +40045,11 @@ function groups(source) {
     block2 = block2.replace(MULTILINE, `${newline}$1 $2${newline}`);
   }
   block2 = block2.replace(/^(\r?\n)+/, "").trimEnd();
-  return [...block2.matchAll(PROPERTY)].filter((match2) => match2[1] === "group").map((match2) => match2[2].replace(LINE_COMMENT, "")).filter((group) => group !== "");
+  return [...block2.matchAll(PROPERTY)].filter((match) => match[1] === "group").map((match) => match[2].replace(LINE_COMMENT, "")).filter((group) => group !== "");
 }
 function templateHeadings(template) {
-  const match2 = headingsMatch(template.quasis[0].value.cooked ?? "");
-  return match2 === null ? null : match2.replaceAll(/\s/g, "").split("|");
+  const match = headingsMatch(template.quasis[0].value.cooked ?? "");
+  return match === null ? null : match.replaceAll(/\s/g, "").split("|");
 }
 function headingsMatch(text3) {
   if (!text3.startsWith("\n"))
@@ -41426,13 +40244,13 @@ var init_jest = __esm({
           return { kind: "other" };
         const isTable = (link, index) => link.name === "each" && index === links2.length - 1;
         const called = (link) => link.args !== null || link.template !== null;
-        const path22 = links2.map((link) => link.name).join(".");
+        const path21 = links2.map((link) => link.name).join(".");
         const isTooNew = links2.some((link) => link.name === "failing") && !atLeast(this.file.version, 28, 0);
-        const valid = CHAINS[kind].has(path22) && !isTooNew && links2.every((link, index) => called(link) === isTable(link, index));
+        const valid = CHAINS[kind].has(path21) && !isTooNew && links2.every((link, index) => called(link) === isTable(link, index));
         if (valid)
           return this.declaration(call, kind, links2, context);
         const callee = snippet(text2(this.file, call.callee));
-        const reason = isTooNew && CHAINS[kind].has(path22) ? "needs Jest 28 or newer" : "is not part of Jest's API";
+        const reason = isTooNew && CHAINS[kind].has(path21) ? "needs Jest 28 or newer" : "is not part of Jest's API";
         const refusal = problem("invalid-chain", call, `${callee} ${reason}; the call throws, and Jest fails the file.`, callee);
         return refused(call, refusal, context, () => this.declaration(call, kind, [], context));
       }
@@ -41644,7 +40462,7 @@ var init_jest = __esm({
           if (!headings || !rows || !Number.isInteger(rows) || !resolved2.every((item) => item.ok))
             return null;
           const values = resolved2.map((item) => item.value);
-          const items = Array.from({ length: rows }, (_, row) => Object.fromEntries(headings.map((name, column) => [name, values[row * headings.length + column]])));
+          const items = Array.from({ length: rows }, (_2, row) => Object.fromEntries(headings.map((name, column) => [name, values[row * headings.length + column]])));
           return keyedCases(items, true);
         }
         const first = table2.args.at(0);
@@ -41796,9 +40614,9 @@ var init_bun = __esm({
         const problems = [];
         const spread2 = args.some((arg) => arg.type === "SpreadElement");
         const [second, third] = [args.at(1), args.at(2)];
-        const isFunction = (node) => isFunctionLike(node) || namedFunction(this.file, context.scopes, node) !== null;
+        const isFunction3 = (node) => isFunctionLike(node) || namedFunction(this.file, context.scopes, node) !== null;
         const first = args.at(0);
-        const callbackOnly = args.length === 1 && isFunction(first);
+        const callbackOnly = args.length === 1 && isFunction3(first);
         const titleArg = callbackOnly ? void 0 : first;
         const written2 = titleArg && titleArg.type !== "SpreadElement" ? unwrap(titleArg) : null;
         const value = written2 ? this.file.values.resolve(written2, context.scopes) : null;
@@ -41810,7 +40628,7 @@ var init_bun = __esm({
         const { title, problem: titleProblem } = unnamed ? { title: { text: defaultName, withoutTags: defaultName, isDynamic: false }, problem: null } : readTitle(this.file, context.scopes, titleArg, { stripTags: false, functionNames: { bun: declaredName } });
         if (titleProblem)
           problems.push(titleProblem);
-        const fnSecond = third === void 0 || isFunction(second) || !isFunction(third) && !this.isKnownValue(second, context);
+        const fnSecond = third === void 0 || isFunction3(second) || !isFunction3(third) && !this.isKnownValue(second, context);
         const body = spread2 ? void 0 : callbackOnly ? first : fnSecond ? second : third;
         const options = spread2 ? void 0 : fnSecond ? third : second;
         const fn = isFunctionNode(body) ? body : null;
@@ -41893,7 +40711,7 @@ var init_bun = __esm({
           states.push(setting(state, condition.applies === "always" ? null : condition.text));
         }
         const rank = ["skip", "todo", "expectedToFail"];
-        return states.sort((a, b) => rank.indexOf(a.state) - rank.indexOf(b.state));
+        return states.sort((a2, b2) => rank.indexOf(a2.state) - rank.indexOf(b2.state));
       }
       /** `concurrent` runs the test with others at once, and `serial` alone, also as `concurrentIf` and `serialIf` that hold. */
       mode(links2, context) {
@@ -42069,12 +40887,12 @@ function stateFrom(file, state, option, line, takesReason) {
 }
 function splitArguments(args, named) {
   const [first, second, third] = args;
-  const isFunction = (node) => node !== void 0 && (isFunctionLike2(node) || named(node));
-  if (isFunction(first))
+  const isFunction3 = (node) => node !== void 0 && (isFunctionLike2(node) || named(node));
+  if (isFunction3(first))
     return { name: void 0, options: void 0, body: first };
   if (first && isObjectLike(first))
     return { name: void 0, options: first, body: second };
-  if (isFunction(second))
+  if (isFunction3(second))
     return { name: first, options: void 0, body: second };
   return { name: first, options: second, body: third };
 }
@@ -42236,7 +41054,7 @@ var init_node = __esm({
           problems
         };
         const refusal = options ? this.withOptions(base, options, line, context) : null;
-        base.states.sort((a, b) => PRECEDENCE.indexOf(a.state) - PRECEDENCE.indexOf(b.state));
+        base.states.sort((a2, b2) => PRECEDENCE.indexOf(a2.state) - PRECEDENCE.indexOf(b2.state));
         const declared2 = kind === "describe" ? { kind: "describe", ...base, isShuffled: false, passesDown: null } : {
           kind: "test",
           ...base,
@@ -42399,17 +41217,17 @@ function jasmineCallback(body, file) {
   const nonfunction = registration || ["Literal", "ArrayExpression", "ObjectExpression", "TemplateLiteral"].includes(node.type);
   return { status: nonfunction ? "callback" : "unknown", binding: null };
 }
-function jasmineRegistration(read2, limit2, file, allowsPending) {
+function jasmineRegistration(read2, limit, file, allowsPending) {
   const missing = read2.status === "missing";
   const fn = read2.binding?.fn ?? null;
   if (fn?.generator)
     return { status: "callback", fn: null, missing };
   if (read2.status === "callback" || missing && !allowsPending)
     return { status: "callback", fn, missing };
-  if (limit2 && atLeast(file.version, 3, 10)) {
-    if (limit2.node.type === "SpreadElement")
+  if (limit && atLeast(file.version, 3, 10)) {
+    if (limit.node.type === "SpreadElement")
       return { status: "unknown", fn, missing };
-    const resolved = limit2.resolved ?? file.values.resolve(limit2.node, limit2.scopes);
+    const resolved = limit.resolved ?? file.values.resolve(limit.node, limit.scopes);
     if (!resolved.ok)
       return { status: "unknown", fn, missing };
     const value = resolved.value;
@@ -42450,7 +41268,7 @@ function registrationFlow(start, outer, file) {
       const scope = constant2.scopes[constant2.scopes.length - 1];
       const beforeUse = owner(scopes) === owner(constant2.scopes) && constant2.init.end < node.start;
       const beforeTry = outer.includes(scope) && owner(outer) === owner(constant2.scopes) && constant2.init.end < start;
-      const inner = outer.slice(outer.indexOf(scope) + 1).find((n) => n.type === "FunctionDeclaration" || isFunctionNode(n));
+      const inner = outer.slice(outer.indexOf(scope) + 1).find((n2) => n2.type === "FunctionDeclaration" || isFunctionNode(n2));
       const beforeClosure = outer.includes(scope) && isFunctionNode(inner) && constant2.init.end < inner.start;
       const beforeCall = constant2.init.end <= (active.findLast((entry) => entry.block === scope)?.at ?? -1);
       if ((scope.type === "Program" || scope.type === "BlockStatement") && (beforeUse || beforeTry || beforeClosure || beforeCall))
@@ -42680,7 +41498,7 @@ function registrationFlow(start, outer, file) {
       }
     }
     if (array2)
-      results.set(list2, out.complete && out.values.every((v) => v.ok) ? { ok: true, value: out.values.map((v) => v.value) } : objectResult);
+      results.set(list2, out.complete && out.values.every((v2) => v2.ok) ? { ok: true, value: out.values.map((v2) => v2.value) } : objectResult);
     return "next";
   }
   function evaluate(node, scopes, children, compute) {
@@ -42806,9 +41624,9 @@ function registrationFlow(start, outer, file) {
       case "IfStatement": {
         const test = unwrap(node.test);
         const declaration = test.type === "Identifier" && file.values.declarationOf(test.name, scopes);
-        const bound2 = test.type === "Identifier" && parameters.some((entry) => entry.fn === declaration && entry.initialized.has(test.name));
-        const literal2 = argument(test, scopes)?.node;
-        const guard = bound2 ? file.values.resolve(test, scopes) : literal2?.type === "Literal" && { ok: true, value: literal2.value };
+        const bound = test.type === "Identifier" && parameters.some((entry) => entry.fn === declaration && entry.initialized.has(test.name));
+        const literal = argument(test, scopes)?.node;
+        const guard = bound ? file.values.resolve(test, scopes) : literal?.type === "Literal" && { ok: true, value: literal.value };
         if (!guard || !guard.ok)
           return "unknown";
         const arm = guard.value ? node.consequent : node.alternate;
@@ -42862,9 +41680,9 @@ function jasmineTitleValue(title, file, spec) {
   if (node.type === "SpreadElement")
     return void 0;
   const resolved = title.resolved ?? jasmineValue(node, title.scopes, file);
-  const literal2 = node.type === "UnaryExpression" && node.operator === "-" ? unwrap(node.argument) : node;
-  if (literal2.type === "Literal" && typeof literal2.value === "bigint") {
-    const value = node === literal2 ? literal2.value : -literal2.value;
+  const literal = node.type === "UnaryExpression" && node.operator === "-" ? unwrap(node.argument) : node;
+  if (literal.type === "Literal" && typeof literal.value === "bigint") {
+    const value = node === literal ? literal.value : -literal.value;
     return { ok: true, value: spec && !value ? "" : String(value) };
   }
   if (!resolved.ok)
@@ -42882,7 +41700,7 @@ var init_jasmine_registration = __esm({
     omitted2 = { ok: true, value: void 0 };
     objectResult = { ok: false, importedFrom: null, defined: true, truthy: true };
     nonIterableObject = { ...objectResult, nonIterable: true };
-    owner = (scopes) => scopes.findLast((n) => n.type === "FunctionDeclaration" || isFunctionNode(n));
+    owner = (scopes) => scopes.findLast((n2) => n2.type === "FunctionDeclaration" || isFunctionNode(n2));
     isRuntimeFunction = (node) => node?.type === "FunctionDeclaration" || isFunctionNode(node);
   }
 });
@@ -42955,8 +41773,8 @@ var init_jasmine = __esm({
         return link.name === "skip" || link.name === "only";
       }
       hook(call, name, context) {
-        const [body, limit2] = jasmineArguments(call.arguments, context.scopes, this.file, 2);
-        const { status, fn } = jasmineRegistration(jasmineCallback(body, this.file), limit2, this.file, false);
+        const [body, limit] = jasmineArguments(call.arguments, context.scopes, this.file, 2);
+        const { status, fn } = jasmineRegistration(jasmineCallback(body, this.file), limit, this.file, false);
         if (status === "callback" || status === "timeout") {
           const reason = status === "callback" ? "requires a non-generator function" : "refuses a timeout above 2147483647";
           return { kind: "invalid", problem: this.refusal("invalid-hook", call, `${name}() ${reason}`, context) };
@@ -43127,8 +41945,8 @@ var init_webdriverio = __esm({
     WebdriverIOMochaAdapter = class extends MochaAdapter {
       trailingRetries = true;
       refusedEffect = "WebdriverIO runs only the tests declared above it in the file, and none of the spec files after it in its worker";
-      constructor(parsed, file, readModule, ui = "bdd", testPackages) {
-        super(parsed, bundled(file, [12, 0], [10, 8]), readModule, ui, void 0, testPackages);
+      constructor(parsed, file, readModule, ui2 = "bdd", testPackages) {
+        super(parsed, bundled(file, [12, 0], [10, 8]), readModule, ui2, void 0, testPackages);
       }
       classify(call, context) {
         const found = super.classify(call, context);
@@ -43153,7 +41971,7 @@ function chooseState(candidates) {
 }
 function undefinedTags(extraction, tags) {
   const defined = new Set(tags.definitions.map(({ name }) => name));
-  const declared2 = (items) => items.flatMap(({ declaration, site, call, isInCondition, isInFunction }) => declaration.details.tags.map((name) => ({ name, span: site ?? call, isSure: !isInCondition && !isInFunction }))).sort((a, b) => a.span.start - b.span.start);
+  const declared2 = (items) => items.flatMap(({ declaration, site, call, isInCondition, isInFunction }) => declaration.details.tags.map((name) => ({ name, span: site ?? call, isSure: !isInCondition && !isInFunction }))).sort((a2, b2) => a2.span.start - b2.span.start);
   const uses = [
     ...extraction.fileTags.map((tag) => ({ ...tag, isSure: true })),
     ...declared2(extraction.suites),
@@ -43165,7 +41983,7 @@ function undefinedTags(extraction, tags) {
     if (!known || !known.isSure && use.isSure)
       first.set(use.name, use);
   }
-  const reported = [...first.values()].sort((a, b) => uses.indexOf(a) - uses.indexOf(b));
+  const reported = [...first.values()].sort((a2, b2) => uses.indexOf(a2) - uses.indexOf(b2));
   return reported.map(({ name, span, isSure }) => {
     const consequence = isSure ? "Vitest fails the file while it loads, and none of its tests run" : "Vitest fails the file if this code runs while it loads";
     const message = `The Vitest config doesn't define the tag "${name}", so with strictTags ${consequence}.`;
@@ -43194,7 +42012,7 @@ function declaredStates(declared2, options, { isOnly, skipPassedDown, todoPassed
     ...options ? tagStates(options).map((setting) => ({ setting, source: "config" })) : []
   ];
   const kept = isOnly || focusedBySuite || options?.only ? all.filter(({ setting }) => setting.state === "expectedToFail") : all;
-  return kept.sort((a, b) => FLAG_ORDER.indexOf(a.setting.state) - FLAG_ORDER.indexOf(b.setting.state));
+  return kept.sort((a2, b2) => FLAG_ORDER.indexOf(a2.setting.state) - FLAG_ORDER.indexOf(b2.setting.state));
 }
 function tagStates(options) {
   const states = [
@@ -43370,7 +42188,7 @@ var init_records = __esm({
         (item.level ?? LEVELS[item.code]) === "error");
         const firstTag = undefinedUses.find((use) => use.isSure)?.problem;
         const contained = (item) => ["node", "bun"].includes(this.options.framework) && item.scope?.kind === "describe";
-        for (const item of rejecting.filter(contained).sort((a, b) => a.node.start - b.node.start)) {
+        for (const item of rejecting.filter(contained).sort((a2, b2) => a2.node.start - b2.node.start)) {
           const scope = item.scope;
           const offset = item.node.start;
           if (!this.rejectedScopes.has(scope))
@@ -43411,7 +42229,7 @@ var init_records = __esm({
           this.diagnostics.push(this.diagnostic(item, tests[index].id));
         }
         this.diagnostics.push(...duplicateIdDiagnostics([...suites, ...tests], this.options.relativeFilePath));
-        const diagnostics = this.diagnostics.sort((a, b) => Number(a.lineStart) - Number(b.lineStart) || Number(a.columnStart) - Number(b.columnStart));
+        const diagnostics = this.diagnostics.sort((a2, b2) => Number(a2.lineStart) - Number(b2.lineStart) || Number(a2.columnStart) - Number(b2.columnStart));
         return {
           file: fileRecord(this.options.relativeFilePath, extraction.hooks, { suites, tests }),
           suites,
@@ -43514,7 +42332,7 @@ var init_records = __esm({
         if (applied.length === 0)
           return null;
         const rank = ({ priority }) => priority ?? Infinity;
-        applied.sort((a, b) => rank(b) - rank(a));
+        applied.sort((a2, b2) => rank(b2) - rank(a2));
         const merged = { run: {} };
         for (const { options } of applied) {
           const { run, meta, ...flags } = options;
@@ -43741,7 +42559,7 @@ var init_records = __esm({
           isInFunction: pending.isInFunction,
           projects: null
         };
-        const { projects, defaults: defaults3, forbidOnly } = this.options.config?.forTest(record3, suites) ?? {
+        const { projects, defaults: defaults2, forbidOnly } = this.options.config?.forTest(record3, suites) ?? {
           projects: null,
           defaults: null
         };
@@ -43750,8 +42568,8 @@ var init_records = __esm({
           this.forbidOnly(located, pending.site ? null : pending.call, forbidOnly);
         }
         return {
-          ...withConfig(record3, defaults3),
-          isParallel: this.options.vitestConcurrency ? legacyVitestParallel(this.options.vitestConcurrency, describes.map((scope) => suiteOf(scope).declaration.vitestConcurrency), declaration.vitestConcurrency, fromTags?.concurrent, defaults3?.parallel) : record3.isParallel || mode === null && defaults3?.parallel === true,
+          ...withConfig(record3, defaults2),
+          isParallel: this.options.vitestConcurrency ? legacyVitestParallel(this.options.vitestConcurrency, describes.map((scope) => suiteOf(scope).declaration.vitestConcurrency), declaration.vitestConcurrency, fromTags?.concurrent, defaults2?.parallel) : record3.isParallel || mode === null && defaults2?.parallel === true,
           projects
         };
       }
@@ -43865,18 +42683,18 @@ function scanFile(code2, relativeFilePath, settings) {
     const unfollowed = [];
     let partialHash;
     const incomplete = (error, offset) => {
-      const at = parsed.source.position(offset);
+      const at2 = parsed.source.position(offset);
       diagnostics.push({
         ...fileDiagnostic("internal-error", relativeFilePath, `Dependency analysis failed unexpectedly: ${errorMessage(error, settings.root)}. Only the test file is included in its dependency hash.`),
-        lineStart: at.line,
-        columnStart: at.column
+        lineStart: at2.line,
+        columnStart: at2.column
       });
       partialHash ??= shortHash(parsed.source.text);
       return {
         hash: partialHash,
         files: [relativeFilePath],
         globs: [],
-        unfollowed: [`${relativeFilePath}:${at.line}`]
+        unfollowed: [`${relativeFilePath}:${at2.line}`]
       };
     };
     let dependencies;
@@ -43969,7 +42787,7 @@ var init_scan_file = __esm({
 
 // node_modules/test-inventory/dist/vitest-config.js
 import { existsSync as existsSync4, readdirSync as readdirSync4, readFileSync as readFileSync6 } from "node:fs";
-import path14 from "node:path";
+import path13 from "node:path";
 function readText3(file) {
   try {
     return readFileSync6(file, "utf8");
@@ -43981,9 +42799,9 @@ function record2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value : null;
 }
 function resolveExtendedTsconfig(entry, directory) {
-  if (!entry.startsWith(".") && !path14.isAbsolute(entry))
+  if (!entry.startsWith(".") && !path13.isAbsolute(entry))
     return null;
-  const candidate = path14.resolve(directory, entry);
+  const candidate = path13.resolve(directory, entry);
   if (existsSync4(candidate))
     return candidate;
   return !candidate.endsWith(".json") && existsSync4(`${candidate}.json`) ? `${candidate}.json` : null;
@@ -43998,7 +42816,7 @@ function tsconfigHasVitestGlobals(file, seen = /* @__PURE__ */ new Set()) {
   const types = record2(parsed.compilerOptions)?.types;
   if (Array.isArray(types) && types.includes("vitest/globals"))
     return true;
-  const directory = path14.dirname(file);
+  const directory = path13.dirname(file);
   const entries = Array.isArray(parsed.extends) ? parsed.extends : [parsed.extends];
   return entries.some((entry) => {
     const base = typeof entry === "string" ? resolveExtendedTsconfig(entry, directory) : null;
@@ -44012,7 +42830,7 @@ function typesGlobals(directory) {
   } catch {
     return false;
   }
-  return names.some((name) => /^tsconfig.*\.json$/.test(name) && tsconfigHasVitestGlobals(path14.join(directory, name)));
+  return names.some((name) => /^tsconfig.*\.json$/.test(name) && tsconfigHasVitestGlobals(path13.join(directory, name)));
 }
 function turnsOnGlobals(settings, configs) {
   if (settings.kind === "unknown")
@@ -44028,14 +42846,14 @@ function globalsCheck(root, configs, placementOf) {
   const typed = (directory) => {
     let result = known.get(directory);
     if (result === void 0) {
-      const parent = path14.dirname(directory);
+      const parent = path13.dirname(directory);
       result = typesGlobals(directory) || directory !== root && parent !== directory && typed(parent);
       known.set(directory, result);
     }
     return result;
   };
   return (file) => {
-    if (typed(path14.dirname(file)))
+    if (typed(path13.dirname(file)))
       return null;
     const { config, settings } = placementOf(file);
     if (config && settings && turnsOnGlobals(settings, configs) !== false)
@@ -44056,8 +42874,8 @@ var init_vitest_config = __esm({
 // node_modules/test-inventory/dist/scan.js
 import { existsSync as existsSync5, readdirSync as readdirSync5, readFileSync as readFileSync7, statSync as statSync5 } from "node:fs";
 import { readFile } from "node:fs/promises";
-import path15 from "node:path";
-function versionDiagnostics(framework, version3, source, range2) {
+import path14 from "node:path";
+function versionDiagnostics(framework, version3, source, range) {
   const name = FRAMEWORK_NAMES[framework];
   if (version3 === null) {
     return [
@@ -44068,28 +42886,28 @@ function versionDiagnostics(framework, version3, source, range2) {
   const patch = Number(/^v?\d+\.\d+\.(\d+)/.exec(version3)?.[1] ?? 0);
   const [oldestMajor, oldestMinor, oldestPatch = 0] = OLDEST[framework];
   const oldest = OLDEST[framework].join(".");
-  const tooOld = major < oldestMajor || major === oldestMajor && range2 === null && (minor < oldestMinor || minor === oldestMinor && patch < oldestPatch);
+  const tooOld = major < oldestMajor || major === oldestMajor && range === null && (minor < oldestMinor || minor === oldestMinor && patch < oldestPatch);
   if (tooOld) {
     return [
       fileDiagnostic("unsupported-framework-version", source, `${name} ${version3} is older than ${oldest}, the oldest supported version; the results follow ${oldest}.`)
     ];
   }
-  if (range2 === null)
+  if (range === null)
     return [];
   return [
-    fileDiagnostic("approximate-framework-version", source, `Only the range "${range2}" was found for ${name}, so the rules of the newest ${major}.x release apply.`)
+    fileDiagnostic("approximate-framework-version", source, `Only the range "${range}" was found for ${name}, so the rules of the newest ${major}.x release apply.`)
   ];
 }
 function titleThresholds(placement, version3) {
   const key = atLeast(version3, 5, 0) ? ["test", "taskTitleValueFormatTruncate"] : ["test", "chaiConfig", "truncateThreshold"];
   const settings = placement.projects?.length ? placement.projects.map((project) => project.settings) : [placement.settings];
-  const lengths2 = settings.map((config) => {
+  const lengths = settings.map((config) => {
     const setting = config && settingAt(config, key);
     if (setting?.kind === "unknown")
       return null;
     return setting?.kind === "value" && typeof setting.value === "number" ? setting.value : 40;
   });
-  return [...new Set(lengths2)];
+  return [...new Set(lengths)];
 }
 function jestGlobals(placement) {
   const off = placement.projects?.find(({ settings }) => {
@@ -44103,7 +42921,7 @@ function jestGlobals(placement) {
 }
 function folderHint(root, patterns2, framework) {
   const folder = patterns2.find((pattern) => {
-    const target = path15.resolve(root, normalizePattern2(pattern));
+    const target = path14.resolve(root, normalizePattern2(pattern));
     return existsSync5(target) && statSync5(target).isDirectory();
   });
   if (folder === void 0)
@@ -44118,9 +42936,9 @@ function isMissing(error) {
   return error.code === "ENOENT";
 }
 function filesIn(root, folder) {
-  const base = path15.join(root, folder);
+  const base = path14.join(root, folder);
   try {
-    return readdirSync5(base, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() || entry.isSymbolicLink() && isFile2(path15.join(entry.parentPath, entry.name))).map((entry) => toPosixPath(path15.relative(base, path15.join(entry.parentPath, entry.name)))).sort();
+    return readdirSync5(base, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() || entry.isSymbolicLink() && isFile2(path14.join(entry.parentPath, entry.name))).map((entry) => toPosixPath(path14.relative(base, path14.join(entry.parentPath, entry.name)))).sort();
   } catch (error) {
     return isMissing(error) ? [] : "unreadable";
   }
@@ -44134,12 +42952,12 @@ function isFile2(file) {
 }
 function bytesOf(root, file) {
   try {
-    return readFileSync7(path15.join(root, file));
+    return readFileSync7(path14.join(root, file));
   } catch (error) {
     return isMissing(error) ? null : "unreadable";
   }
 }
-function noFiles(root, patterns2, framework, placements, ignore) {
+function noFiles(root, patterns2, framework, placements) {
   if (patterns2) {
     const list2 = patterns2.map((pattern) => `"${pattern}"`).join(", ");
     return `No test files match ${list2} in the root.${folderHint(root, patterns2, framework)}`;
@@ -44150,13 +42968,7 @@ function noFiles(root, patterns2, framework, placements, ignore) {
   if (framework === "node") {
     return "No patterns were given, and no file in the root matches what node --test runs: Node.js's default patterns, or the files a package.json script gives it.";
   }
-  const name = FRAMEWORK_NAMES[framework];
-  const below = configFolderBelow(root, framework, ignore);
-  if (below === void 0) {
-    return `No patterns were given, and no ${name} config is in the root or a folder below it, so there are no test files to find.`;
-  }
-  const none = `No patterns were given, and no ${name} config is in the root, the only place the scan reads it from, so there are no test files to find.`;
-  return below === null ? none : `${none} There is one in ${below}: scan that folder, or give patterns.`;
+  return `No patterns were given, and no ${FRAMEWORK_NAMES[framework]} config is in the root or a folder below it, so there are no test files to find.`;
 }
 async function scan(options) {
   const checked = checkObject(options, "options");
@@ -44174,7 +42986,7 @@ async function scan(options) {
   if (checked.root !== void 0 && (typeof checked.root !== "string" || checked.root === "")) {
     throw invalid2("options.root", "a non-empty string");
   }
-  const root = path15.resolve(checked.root ?? process.cwd());
+  const root = path14.resolve(checked.root ?? process.cwd());
   if (!existsSync5(root) || !statSync5(root).isDirectory())
     throw invalid2("options.root", `a directory, and ${root} is not one`);
   const framework = checked.framework === void 0 ? detectFramework(root, ignore) : checkFramework(checked.framework, "options.framework");
@@ -44183,11 +42995,11 @@ async function scan(options) {
   const scanned = found.files.map((file) => file.relativeFilePath);
   const detected = override === null ? detectFrameworkVersion(root, framework, scanned) : null;
   const frameworkVersion = override ?? detected?.version ?? null;
-  const range2 = detected?.range ?? null;
-  const rules = range2 ? [majorMinor(frameworkVersion)[0], Number.MAX_SAFE_INTEGER] : majorMinor(frameworkVersion);
+  const range = detected?.range ?? null;
+  const rules = range ? [majorMinor(frameworkVersion)[0], Number.MAX_SAFE_INTEGER] : majorMinor(frameworkVersion);
   const source = override === null ? detected?.source ?? "package.json" : ".";
   const patch = patchVersion(frameworkVersion);
-  const projectDiagnostics = versionDiagnostics(framework, frameworkVersion, source, range2);
+  const projectDiagnostics = versionDiagnostics(framework, frameworkVersion, source, range);
   projectDiagnostics.push(...found.diagnostics);
   const readerFor = sharedModuleResolvers.get(checked) ?? moduleResolver(root);
   const graph = new DependencyGraph(root, framework);
@@ -44223,7 +43035,7 @@ async function scan(options) {
     }
   }
   const setupFiles = await Promise.all([...setupDirs].map((folder) => glob(SCRIPT_FILES, { cwd: folder, absolute: true, dot: true, ignore: ["**/node_modules/**", "**/.git/**"] })));
-  const candidates = setupFiles.flat().map((file) => path15.resolve(file));
+  const candidates = setupFiles.flat().map((file) => path14.resolve(file));
   const configDependencies = new ConfigDependencies(framework, runs, readerFor, candidates, root);
   const listed = /* @__PURE__ */ new Map();
   const list2 = (folder) => {
@@ -44305,7 +43117,7 @@ async function scan(options) {
   const neverRun = notRun.filter((diagnostic) => !imported.has(diagnostic.relativeFilePath));
   projectDiagnostics.push(...configs.diagnostics, ...neverRun, ...globals ? [globals] : []);
   if (files.length === 0) {
-    projectDiagnostics.push(fileDiagnostic("no-files-matched", ".", noFiles(root, patterns2, framework, placements, ignore)));
+    projectDiagnostics.push(fileDiagnostic("no-files-matched", ".", noFiles(root, patterns2, framework, placements)));
   }
   const fileCount = files.length;
   const records = configs.records((config) => runs.projectsIn(config));
@@ -44335,12 +43147,12 @@ var init_scan = __esm({
 
 // node_modules/test-inventory/dist/workspace.js
 import { existsSync as existsSync6, statSync as statSync6 } from "node:fs";
-import path16 from "node:path";
+import path15 from "node:path";
 function resolveRoot(value) {
   if (value !== void 0 && (typeof value !== "string" || value === "")) {
     throw invalid2("options.root", "a non-empty string");
   }
-  const root = path16.resolve(value ?? process.cwd());
+  const root = path15.resolve(value ?? process.cwd());
   if (!existsSync6(root) || !statSync6(root).isDirectory()) {
     throw invalid2("options.root", `a directory, and ${root} is not one`);
   }
@@ -44351,7 +43163,7 @@ function workspaceSummary(inventories, fileCount) {
 }
 function reconcileWorkspace(inventories) {
   const ranks = inventories.map((inventory) => {
-    const about = (code2) => new Set(inventory.diagnostics.filter((diagnostic) => diagnostic.code === code2).map((d) => d.relativeFilePath));
+    const about = (code2) => new Set(inventory.diagnostics.filter((diagnostic) => diagnostic.code === code2).map((d2) => d2.relativeFilePath));
     const mismatched = about("framework-mismatch");
     const notRun = about("file-not-run");
     const map2 = /* @__PURE__ */ new Map();
@@ -44459,9 +43271,13 @@ function without(items, others) {
     return count2 <= 0;
   });
 }
+function isWholeValueAssertion(assertion) {
+  const matcher = assertion.slice(0, assertion.lastIndexOf(":")).replace(/^each\./, "");
+  return WHOLE_VALUE.has(matcher.replace(/^.*?\bto\./, ""));
+}
 function standsForSeveral(assertion) {
   const matcher = assertion.slice(0, assertion.lastIndexOf(":"));
-  return matcher.startsWith("each.") || matcher.endsWith("()") || WHOLE_VALUE.has(matcher.replace(/^.*?\bto\./, ""));
+  return matcher.startsWith("each.") || matcher.endsWith("()") || isWholeValueAssertion(assertion);
 }
 function isDisabled(test) {
   return test.state === "skip" || test.state === "fixme" || test.state === "todo";
@@ -44512,9 +43328,97 @@ var init_assertion_diff = __esm({
 });
 
 // node_modules/test-inventory/dist/diff-findings.js
+function byFile(changes) {
+  const files = /* @__PURE__ */ new Map();
+  const at2 = (file) => {
+    let found = files.get(file);
+    if (!found) {
+      found = { changes: [], gained: [], has: /* @__PURE__ */ new Set(), tests: 0, assertions: 0, tabulated: false };
+      files.set(file, found);
+    }
+    return found;
+  };
+  for (const change of changes) {
+    const { before, after } = change;
+    if (before && !isDisabled(before)) {
+      const file = at2(before.relativeFilePath);
+      file.tests--;
+      file.assertions -= before.specificAssertions.length;
+    }
+    if (after && !isDisabled(after)) {
+      const file = at2(after.relativeFilePath);
+      file.changes.push(change);
+      file.tests++;
+      file.assertions += after.specificAssertions.length;
+      file.gained.push(...without(after.specificAssertions, before?.specificAssertions ?? []));
+      for (const assertion of after.specificAssertions)
+        file.has.add(assertion);
+      const repeats = (test) => test !== null && (test.isParameterized || test.isInLoop);
+      file.tabulated ||= repeats(after) && !repeats(before) && after.specificAssertions.length > 0;
+    }
+  }
+  return files;
+}
+function isNotTested(file) {
+  const parts = file.slice(file.lastIndexOf("/") + 1).split(".");
+  return NOT_TESTED.test(file) || parts.slice(1, -1).some((part2) => CONFIG_WORD.test(part2));
+}
+function subjectOf(file) {
+  const [name, folder] = file.split("/").reverse();
+  return (BARREL.test(file) && folder ? folder : name).replace(/\.[cm]?[jt]sx?$/i, "").replace(/[._-](?:test|spec|cy|e2e)$|^test-/i, "").toLowerCase();
+}
+function isTestedCodeDeleted(test, deleted) {
+  const code2 = test.dependencies.filter((file) => file !== test.relativeFilePath && !isNotTested(file));
+  const named = code2.filter((file) => subjectOf(file) === subjectOf(test.relativeFilePath));
+  const modules = code2.filter((file) => !BARREL.test(file));
+  const tested = [named, modules, code2].find((files) => files.length > 0);
+  return tested?.every((file) => deleted.has(file)) === true;
+}
+function isReplaced(test, files, added, deleted) {
+  if (isDisabled(test))
+    return true;
+  if (isTestedCodeDeleted(test, deleted))
+    return true;
+  if (added.get(test.title)?.some((other) => !assertionsWeakened(test, other)))
+    return true;
+  const file = files.get(test.relativeFilePath);
+  if (file.tabulated)
+    return true;
+  const checks = test.specificAssertions;
+  if (checks.length === 0)
+    return file.tests >= 0 && file.assertions >= 0;
+  if (file.gained.some(isWholeValueAssertion))
+    return true;
+  return without(checks, file.gained).length < checks.length && checks.every((assertion) => file.has.has(assertion));
+}
+function unreplacedRemovals(diff, deleted) {
+  const files = byFile(diff.changes);
+  const added = /* @__PURE__ */ new Map();
+  for (const { before, after } of diff.changes) {
+    if (before === null && !isDisabled(after))
+      added.set(after.title, [...added.get(after.title) ?? [], after]);
+  }
+  const unreplaced = /* @__PURE__ */ new Set();
+  for (const { before, after } of diff.changes) {
+    if (after === null && (!diff.hashesComparable || !isReplaced(before, files, added, deleted))) {
+      unreplaced.add(before);
+    }
+  }
+  return unreplaced;
+}
+var NOT_TESTED, CONFIG_WORD, BARREL;
 var init_diff_findings = __esm({
   "node_modules/test-inventory/dist/diff-findings.js"() {
     init_assertion_diff();
+    NOT_TESTED = /(?:^|\/)(?:package\.json|tsconfig[^/]*\.json|bunfig\.toml|jasmine\.[^/]+|\.mocharc\.[^/]+)$|(?:^|\/)(?:__\w+__|tests?|specs?|e2e|cypress|fixtures)\//i;
+    CONFIG_WORD = /^conf(?:ig)?$/i;
+    BARREL = /(?:^|\/)(?:index|mod)\.[cm]?[jt]sx?$/i;
+  }
+});
+
+// node_modules/test-inventory/dist/git.js
+var init_git = __esm({
+  "node_modules/test-inventory/dist/git.js"() {
   }
 });
 
@@ -44522,6 +43426,7 @@ var init_diff_findings = __esm({
 var init_audit = __esm({
   async "node_modules/test-inventory/dist/audit.js"() {
     init_diff_findings();
+    init_git();
     await init_guardrails();
     init_options();
     init_version();
@@ -44529,11 +43434,22 @@ var init_audit = __esm({
   }
 });
 
+// node_modules/test-inventory/dist/jsonc-edit.js
+var init_jsonc_edit = __esm({
+  async "node_modules/test-inventory/dist/jsonc-edit.js"() {
+    await init_ast();
+    await init_parse();
+  }
+});
+
 // node_modules/test-inventory/dist/hooks.js
 var init_hooks = __esm({
   async "node_modules/test-inventory/dist/hooks.js"() {
     await init_audit();
+    init_framework_version();
+    await init_jsonc_edit();
     init_options();
+    init_resolve();
     init_version();
   }
 });
@@ -46340,7 +45256,7 @@ function stable(value) {
   return JSON.stringify(value, (_key, item) => {
     if (typeof item !== "object" || item === null || Array.isArray(item))
       return item;
-    return Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : 1));
+    return Object.fromEntries(Object.entries(item).sort(([a2], [b2]) => a2 < b2 ? -1 : 1));
   });
 }
 function groups2(tests, keyOf) {
@@ -46356,7 +45272,7 @@ function groups2(tests, keyOf) {
   return found;
 }
 function clones(inventory) {
-  return [...groups2(inventory.tests, (test) => test.bodyHash)].filter(([, tests]) => tests.length > 1).sort(([a], [b]) => a < b ? -1 : 1).map(([bodyHash, tests]) => ({ bodyHash, testIds: tests.map((test) => test.id).sort() }));
+  return [...groups2(inventory.tests, (test) => test.bodyHash)].filter(([, tests]) => tests.length > 1).sort(([a2], [b2]) => a2 < b2 ? -1 : 1).map(([bodyHash, tests]) => ({ bodyHash, testIds: tests.map((test) => test.id).sort() }));
 }
 function changed(before, after, hashesComparable) {
   return [.../* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)])].filter((key) => {
@@ -46384,12 +45300,14 @@ function changed(before, after, hashesComparable) {
   }).sort();
 }
 function hashGeneration(version3) {
-  const match2 = /^(\d+)\.(\d+)\.(\d+)$/.exec(version3);
-  if (!match2)
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version3);
+  if (!match)
     return `exact:${version3}`;
-  const [, majorText, minorText] = match2;
+  const [, majorText, minorText] = match;
   const parsed = majorMinor(`${majorText}.${minorText}`);
-  if (parsed && (parsed[0] > 0 || parsed[1] >= 20))
+  if (parsed && (parsed[0] > 0 || parsed[1] >= 21))
+    return "epoch:0.21";
+  if (parsed?.[1] === 20)
     return "epoch:0.20";
   if (parsed && parsed[1] >= 18)
     return "epoch:0.18";
@@ -46399,18 +45317,18 @@ function areHashesComparable(beforeVersion, afterVersion) {
   return beforeVersion === afterVersion || hashGeneration(beforeVersion) === hashGeneration(afterVersion);
 }
 function newAssertions(pairs, added) {
-  const byFile = /* @__PURE__ */ new Map();
+  const byFile2 = /* @__PURE__ */ new Map();
   const add = (after, before) => {
     if (isDisabled(after))
       return;
     const found = without(after.specificAssertions, before);
-    byFile.set(after.relativeFilePath, [...byFile.get(after.relativeFilePath) ?? [], ...found]);
+    byFile2.set(after.relativeFilePath, [...byFile2.get(after.relativeFilePath) ?? [], ...found]);
   };
   for (const { before, after } of pairs)
     add(after, before.specificAssertions);
   for (const test of added)
     add(test, []);
-  return byFile;
+  return byFile2;
 }
 function kindsOf(before, after, fields2, hashesComparable, moved) {
   const kinds = [];
@@ -46449,7 +45367,7 @@ function diffInventories(before, after) {
   const left = new Set(before.tests);
   const right = new Set(after.tests);
   const pairs = [];
-  const pair2 = (method, keyOf) => {
+  const pair = (method, keyOf) => {
     const old = groups2(left, keyOf);
     const next = groups2(right, keyOf);
     for (const [key, tests] of old) {
@@ -46461,25 +45379,25 @@ function diffInventories(before, after) {
       right.delete(other[0]);
     }
   };
-  pair2("id", (test) => test.id);
+  pair("id", (test) => test.id);
   if (hashesComparable) {
-    pair2("bodyHash", (test) => test.bodyHash);
+    pair("bodyHash", (test) => test.bodyHash);
     const withHash = (test, keys) => test.bodyHash === null ? null : stable([test.bodyHash, ...keys]);
-    pair2("bodyHashAndFile", (test) => withHash(test, [test.relativeFilePath]));
-    pair2("bodyHashAndSuite", (test) => withHash(test, [test.relativeFilePath, test.suitePath]));
-    pair2("bodyHashAndDependencies", (test) => withHash(test, [test.dependencies.filter((file) => file !== test.relativeFilePath)]));
+    pair("bodyHashAndFile", (test) => withHash(test, [test.relativeFilePath]));
+    pair("bodyHashAndSuite", (test) => withHash(test, [test.relativeFilePath, test.suitePath]));
+    pair("bodyHashAndDependencies", (test) => withHash(test, [test.dependencies.filter((file) => file !== test.relativeFilePath)]));
   }
   const summary = Object.fromEntries([...KINDS, "changed", "unchanged"].map((kind) => [kind, 0]));
   const changes = [];
   const moved = newAssertions(pairs, right);
-  for (const { before: before2, after: after2, match: match2 } of pairs) {
+  for (const { before: before2, after: after2, match } of pairs) {
     const changedFields = changed(before2, after2, hashesComparable);
     const kinds = kindsOf(before2, after2, changedFields, hashesComparable, moved.get(after2.relativeFilePath));
     if (kinds.length === 0)
       summary.unchanged++;
     else {
       summary.changed++;
-      changes.push({ kinds, match: match2, before: before2, after: after2, changedFields });
+      changes.push({ kinds, match, before: before2, after: after2, changedFields });
     }
   }
   for (const test of left)
@@ -46489,12 +45407,12 @@ function diffInventories(before, after) {
   for (const change of changes)
     for (const kind of change.kinds)
       summary[kind]++;
-  changes.sort((a, b) => {
+  changes.sort((a2, b2) => {
     const key = (change) => {
       const test = change.after ?? change.before;
       return stable([test.relativeFilePath, test.fullName, test.id, change.kinds]);
     };
-    return key(a) < key(b) ? -1 : 1;
+    return key(a2) < key(b2) ? -1 : 1;
   });
   return {
     schemaVersion: 1,
@@ -46582,6 +45500,7 @@ var execFileAsync;
 var init_git_diff = __esm({
   async "node_modules/test-inventory/dist/git-diff.js"() {
     await init_diff();
+    init_git();
     await init_guardrails();
     init_options();
     await init_scan();
@@ -46648,11 +45567,13 @@ function sarifLog(version3, rules, results) {
     ]
   };
 }
-function diffResultsFor(change, hashesComparable) {
+function diffResultsFor(change, hashesComparable, unreplaced) {
   const out = [];
   if (change.kinds.includes("removed")) {
     const test = change.before;
-    out.push(testResult("test-inventory/diff-removed-test", "warning", `Removed test: ${test.fullName}`, test));
+    if (unreplaced.has(test)) {
+      out.push(testResult("test-inventory/diff-removed-test", "warning", `Removed test: ${test.fullName}`, test));
+    }
     return out;
   }
   const after = change.after;
@@ -46710,8 +45631,13 @@ function diffResultsFor(change, hashesComparable) {
   }
   return out;
 }
-function formatDiffSarif(diff) {
-  const testResults = "diffs" in diff ? diff.diffs.flatMap((entry) => entry.changes.flatMap((change) => diffResultsFor(change, entry.hashesComparable))) : diff.changes.flatMap((change) => diffResultsFor(change, diff.hashesComparable));
+function formatDiffSarif(diff, options = {}) {
+  const deleted = new Set(options.deletedFiles);
+  const forInventoryDiff = (entry) => {
+    const unreplaced = unreplacedRemovals(entry, deleted);
+    return entry.changes.flatMap((change) => diffResultsFor(change, entry.hashesComparable, unreplaced));
+  };
+  const testResults = "diffs" in diff ? diff.diffs.flatMap(forInventoryDiff) : forInventoryDiff(diff);
   const guardrailResults = diff.guardrails.map((item) => ({
     ruleId: "test-inventory/diff-guardrail-weakened",
     level: "warning",
@@ -46730,6 +45656,7 @@ function formatDiffSarif(diff) {
 var DIFF_RULES;
 var init_sarif = __esm({
   "node_modules/test-inventory/dist/sarif.js"() {
+    init_diff_findings();
     DIFF_RULES = [
       {
         id: "test-inventory/diff-newly-focused",
@@ -46936,11 +45863,11 @@ __export(discover_exports, {
   SKIPPED_FOLDERS: () => SKIPPED_FOLDERS,
   discover: () => discover,
   ignoreMatcher: () => ignoreMatcher,
-  ignoredGlobs: () => ignoredGlobs
+  ignoredGlobs: () => ignoredGlobs2
 });
 import { readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
-import path17 from "node:path";
-function ignoredGlobs(ignore = []) {
+import path16 from "node:path";
+function ignoredGlobs2(ignore = []) {
   return [...BUILD_GLOBS, ...expandIgnore(ignore)];
 }
 function expandIgnore(ignore) {
@@ -46955,11 +45882,11 @@ function ignoreMatcher(ignore = []) {
   const globs = expandIgnore(ignore);
   const undotted = (value) => value.replace(/(^|\/)\./g, "$1");
   return (relativePath) => globs.some(
-    (glob2) => path17.posix.matchesGlob(relativePath, glob2) || path17.posix.matchesGlob(undotted(relativePath), undotted(glob2))
+    (glob2) => path16.posix.matchesGlob(relativePath, glob2) || path16.posix.matchesGlob(undotted(relativePath), undotted(glob2))
   );
 }
 function discover(root, testPackages = [], ignore = []) {
-  const declared2 = new Set(discoverRunners({ root, ignore: ignoredGlobs(ignore) }));
+  const declared2 = new Set(discoverRunners({ root, ignore: ignoredGlobs2(ignore) }));
   const imports = /* @__PURE__ */ new Set();
   const customPackages = new Set(testPackages);
   const isIgnored = ignoreMatcher(ignore);
@@ -46967,8 +45894,8 @@ function discover(root, testPackages = [], ignore = []) {
   const walk = (folder) => {
     for (const item of readdirSync6(folder, { withFileTypes: true })) {
       if (SKIPPED_FOLDERS.has(item.name)) continue;
-      const file = path17.join(folder, item.name);
-      const relative3 = path17.relative(root, file).replaceAll("\\", "/");
+      const file = path16.join(folder, item.name);
+      const relative3 = path16.relative(root, file).replaceAll("\\", "/");
       if (isIgnored(relative3)) continue;
       if (item.isDirectory()) {
         walk(file);
@@ -46976,7 +45903,7 @@ function discover(root, testPackages = [], ignore = []) {
       }
       if (!item.isFile() || !SOURCE4.test(item.name)) continue;
       const code2 = readFileSync8(file, "utf8");
-      const specifiers = [...code2.matchAll(IMPORTS)].map((match2) => match2[1]);
+      const specifiers = [...code2.matchAll(IMPORTS)].map((match) => match[1]);
       const imported = specifiers.flatMap((specifier) => RUNNER_IMPORTS.get(specifier) ?? []);
       for (const runner of imported) if (runner === "node" || runner === "bun") imports.add(runner);
       const importsCustom = customPackages.size > 0 && specifiers.some((specifier) => customPackages.has(specifier));
@@ -47047,7 +45974,7 @@ var init_discover = __esm({
 
 // src/workflow-guardrails.ts
 import { existsSync as existsSync7, readdirSync as readdirSync7, readFileSync as readFileSync9 } from "node:fs";
-import path18 from "node:path";
+import path17 from "node:path";
 function testCommands(line) {
   return line.split(/&&|[;|]/).filter((part2) => !INSTALLS.test(part2) && !/^\s*(?:echo|printf)\b/.test(part2)).flatMap((part2) => TEST_COMMAND.exec(part2)?.[0] ?? []).map((command) => command.startsWith("node") ? "node --test" : command.replace(/\s+/g, " "));
 }
@@ -47058,7 +45985,7 @@ function masksFailure(command) {
   });
 }
 function stripHashComments(source) {
-  return source.replace(/"(?:\\.|[^"\\\n])*"?|'[^'\n]*'|(^|\s)#[^\n]*/gm, (match2, before) => before ?? match2);
+  return source.replace(/"(?:\\.|[^"\\\n])*"?|'[^'\n]*'|(^|\s)#[^\n]*/gm, (match, before) => before ?? match);
 }
 function weakeningOf(setting, line) {
   if (/^continue-on-error\s*:\s*true$/.test(setting)) return { reason: "now runs with continue-on-error: true", line };
@@ -47122,10 +46049,10 @@ function testRuns(file, text3) {
   }));
 }
 function workflowsIn(root, isIgnored) {
-  const folder = path18.join(root, FOLDER);
+  const folder = path17.join(root, FOLDER);
   if (!existsSync7(folder)) return /* @__PURE__ */ new Map();
   return new Map(
-    readdirSync7(folder, { withFileTypes: true }).filter((entry) => entry.isFile() && /\.ya?ml$/.test(entry.name)).map((entry) => `${FOLDER}/${entry.name}`).filter((file) => !isIgnored(file)).sort().map((file) => [file, readFileSync9(path18.join(root, file), "utf8")])
+    readdirSync7(folder, { withFileTypes: true }).filter((entry) => entry.isFile() && /\.ya?ml$/.test(entry.name)).map((entry) => `${FOLDER}/${entry.name}`).filter((file) => !isIgnored(file)).sort().map((file) => [file, readFileSync9(path17.join(root, file), "utf8")])
   );
 }
 function workflowGuardrails(baseRoot, headRoot, isIgnored) {
@@ -47178,16 +46105,16 @@ var init_workflow_guardrails = __esm({
 
 // src/guardrails.ts
 import { existsSync as existsSync8, readdirSync as readdirSync8, readFileSync as readFileSync10 } from "node:fs";
-import path19 from "node:path";
+import path18 from "node:path";
 function stripCodeComments(source) {
   return source.replace(
     /"(?:\\[^]|[^"\\\n])*"?|'(?:\\[^]|[^'\\\n])*'?|`(?:\\[^]|[^`\\])*`?|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$)/g,
-    (match2) => match2.startsWith("/") ? match2.replace(/[^\n]+/g, "") : match2
+    (match) => match.startsWith("/") ? match.replace(/[^\n]+/g, "") : match
   );
 }
 function lineAt(text3, index) {
   let line = 1;
-  for (let at = text3.indexOf("\n"); at !== -1 && at < index; at = text3.indexOf("\n", at + 1)) line++;
+  for (let at2 = text3.indexOf("\n"); at2 !== -1 && at2 < index; at2 = text3.indexOf("\n", at2 + 1)) line++;
   return line;
 }
 function valueAt(text3, index) {
@@ -47207,8 +46134,8 @@ function objectSettings(text3) {
   let key = "";
   let [line, lineStart] = [1, 0];
   const tokens = /(?:"((?:\\[^]|[^"\\\n])*)"?|'((?:\\[^]|[^'\\\n])*)'?|([\w$-]+))(\s*:)?|`(?:\\[^]|[^`\\])*`?|[{}[\],]/g;
-  for (const match2 of text3.matchAll(tokens)) {
-    const [token, double, single, bare, colon] = match2;
+  for (const match of text3.matchAll(tokens)) {
+    const [token, double, single, bare, colon] = match;
     if (token === "{" || token === "[") {
       keys.push(key);
       key = "";
@@ -47220,9 +46147,9 @@ function objectSettings(text3) {
       key = [double, single, bare].join("").slice(0, KEY_LIMIT);
       if (keys.length > DEPTH_LIMIT) continue;
       const name = [...keys, key].filter(Boolean).join(".");
-      line += lineAt(text3.slice(lineStart, match2.index), Infinity) - 1;
-      lineStart = match2.index;
-      const setting = { value: valueAt(text3, match2.index + token.length), line };
+      line += lineAt(text3.slice(lineStart, match.index), Infinity) - 1;
+      lineStart = match.index;
+      const setting = { value: valueAt(text3, match.index + token.length), line };
       const same = settings.get(name);
       if (same) same.push(setting);
       else settings.set(name, [setting]);
@@ -47249,8 +46176,8 @@ function parseConfig(file, { runner, source }) {
 function configsIn(root, scopeDir, isIgnored) {
   const configs = /* @__PURE__ */ new Map();
   const walk = (folder) => {
-    for (const entry of readdirSync8(path19.join(root, scopeDir, folder), { withFileTypes: true })) {
-      const relative3 = path19.posix.join(folder, entry.name);
+    for (const entry of readdirSync8(path18.join(root, scopeDir, folder), { withFileTypes: true })) {
+      const relative3 = path18.posix.join(folder, entry.name);
       if (isIgnored(relative3)) continue;
       if (entry.isDirectory()) {
         if (!SKIPPED_FOLDERS.has(entry.name) && !entry.name.startsWith(".")) walk(relative3);
@@ -47258,23 +46185,23 @@ function configsIn(root, scopeDir, isIgnored) {
       }
       const name = entry.isFile() && CONFIG_NAME.exec(entry.name);
       if (!name) continue;
-      const file = path19.posix.join(scopeDir, relative3);
-      const source = readFileSync10(path19.join(root, file), "utf8");
+      const file = path18.posix.join(scopeDir, relative3);
+      const source = readFileSync10(path18.join(root, file), "utf8");
       configs.set(file, { runner: name.slice(1).find(Boolean), source });
     }
   };
-  if (existsSync8(path19.join(root, scopeDir))) walk("");
+  if (existsSync8(path18.join(root, scopeDir))) walk("");
   return configs;
 }
 function thresholdsOf({ runner, settings }) {
   const thresholds = /* @__PURE__ */ new Map();
   for (const [key, entries] of settings) {
     const parts = key.split(".");
-    const at = parts.findIndex((part2) => part2 === "thresholds" || part2 === "coverageThreshold");
+    const at2 = parts.findIndex((part2) => part2 === "thresholds" || part2 === "coverageThreshold");
     const isCoverageTool = runner === "ny" || runner === "c8" || /^(?:nyc|c8)\./.test(key);
-    if (at === -1 && !isCoverageTool) continue;
+    if (at2 === -1 && !isCoverageTool) continue;
     const name = parts.at(-1);
-    const scope = isCoverageTool ? [] : parts.slice(at + 1, -1);
+    const scope = isCoverageTool ? [] : parts.slice(at2 + 1, -1);
     for (const { value, line } of entries) {
       const number = /^-?\d+(?:\.\d+)?$/.test(value) ? Number(value) : null;
       if (COVERAGE_METRICS.includes(name)) thresholds.set([...scope, name].join("."), { value: number, line });
@@ -47408,7 +46335,7 @@ function detectGuardrails(base, head, diffs, { scopeDir = "", ignore } = {}) {
   for (const [file, config] of before) {
     const now = edited.get(file);
     if (!now && after.has(file)) continue;
-    const manifest = path19.posix.join(path19.posix.dirname(file), "package.json");
+    const manifest = path18.posix.join(path18.posix.dirname(file), "package.json");
     if (!now && before.has(manifest) && !after.has(manifest)) continue;
     const was = parseConfig(file, config);
     const others = [...edited].filter(([other]) => other !== file).map(([, other]) => other);
@@ -47416,15 +46343,15 @@ function detectGuardrails(base, head, diffs, { scopeDir = "", ignore } = {}) {
     if (now?.runner === "package") compareScripts(file, was, now, others, push);
   }
   const reported = new Set(findings.filter(({ kind }) => kind === "retries-raised").map(({ file }) => file));
-  for (const [config, [from, to]] of raisedRetries(base, head, diffs)) {
-    if (!reported.has(config)) push("retries-raised", config, 1, `Raised test retries from ${from} to ${to}`);
+  for (const [config, [from, to2]] of raisedRetries(base, head, diffs)) {
+    if (!reported.has(config)) push("retries-raised", config, 1, `Raised test retries from ${from} to ${to2}`);
   }
   if (scopeDir === "") {
     for (const { file, line, reason } of workflowGuardrails(base.root, head.root, isIgnored))
       push("workflow-weakened", file, line, reason);
   }
   return findings.sort(
-    (a, b) => a.file.localeCompare(b.file, "en") || a.line - b.line || a.kind.localeCompare(b.kind, "en") || a.reason.localeCompare(b.reason, "en")
+    (a2, b2) => a2.file.localeCompare(b2.file, "en") || a2.line - b2.line || a2.kind.localeCompare(b2.kind, "en") || a2.reason.localeCompare(b2.reason, "en")
   );
 }
 var CONFIG_NAME, COVERAGE_METRICS, RETRY_SETTINGS, FORBID_ONLY, ALLOW_ONLY, COMPOSES, REASON_LIMIT, DEPTH_LIMIT, KEY_LIMIT, matching, THRESHOLD_FLAG, composes, FORBID_ONLY_FLAG, hasForbidOnly, setsForbidOnly, MAY_RUN_TESTS2, isNoop;
@@ -47514,7 +46441,7 @@ __export(sections_exports, {
   turnedOffCount: () => turnedOffCount
 });
 import { existsSync as existsSync9 } from "node:fs";
-import path20 from "node:path";
+import path19 from "node:path";
 function emptyInventory(template) {
   return {
     ...template,
@@ -47538,7 +46465,7 @@ function diffRevisions(base, head) {
 function rowsOf(tests) {
   const rows = [];
   const bySuite = /* @__PURE__ */ new Map();
-  for (const test of tests.sort((a, b) => byLocation(ref(a), ref(b)))) {
+  for (const test of tests.sort((a2, b2) => byLocation(ref(a2), ref(b2)))) {
     if (test.stateSource !== "suite") rows.push({ ...ref(test), count: 1 });
     else {
       const key = `${test.relativeFilePath}\0${test.stateLine}`;
@@ -47550,9 +46477,9 @@ function rowsOf(tests) {
       rows.push({ ...ref(first), count: 1 });
       continue;
     }
-    const shared2 = others.reduce((prefix2, test) => {
-      const differs = prefix2.findIndex((suite, index) => test.suitePath[index] !== suite);
-      return differs === -1 ? prefix2 : prefix2.slice(0, differs);
+    const shared2 = others.reduce((prefix, test) => {
+      const differs = prefix.findIndex((suite, index) => test.suitePath[index] !== suite);
+      return differs === -1 ? prefix : prefix.slice(0, differs);
     }, first.suitePath);
     const line = first.stateLine;
     rows.push({ name: shared2.join(" \u203A "), file: first.relativeFilePath, line, count: others.length + 1 });
@@ -47566,7 +46493,7 @@ function compareRevisions(base, head, changedFiles, options) {
   );
   const baseFiles = testFiles(base);
   const testsIn = (scan2, file) => Object.values(scan2.inventories).reduce(
-    (sum, inventory) => sum + inventory.tests.filter((t) => t.relativeFilePath === file).length,
+    (sum, inventory) => sum + inventory.tests.filter((t2) => t2.relativeFilePath === file).length,
     0
   );
   const sections = {
@@ -47594,7 +46521,7 @@ function compareRevisions(base, head, changedFiles, options) {
   const configs = /* @__PURE__ */ new Map();
   for (const inventory of Object.values(head.inventories)) {
     const refused2 = new Set(
-      inventory.diagnostics.filter((d) => d.code === "file-not-run").map((d) => d.relativeFilePath)
+      inventory.diagnostics.filter((d2) => d2.code === "file-not-run").map((d2) => d2.relativeFilePath)
     );
     for (const file of inventory.files)
       if (refused2.has(file.relativeFilePath) && !configs.has(file.relativeFilePath))
@@ -47728,12 +46655,12 @@ function compareRevisions(base, head, changedFiles, options) {
   }
   const rewritten = /* @__PURE__ */ new Map();
   const deleted = /* @__PURE__ */ new Map();
-  const headFiles = new Set(Object.values(head.inventories).flatMap((i) => i.files.map((f) => f.relativeFilePath)));
+  const headFiles = new Set(Object.values(head.inventories).flatMap((i2) => i2.files.map((f2) => f2.relativeFilePath)));
   for (const test of removed) {
     const file = test.relativeFilePath;
-    if (FIXTURE_PATH.test(file) && !headFiles.has(file) && existsSync9(path20.join(head.root, file))) continue;
+    if (FIXTURE_PATH.test(file) && !headFiles.has(file) && existsSync9(path19.join(head.root, file))) continue;
     if (addedIn.has(file)) rewritten.set(file, (rewritten.get(file) ?? 0) + 1);
-    else if (!existsSync9(path20.join(head.root, file))) deleted.set(file, (deleted.get(file) ?? 0) + 1);
+    else if (!existsSync9(path19.join(head.root, file))) deleted.set(file, (deleted.get(file) ?? 0) + 1);
     else sections.removed.push(ref(test));
   }
   sections.rewritten = [...rewritten].map(([file, count2]) => ({
@@ -47743,7 +46670,7 @@ function compareRevisions(base, head, changedFiles, options) {
   }));
   sections.deletedFiles = [...deleted].map(([file, tests]) => ({ file, tests }));
   sections.added = added.filter((test) => !wontRun.has(test.relativeFilePath) && !rewritten.has(test.relativeFilePath)).map(ref).sort(byLocation);
-  sections.copiedBodies.sort((a, b) => byLocation(a.added, b.added));
+  sections.copiedBodies.sort((a2, b2) => byLocation(a2.added, b2.added));
   sections.addedEmpty.sort(byLocation);
   sections.addedWithoutAssertions.sort(byLocation);
   sections.removed.sort(byLocation);
@@ -47774,7 +46701,7 @@ var init_sections = __esm({
       file: test.relativeFilePath,
       line: test.lineStart
     });
-    byLocation = (a, b) => a.file.localeCompare(b.file, "en") || a.line - b.line;
+    byLocation = (a2, b2) => a2.file.localeCompare(b2.file, "en") || a2.line - b2.line;
   }
 });
 
@@ -47853,13 +46780,13 @@ function buildSarif(base, head, sections, coreVersion, diffs = diffRevisions(bas
     }
   }
   for (const entry of sections.wontRun) {
-    const prefix2 = entry.change === "new" ? "New" : "Previously collected";
+    const prefix = entry.change === "new" ? "New" : "Previously collected";
     const noun = entry.tests === 1 ? "test" : "tests";
     results.push({
       ruleId: FILE_NOT_RUN_RULE.id,
       level: "warning",
       message: {
-        text: `${prefix2} test file (${entry.tests} ${noun}) is not collected by any runner configuration: ${entry.file}`
+        text: `${prefix} test file (${entry.tests} ${noun}) is not collected by any runner configuration: ${entry.file}`
       },
       locations: [{ physicalLocation: { artifactLocation: { uri: entry.file } } }]
     });
@@ -47923,7 +46850,7 @@ __export(scan_exports, {
 function countBy2(items) {
   const counts = /* @__PURE__ */ new Map();
   for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
-  return Object.fromEntries([...counts].sort(([a], [b]) => a.localeCompare(b, "en")));
+  return Object.fromEntries([...counts].sort(([a2], [b2]) => a2.localeCompare(b2, "en")));
 }
 function summarizeInventory(fileCount, suites, tests, diagnostics) {
   const count2 = (key) => tests.filter((test) => test[key] === true).length;
@@ -47949,7 +46876,7 @@ function summarizeInventory(fileCount, suites, tests, diagnostics) {
     benchmarkCount: count2("isBenchmark"),
     diagnosticCount: diagnostics.length,
     tagCounts: countBy2(tests.flatMap((test) => [...new Set(test.tags)])),
-    annotationCounts: countBy2(tests.flatMap((test) => [...new Set(test.annotations.map((a) => a.type))]))
+    annotationCounts: countBy2(tests.flatMap((test) => [...new Set(test.annotations.map((a2) => a2.type))]))
   };
 }
 function withLeftover(collected, leftover) {
@@ -47957,7 +46884,7 @@ function withLeftover(collected, leftover) {
   const again = new Set(leftover.files.map((file) => file.relativeFilePath));
   const imported = new Set(collected.tests.flatMap((test) => test.dependencies));
   const merge = (before, after) => [...before.filter((item) => !again.has(item.relativeFilePath)), ...after].sort(
-    (a, b) => a.relativeFilePath < b.relativeFilePath ? -1 : a.relativeFilePath > b.relativeFilePath ? 1 : 0
+    (a2, b2) => a2.relativeFilePath < b2.relativeFilePath ? -1 : a2.relativeFilePath > b2.relativeFilePath ? 1 : 0
   );
   const known = new Set(collected.configs.map((config) => config.relativeFilePath));
   const configs = merge(
@@ -47970,7 +46897,7 @@ function withLeftover(collected, leftover) {
   const diagnostics = merge(
     collected.diagnostics,
     leftover.diagnostics.filter(
-      (d) => again.has(d.relativeFilePath) && !(d.code === "file-not-run" && imported.has(d.relativeFilePath))
+      (d2) => again.has(d2.relativeFilePath) && !(d2.code === "file-not-run" && imported.has(d2.relativeFilePath))
     )
   );
   const summary = summarizeInventory(files.length, suites, tests, diagnostics);
@@ -47978,7 +46905,7 @@ function withLeftover(collected, leftover) {
 }
 async function scanRevision(root, discovery, signal, assertionHelpers, testPackages, ignore) {
   const { runners, importedOnly } = discovery;
-  const options = { root, ignore: ignoredGlobs(ignore), assertionHelpers, testPackages, signal };
+  const options = { root, ignore: ignoredGlobs2(ignore), assertionHelpers, testPackages, signal };
   const found = /* @__PURE__ */ new Map();
   const placed = /* @__PURE__ */ new Set();
   const configured = runners.filter((framework) => !BUILT_IN.has(framework));
@@ -48046,17 +46973,17 @@ var init_scan2 = __esm({
     await init_discover();
     init_statuses();
     BUILT_IN = /* @__PURE__ */ new Set(["node", "bun"]);
-    filesWith = (inventory, code2) => new Set(inventory.diagnostics.filter((d) => d.code === code2).map((d) => d.relativeFilePath));
+    filesWith = (inventory, code2) => new Set(inventory.diagnostics.filter((d2) => d2.code === code2).map((d2) => d2.relativeFilePath));
   }
 });
 
 // src/main.ts
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync as existsSync10, mkdirSync, readFileSync as readFileSync11, realpathSync as realpathSync7, statSync as statSync7, writeFileSync } from "node:fs";
-import path21 from "node:path";
+import path20 from "node:path";
 
 // node_modules/test-inventory/package.json
-var package_default = { version: "0.20.0" };
+var package_default = { version: "0.21.0" };
 
 // src/annotations.ts
 var ANNOTATION_LIMIT = 25;
@@ -48099,7 +47026,7 @@ function buildAnnotations(sections, head, failedOn = []) {
     });
   }
   for (const entry of sections.wontRun) {
-    const prefix2 = entry.change === "new" ? "New" : "Previously collected";
+    const prefix = entry.change === "new" ? "New" : "Previously collected";
     const noun = entry.tests === 1 ? "test" : "tests";
     const collector = entry.config ?? "any runner configuration";
     candidates.push({
@@ -48108,7 +47035,7 @@ function buildAnnotations(sections, head, failedOn = []) {
       line: 1,
       endLine: 1,
       title: "Tests won't run",
-      message: `${prefix2} test file (${entry.tests} ${noun}) is not collected by ${collector}.`
+      message: `${prefix} test file (${entry.tests} ${noun}) is not collected by ${collector}.`
     });
   }
   for (const item of sections.assertsNothing) {
@@ -48199,14 +47126,14 @@ function buildAnnotations(sections, head, failedOn = []) {
       message: `${item.reason}.`
     });
   }
-  for (const pair2 of sections.copiedBodies) {
+  for (const pair of sections.copiedBodies) {
     candidates.push({
       level: levelOf("copied-bodies"),
-      file: pair2.added.file,
-      line: pair2.added.line,
-      endLine: endOf(pair2.added.file, pair2.added.line),
+      file: pair.added.file,
+      line: pair.added.line,
+      endLine: endOf(pair.added.file, pair.added.line),
       title: "Duplicate test body",
-      message: `${pair2.added.name} has the same callback body as ${pair2.existing.name} (${pair2.existing.file}:${pair2.existing.line}).`
+      message: `${pair.added.name} has the same callback body as ${pair.existing.name} (${pair.existing.file}:${pair.existing.line}).`
     });
   }
   for (const item of sections.addedEmpty) {
@@ -48257,7 +47184,7 @@ function text(value) {
 }
 function code(value) {
   const flat = value.replace(/\s+/g, " ");
-  const longest = Math.max(0, ...[...flat.matchAll(/`+/g)].map((match2) => match2[0].length));
+  const longest = Math.max(0, ...[...flat.matchAll(/`+/g)].map((match) => match[0].length));
   const fence = "`".repeat(longest + 1);
   const pad = flat.startsWith("`") || flat.endsWith("`") ? " " : "";
   return `${fence}${pad}${flat}${pad}${fence}`;
@@ -48308,7 +47235,7 @@ var SUMMARY_LIMIT = {
   maxLength: 1e6,
   cutNote: "The report is cut here; report.json has it in full."
 };
-function renderReport(sections, facts, limit2, source, failedOn = []) {
+function renderReport(sections, facts, limit, source, failedOn = []) {
   const repository = `${source.server}/${source.repository}`;
   const link = (sha2, file, line) => `[${code(line === void 0 ? file : `${file}:${line}`)}](${repository}/blob/${sha2}/${urlPath(file)}${line === void 0 ? "" : `#L${line}`})`;
   const atHead = (item) => link(facts.head, item.file, item.line);
@@ -48620,10 +47547,10 @@ function renderReport(sections, facts, limit2, source, failedOn = []) {
     "Renamed or moved",
     plural(sections.renamed.length, "test"),
     ["Test", "Location", "Was"],
-    sections.renamed.map(({ from, to }) => [
-      text(to.name),
-      atHead(to),
-      [from.name !== to.name && text(from.name), from.file !== to.file && code(from.file)].filter(Boolean).join(", in ")
+    sections.renamed.map(({ from, to: to2 }) => [
+      text(to2.name),
+      atHead(to2),
+      [from.name !== to2.name && text(from.name), from.file !== to2.file && code(from.file)].filter(Boolean).join(", in ")
     ])
   );
   const helperTests = sections.helpersChanged.reduce((sum, group) => sum + group.tests.length, 0);
@@ -48632,7 +47559,7 @@ function renderReport(sections, facts, limit2, source, failedOn = []) {
     plural(helperTests, "test"),
     ["Changed file", "Tests"],
     // A shared helper can reach thousands of tests, so each changed file gets a count; report.json names them.
-    [...sections.helpersChanged].sort((a, b) => b.tests.length - a.tests.length).map((group) => [link(facts.head, group.file), String(group.tests.length)]),
+    [...sections.helpersChanged].sort((a2, b2) => b2.tests.length - a2.tests.length).map((group) => [link(facts.head, group.file), String(group.tests.length)]),
     ["---", "--:"]
   );
   details(
@@ -48654,10 +47581,10 @@ function renderReport(sections, facts, limit2, source, failedOn = []) {
   const commit = (sha2) => `[\`${sha2.slice(0, 7)}\`](${repository}/commit/${sha2})`;
   const footer = `<sub>Read from source by [test-inventory](${DOCS}/) ${text(facts.core)}, with no tests run \xB7 ${runners.join(", ")} \xB7 ${plural(facts.tests, "test")} in ${facts.seconds} s \xB7 base ${commit(facts.base)} \u2192 head ${commit(facts.head)} \xB7 [About this comment](${README})</sub>`;
   let body = lines.join("\n");
-  if (body.length > limit2.maxLength) {
-    body = `${body.slice(0, body.lastIndexOf("\n", limit2.maxLength))}
+  if (body.length > limit.maxLength) {
+    body = `${body.slice(0, body.lastIndexOf("\n", limit.maxLength))}
 
-${limit2.cutNote}
+${limit.cutNote}
 `;
   }
   return `${body}
@@ -48913,98 +47840,98 @@ function parseReport(value) {
     failedOn: array(
       report2.failedOn === void 0 ? [] : report2.failedOn,
       "failedOn",
-      (entry, at) => typeof entry === "string" && isGateKey(entry) ? entry : invalid(at)
+      (entry, at2) => typeof entry === "string" && isGateKey(entry) ? entry : invalid(at2)
     ),
     sections: {
-      wontRun: array(sections.wontRun, "wontRun", (entry, at) => {
-        const file = object(entry, at);
-        const change = file.change === "new" || file.change === "stopped" ? file.change : invalid(`${at}.change`);
+      wontRun: array(sections.wontRun, "wontRun", (entry, at2) => {
+        const file = object(entry, at2);
+        const change = file.change === "new" || file.change === "stopped" ? file.change : invalid(`${at2}.change`);
         return {
-          file: path(file.file, `${at}.file`),
-          tests: count(file.tests, `${at}.tests`),
+          file: path(file.file, `${at2}.file`),
+          tests: count(file.tests, `${at2}.tests`),
           change,
-          config: file.config === null ? null : path(file.config, `${at}.config`)
+          config: file.config === null ? null : path(file.config, `${at2}.config`)
         };
       }),
-      turnedOff: array(sections.turnedOff, "turnedOff", (entry, at) => {
-        const group = object(entry, at);
-        const state = STATES.has(group.state) ? group.state : invalid(`${at}.state`);
+      turnedOff: array(sections.turnedOff, "turnedOff", (entry, at2) => {
+        const group = object(entry, at2);
+        const state = STATES.has(group.state) ? group.state : invalid(`${at2}.state`);
         return {
           state,
-          condition: strOrNull(group.condition, `${at}.condition`),
-          reason: strOrNull(group.reason, `${at}.reason`),
-          was: strOrNull(group.was, `${at}.was`),
-          tests: array(group.tests, `${at}.tests`, (test, place) => ({
+          condition: strOrNull(group.condition, `${at2}.condition`),
+          reason: strOrNull(group.reason, `${at2}.reason`),
+          was: strOrNull(group.was, `${at2}.was`),
+          tests: array(group.tests, `${at2}.tests`, (test, place) => ({
             ...testRef(test, place),
             count: count(object(test, place).count, `${place}.count`)
           }))
         };
       }),
       removed: array(sections.removed, "removed", testRef),
-      deletedFiles: array(sections.deletedFiles, "deletedFiles", (entry, at) => {
-        const file = object(entry, at);
-        return { file: path(file.file, `${at}.file`), tests: count(file.tests, `${at}.tests`) };
+      deletedFiles: array(sections.deletedFiles, "deletedFiles", (entry, at2) => {
+        const file = object(entry, at2);
+        return { file: path(file.file, `${at2}.file`), tests: count(file.tests, `${at2}.tests`) };
       }),
-      assertsNothing: array(sections.assertsNothing, "assertsNothing", (entry, at) => ({
-        ...testRef(entry, at),
-        from: count(object(entry, at).from, `${at}.from`)
+      assertsNothing: array(sections.assertsNothing, "assertsNothing", (entry, at2) => ({
+        ...testRef(entry, at2),
+        from: count(object(entry, at2).from, `${at2}.from`)
       })),
       focused: array(sections.focused === void 0 ? [] : sections.focused, "focused", testRef),
       vacuousAssertions: array(
         sections.vacuousAssertions === void 0 ? [] : sections.vacuousAssertions,
         "vacuousAssertions",
-        (entry, at) => ({
-          ...testRef(entry, at),
-          count: count(object(entry, at).count, `${at}.count`)
+        (entry, at2) => ({
+          ...testRef(entry, at2),
+          count: count(object(entry, at2).count, `${at2}.count`)
         })
       ),
       ineffectiveAssertions: array(
         sections.ineffectiveAssertions === void 0 ? [] : sections.ineffectiveAssertions,
         "ineffectiveAssertions",
-        (entry, at) => ({
-          ...testRef(entry, at),
-          count: count(object(entry, at).count, `${at}.count`)
+        (entry, at2) => ({
+          ...testRef(entry, at2),
+          count: count(object(entry, at2).count, `${at2}.count`)
         })
       ),
       weakenedAssertions: array(
         sections.weakenedAssertions === void 0 ? [] : sections.weakenedAssertions,
         "weakenedAssertions",
-        (entry, at) => ({
-          ...testRef(entry, at),
-          weak: count(object(entry, at).weak, `${at}.weak`),
-          specificFrom: count(object(entry, at).specificFrom, `${at}.specificFrom`),
-          specificTo: count(object(entry, at).specificTo, `${at}.specificTo`)
+        (entry, at2) => ({
+          ...testRef(entry, at2),
+          weak: count(object(entry, at2).weak, `${at2}.weak`),
+          specificFrom: count(object(entry, at2).specificFrom, `${at2}.specificFrom`),
+          specificTo: count(object(entry, at2).specificTo, `${at2}.specificTo`)
         })
       ),
       unawaitedAssertions: array(
         sections.unawaitedAssertions === void 0 ? [] : sections.unawaitedAssertions,
         "unawaitedAssertions",
-        (entry, at) => ({
-          ...testRef(entry, at),
-          count: count(object(entry, at).count, `${at}.count`)
+        (entry, at2) => ({
+          ...testRef(entry, at2),
+          count: count(object(entry, at2).count, `${at2}.count`)
         })
       ),
-      fixedWaits: array(sections.fixedWaits === void 0 ? [] : sections.fixedWaits, "fixedWaits", (entry, at) => {
-        const item = object(entry, at);
-        const hasNonLiteral = typeof item.hasNonLiteral === "boolean" ? item.hasNonLiteral : invalid(`${at}.hasNonLiteral`);
-        return { ...testRef(entry, at), perTestMs: count(item.perTestMs, `${at}.perTestMs`), hasNonLiteral };
+      fixedWaits: array(sections.fixedWaits === void 0 ? [] : sections.fixedWaits, "fixedWaits", (entry, at2) => {
+        const item = object(entry, at2);
+        const hasNonLiteral = typeof item.hasNonLiteral === "boolean" ? item.hasNonLiteral : invalid(`${at2}.hasNonLiteral`);
+        return { ...testRef(entry, at2), perTestMs: count(item.perTestMs, `${at2}.perTestMs`), hasNonLiteral };
       }),
-      guardrails: array(sections.guardrails === void 0 ? [] : sections.guardrails, "guardrails", (entry, at) => {
-        const item = object(entry, at);
-        const kind = GUARDRAIL_KINDS.has(item.kind) ? item.kind : invalid(`${at}.kind`);
+      guardrails: array(sections.guardrails === void 0 ? [] : sections.guardrails, "guardrails", (entry, at2) => {
+        const item = object(entry, at2);
+        const kind = GUARDRAIL_KINDS.has(item.kind) ? item.kind : invalid(`${at2}.kind`);
         return {
           kind,
-          file: path(item.file, `${at}.file`),
-          line: count(item.line, `${at}.line`),
-          reason: str(item.reason, `${at}.reason`)
+          file: path(item.file, `${at2}.file`),
+          line: count(item.line, `${at2}.line`),
+          reason: str(item.reason, `${at2}.reason`)
         };
       }),
       copiedBodies: array(
         sections.copiedBodies === void 0 ? [] : sections.copiedBodies,
         "copiedBodies",
-        (entry, at) => {
-          const pair2 = object(entry, at);
-          return { added: testRef(pair2.added, `${at}.added`), existing: testRef(pair2.existing, `${at}.existing`) };
+        (entry, at2) => {
+          const pair = object(entry, at2);
+          return { added: testRef(pair.added, `${at2}.added`), existing: testRef(pair.existing, `${at2}.existing`) };
         }
       ),
       addedEmpty: array(sections.addedEmpty === void 0 ? [] : sections.addedEmpty, "addedEmpty", testRef),
@@ -49013,35 +47940,35 @@ function parseReport(value) {
         "addedWithoutAssertions",
         testRef
       ),
-      rewritten: array(sections.rewritten, "rewritten", (entry, at) => {
-        const file = object(entry, at);
+      rewritten: array(sections.rewritten, "rewritten", (entry, at2) => {
+        const file = object(entry, at2);
         return {
-          file: path(file.file, `${at}.file`),
-          removed: count(file.removed, `${at}.removed`),
-          added: count(file.added, `${at}.added`)
+          file: path(file.file, `${at2}.file`),
+          removed: count(file.removed, `${at2}.removed`),
+          added: count(file.added, `${at2}.added`)
         };
       }),
-      renamed: array(sections.renamed, "renamed", (entry, at) => {
-        const pair2 = object(entry, at);
-        return { from: testRef(pair2.from, `${at}.from`), to: testRef(pair2.to, `${at}.to`) };
+      renamed: array(sections.renamed, "renamed", (entry, at2) => {
+        const pair = object(entry, at2);
+        return { from: testRef(pair.from, `${at2}.from`), to: testRef(pair.to, `${at2}.to`) };
       }),
-      helpersChanged: array(sections.helpersChanged, "helpersChanged", (entry, at) => {
-        const group = object(entry, at);
-        return { file: path(group.file, `${at}.file`), tests: array(group.tests, `${at}.tests`, testRef) };
+      helpersChanged: array(sections.helpersChanged, "helpersChanged", (entry, at2) => {
+        const group = object(entry, at2);
+        return { file: path(group.file, `${at2}.file`), tests: array(group.tests, `${at2}.tests`, testRef) };
       }),
-      fewerAssertions: array(sections.fewerAssertions, "fewerAssertions", (entry, at) => ({
-        ...testRef(entry, at),
-        from: count(object(entry, at).from, `${at}.from`),
-        to: count(object(entry, at).to, `${at}.to`)
+      fewerAssertions: array(sections.fewerAssertions, "fewerAssertions", (entry, at2) => ({
+        ...testRef(entry, at2),
+        from: count(object(entry, at2).from, `${at2}.from`),
+        to: count(object(entry, at2).to, `${at2}.to`)
       })),
       added: array(sections.added, "added", testRef)
     },
     facts: {
-      runners: array(facts.runners, "facts.runners", (entry, at) => {
-        const runner = object(entry, at);
+      runners: array(facts.runners, "facts.runners", (entry, at2) => {
+        const runner = object(entry, at2);
         return {
-          framework: typeof runner.framework === "string" && Object.hasOwn(RUNNER_NAMES, runner.framework) ? runner.framework : invalid(`${at}.framework`),
-          version: strOrNull(runner.version, `${at}.version`, SHORT)
+          framework: typeof runner.framework === "string" && Object.hasOwn(RUNNER_NAMES, runner.framework) ? runner.framework : invalid(`${at2}.framework`),
+          version: strOrNull(runner.version, `${at2}.version`, SHORT)
         };
       }),
       base: sha(facts.base, "facts.base"),
@@ -49086,7 +48013,7 @@ function sourceOf2(env) {
 }
 async function baseOf(context, pull, workspace) {
   const { env, git } = context;
-  const parents = [...git(["cat-file", "-p", "HEAD"], workspace).matchAll(/^parent (\w+)$/gm)].map((match2) => match2[1]);
+  const parents = [...git(["cat-file", "-p", "HEAD"], workspace).matchAll(/^parent (\w+)$/gm)].map((match) => match[1]);
   if (parents.length === 2 && parents[1] === pull.head.sha) return parents[0];
   const github = context.github(required(env, "GITHUB_TOKEN"), env.GITHUB_API_URL ?? "https://api.github.com");
   return github.mergeBase(required(env, "GITHUB_REPOSITORY"), pull.base.ref, pull.head.sha);
@@ -49135,39 +48062,39 @@ function parseIgnoreGlobs(value) {
   return patterns2.length > 0 ? patterns2 : void 0;
 }
 function assertContainedDirectory(root, subdir, label) {
-  const target = path21.resolve(root, subdir);
+  const target = path20.resolve(root, subdir);
   if (!existsSync10(target)) return;
   if (!statSync7(target).isDirectory()) {
     throw new Error(`Invalid working-directory "${label}": "${subdir}" is not a directory.`);
   }
   const realRoot = realpathSync7(root);
   const realTarget = realpathSync7(target);
-  const rel = path21.relative(realRoot, realTarget);
-  if (rel.startsWith("..") || path21.isAbsolute(rel)) {
+  const rel = path20.relative(realRoot, realTarget);
+  if (rel.startsWith("..") || path20.isAbsolute(rel)) {
     throw new Error(`Invalid working-directory "${label}": path escapes GITHUB_WORKSPACE.`);
   }
 }
 function resolveWorkingDirectory(workspace, raw) {
   const trimmed = raw?.trim() ?? "";
   if (trimmed === "" || trimmed === ".") return "";
-  if (path21.isAbsolute(trimmed) || trimmed.startsWith("/") || trimmed.startsWith("\\") || /^[A-Za-z]:/.test(trimmed) || /[\0\r\n]/.test(trimmed)) {
+  if (path20.isAbsolute(trimmed) || trimmed.startsWith("/") || trimmed.startsWith("\\") || /^[A-Za-z]:/.test(trimmed) || /[\0\r\n]/.test(trimmed)) {
     throw new Error(`Invalid working-directory "${trimmed}": must be a relative path inside GITHUB_WORKSPACE.`);
   }
-  const absWorkspace = path21.resolve(workspace);
-  const absTarget = path21.resolve(absWorkspace, trimmed);
-  const rel = path21.relative(absWorkspace, absTarget);
+  const absWorkspace = path20.resolve(workspace);
+  const absTarget = path20.resolve(absWorkspace, trimmed);
+  const rel = path20.relative(absWorkspace, absTarget);
   if (rel === "") return "";
-  if (rel.startsWith("..") || path21.isAbsolute(rel)) {
+  if (rel.startsWith("..") || path20.isAbsolute(rel)) {
     throw new Error(`Invalid working-directory "${trimmed}": path escapes GITHUB_WORKSPACE.`);
   }
-  const posixSubdir = rel.split(path21.sep).join("/");
+  const posixSubdir = rel.split(path20.sep).join("/");
   assertContainedDirectory(absWorkspace, posixSubdir, trimmed);
   return posixSubdir;
 }
 function prefixRevisionScan(scanResult, subdir, repoRoot) {
   if (subdir === "") return scanResult;
-  const at = (file) => path21.posix.join(subdir, file);
-  const statuses = new Map([...scanResult.statuses].map(([file, status]) => [at(file), status]));
+  const at2 = (file) => path20.posix.join(subdir, file);
+  const statuses = new Map([...scanResult.statuses].map(([file, status]) => [at2(file), status]));
   const inventories = {};
   for (const [framework, inventory] of Object.entries(scanResult.inventories)) {
     inventories[framework] = {
@@ -49177,18 +48104,18 @@ function prefixRevisionScan(scanResult, subdir, repoRoot) {
       suites: [],
       files: inventory.files.map((file) => ({
         ...file,
-        relativeFilePath: at(file.relativeFilePath),
-        config: file.config === null ? null : at(file.config)
+        relativeFilePath: at2(file.relativeFilePath),
+        config: file.config === null ? null : at2(file.config)
       })),
       tests: inventory.tests.map((test) => ({
         ...test,
-        relativeFilePath: at(test.relativeFilePath),
-        dependencies: test.dependencies.map(at),
-        declaredAt: test.declaredAt === null ? null : { ...test.declaredAt, relativeFilePath: at(test.declaredAt.relativeFilePath) }
+        relativeFilePath: at2(test.relativeFilePath),
+        dependencies: test.dependencies.map(at2),
+        declaredAt: test.declaredAt === null ? null : { ...test.declaredAt, relativeFilePath: at2(test.declaredAt.relativeFilePath) }
       })),
       diagnostics: inventory.diagnostics.map((diag) => ({
         ...diag,
-        relativeFilePath: at(diag.relativeFilePath)
+        relativeFilePath: at2(diag.relativeFilePath)
       }))
     };
   }
@@ -49222,19 +48149,19 @@ async function scanPullRequest(context) {
   } catch {
     git(["fetch", "--no-tags", "--depth=1", "origin", base], workspace, withToken(env));
   }
-  const baseRoot = path21.join(required(env, "RUNNER_TEMP"), "test-inventory-base");
+  const baseRoot = path20.join(required(env, "RUNNER_TEMP"), "test-inventory-base");
   git(["worktree", "add", "--force", "--detach", baseRoot, base], workspace);
   try {
     if (subdir !== "") {
       assertContainedDirectory(baseRoot, subdir, subdir);
-      const baseTarget = path21.join(baseRoot, subdir);
-      const headTarget = path21.join(workspace, subdir);
+      const baseTarget = path20.join(baseRoot, subdir);
+      const headTarget = path20.join(workspace, subdir);
       if (!existsSync10(baseTarget) && !existsSync10(headTarget)) {
         throw new Error(`Invalid working-directory "${subdir}": directory does not exist in base or head.`);
       }
     }
-    const baseScanRoot = subdir === "" ? baseRoot : path21.join(baseRoot, subdir);
-    const headScanRoot = subdir === "" ? workspace : path21.join(workspace, subdir);
+    const baseScanRoot = subdir === "" ? baseRoot : path20.join(baseRoot, subdir);
+    const headScanRoot = subdir === "" ? workspace : path20.join(workspace, subdir);
     const changed2 = git(["diff", "--name-only", "--no-renames", base, "HEAD"], workspace).split("\n").filter(Boolean);
     const minutes = Number(env.TIMEOUT_MINUTES ?? "10");
     const signal = AbortSignal.timeout(minutes * 6e4);
@@ -49308,9 +48235,9 @@ async function scanPullRequest(context) {
       facts
     };
     mkdirSync(reportDir, { recursive: true });
-    writeFileSync(path21.join(reportDir, "report.json"), `${JSON.stringify(report2, null, 2)}
+    writeFileSync(path20.join(reportDir, "report.json"), `${JSON.stringify(report2, null, 2)}
 `);
-    const sarifFile = path21.join(reportDir, "test-inventory.sarif");
+    const sarifFile = path20.join(reportDir, "test-inventory.sarif");
     writeFileSync(sarifFile, `${JSON.stringify(buildSarif2(baseScan, headScan, sections, core, diffs), null, 2)}
 `);
     appendFileSync(summary, renderReport(sections, facts, SUMMARY_LIMIT, sourceOf2(env), failedOn));
@@ -49354,7 +48281,7 @@ async function commentOnPullRequest(context) {
   const run = event.workflow_run;
   if (!run) throw new Error("Comment mode runs in a workflow_run workflow, after the workflow that scans.");
   const repository = required(env, "GITHUB_REPOSITORY");
-  const file = path21.join(required(env, "REPORT_DIR"), "report.json");
+  const file = path20.join(required(env, "REPORT_DIR"), "report.json");
   let github;
   const client = () => {
     github ??= context.github(required(env, "GITHUB_TOKEN"), env.GITHUB_API_URL ?? "https://api.github.com");
