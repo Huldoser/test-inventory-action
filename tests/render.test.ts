@@ -359,7 +359,20 @@ it("renders Fixed waits, Assertions can't fail and Guardrails weakened sections 
   expect(body).toContain('3 add fixed waits');
   expect(body).toContain('2 guardrails were weakened');
   expect(body).toContain("#### Assertions can't fail · 2 tests");
-  expect(body).toContain('#### Fixed waits · 3 tests');
+  expect(body).toContain('#### Fixed waits · 3 locations');
+  expect(
+    renderReport(
+      {
+        ...EMPTY,
+        fixedWaits: [
+          { file: 'orders.test.ts', line: 2, name: 'beforeAll', perTestMs: 0, sharedHookMs: 300, hasNonLiteral: false },
+        ],
+      },
+      FACTS,
+      COMMENT_LIMIT,
+      SOURCE,
+    ),
+  ).toContain('300ms');
   expect(body).toContain('| 250ms |');
   expect(body).toContain('| dynamic |');
   expect(body).toContain('| 500ms + dynamic |');

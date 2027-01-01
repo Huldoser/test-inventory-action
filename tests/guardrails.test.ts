@@ -27,6 +27,28 @@ async function weakened(
 
 const scripts = (entries: Record<string, string>) => `${JSON.stringify({ scripts: entries }, null, 2)}\n`;
 
+it('compares visible enabled Bun line and function ratios, leaving LCOV-only settings alone', async () => {
+  const change = async (from: string, to: string) => {
+    const bun = (threshold: string) => `[test]\ncoverage = true\ncoverageThreshold = ${threshold}\n`;
+    return weakened({ 'bunfig.toml': bun(from) }, { 'bunfig.toml': bun(to) });
+  };
+  expect(await change('0.9', '0.7')).toEqual([
+    'bunfig.toml:3 coverage-lowered: Lowered the overall coverage threshold from 90% to 70%',
+  ]);
+  expect(
+    await change(
+      '{ functions = 0.9, lines = 0.7, statements = 1 }',
+      '{ functions = 0.8, lines = 0.8, statements = 0 }',
+    ),
+  ).toHaveLength(1);
+  for (const after of ['0.7\ncoverageReporter = ["lcov"]', '0.95', '2.0', '{lines = 0.7}'])
+    expect(await change('0.9', after)).toEqual([]);
+  const jest = (value: number) => `module.exports={coverageThreshold:{global:{lines:${value}}}}`;
+  expect(await weakened({ 'jest.config.js': jest(-5) }, { 'jest.config.js': jest(-10) })).toEqual([
+    expect.stringContaining('5 uncovered to 10 uncovered'),
+  ]);
+});
+
 describe('comments in configs', () => {
   it('are removed from code, with strings and line breaks kept', () => {
     const code = [

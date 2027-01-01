@@ -104,6 +104,19 @@ var init_section_utils = __esm({
   }
 });
 
+// src/comments.ts
+function stripCodeComments(source) {
+  return source.replace(
+    /"(?:\\[^]|[^"\\\n])*"?|'(?:\\[^]|[^'\\\n])*'?|`(?:\\[^]|[^`\\])*`?|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$)/g,
+    (match) => match.startsWith("/") ? match.replace(/[^\n]+/g, "") : match
+  );
+}
+var init_comments = __esm({
+  "src/comments.ts"() {
+    "use strict";
+  }
+});
+
 // node_modules/fdir/dist/index.mjs
 import { createRequire } from "module";
 import { basename, dirname, normalize, relative, resolve, sep } from "path";
@@ -45886,7 +45899,8 @@ function ignoreMatcher(ignore = []) {
   );
 }
 function discover(root, testPackages = [], ignore = []) {
-  const declared2 = new Set(discoverRunners({ root, ignore: ignoredGlobs2(ignore) }));
+  const options = { root, ignore: ignoredGlobs2(ignore), declaredOnly: true };
+  const declared2 = new Set(discoverRunners(options));
   const imports = /* @__PURE__ */ new Set();
   const customPackages = new Set(testPackages);
   const isIgnored = ignoreMatcher(ignore);
@@ -45903,7 +45917,7 @@ function discover(root, testPackages = [], ignore = []) {
       }
       if (!item.isFile() || !SOURCE4.test(item.name)) continue;
       const code2 = readFileSync8(file, "utf8");
-      const specifiers = [...code2.matchAll(IMPORTS)].map((match) => match[1]);
+      const specifiers = [...stripCodeComments(code2).matchAll(IMPORTS)].map((match) => match[1]);
       const imported = specifiers.flatMap((specifier) => RUNNER_IMPORTS.get(specifier) ?? []);
       for (const runner of imported) if (runner === "node" || runner === "bun") imports.add(runner);
       const importsCustom = customPackages.size > 0 && specifiers.some((specifier) => customPackages.has(specifier));
@@ -45923,6 +45937,7 @@ var RUNNER_IMPORTS, BUILD_FOLDERS2, SKIPPED_FOLDERS, BUILD_GLOBS, TEST_PATH, SOU
 var init_discover = __esm({
   async "src/discover.ts"() {
     "use strict";
+    init_comments();
     await init_dist3();
     RUNNER_IMPORTS = /* @__PURE__ */ new Map([
       ["@playwright/test", "playwright"],
@@ -46106,12 +46121,6 @@ var init_workflow_guardrails = __esm({
 // src/guardrails.ts
 import { existsSync as existsSync8, readdirSync as readdirSync8, readFileSync as readFileSync10 } from "node:fs";
 import path18 from "node:path";
-function stripCodeComments(source) {
-  return source.replace(
-    /"(?:\\[^]|[^"\\\n])*"?|'(?:\\[^]|[^'\\\n])*'?|`(?:\\[^]|[^`\\])*`?|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$)/g,
-    (match) => match.startsWith("/") ? match.replace(/[^\n]+/g, "") : match
-  );
-}
 function lineAt(text3, index) {
   let line = 1;
   for (let at2 = text3.indexOf("\n"); at2 !== -1 && at2 < index; at2 = text3.indexOf("\n", at2 + 1)) line++;
@@ -46195,6 +46204,24 @@ function configsIn(root, scopeDir, isIgnored) {
 }
 function thresholdsOf({ runner, settings }) {
   const thresholds = /* @__PURE__ */ new Map();
+  if (runner === "bunfig") {
+    const threshold = settings.get("test.coverageThreshold")?.[0];
+    const reporter = settings.get("test.coverageReporter")?.[0].value;
+    if (!threshold || settings.get("test.coverage")?.[0].value !== "true" || reporter && !/['"]text['"]/.test(reporter))
+      return thresholds;
+    const { value, line } = threshold;
+    const add = (metric, ratio) => {
+      if (/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(ratio))
+        thresholds.set(metric, { value: Number((Number(ratio) * 100).toPrecision(15)), line });
+    };
+    if (value.startsWith("{") && value.endsWith("}")) {
+      for (const entry of value.slice(1, -1).split(",")) {
+        const pair = /^\s*(lines|functions)\s*=\s*(\S+)\s*$/.exec(entry);
+        if (pair) add(pair[1], pair[2]);
+      }
+    } else add("overall", value);
+    return thresholds;
+  }
   for (const [key, entries] of settings) {
     const parts = key.split(".");
     const at2 = parts.findIndex((part2) => part2 === "thresholds" || part2 === "coverageThreshold");
@@ -46237,6 +46264,7 @@ function compareConfig(file, was, now, others, push) {
   const unread = now !== void 0 && after.size === 0 && /\b(?:thresholds|coverageThreshold)\b/.test(now.text);
   for (const [name, { value: old2 }] of before) {
     if (old2 === null) continue;
+    const label = (value) => value < 0 ? `${-value} uncovered` : was.runner === "bunfig" ? `${value}%` : String(value);
     const found = after.get(name);
     if (found) {
       if (found.value !== null && found.value < old2 && found.value < 0 === old2 < 0)
@@ -46244,14 +46272,15 @@ function compareConfig(file, was, now, others, push) {
           "coverage-lowered",
           file,
           found.line,
-          `Lowered the ${name} coverage threshold from ${old2} to ${found.value}`
+          `Lowered the ${name} coverage threshold from ${label(old2)} to ${label(found.value)}`
         );
       continue;
     }
+    if (was.runner === "bunfig") continue;
     const moved = [...others, now].some((config) => config?.runner === "package" && THRESHOLD_FLAG.test(config.text)) || elsewhere.some((config) => config.has(name) && (config.get(name)?.value ?? old2) >= old2);
     if (mayInherit || unread || moved) continue;
     const line = now ? lineOf(now.text, /\b(?:thresholds|coverageThreshold|coverage)\b/) : 0;
-    push("coverage-lowered", file, line, `Removed the ${name} coverage threshold of ${old2}`);
+    push("coverage-lowered", file, line, `Removed the ${name} coverage threshold of ${label(old2)}`);
   }
   if (!now) return;
   const off = matching(now, FORBID_ONLY).flatMap(([, entries]) => entries.filter(({ value }) => value === "false"));
@@ -46358,6 +46387,7 @@ var CONFIG_NAME, COVERAGE_METRICS, RETRY_SETTINGS, FORBID_ONLY, ALLOW_ONLY, COMP
 var init_guardrails2 = __esm({
   async "src/guardrails.ts"() {
     "use strict";
+    init_comments();
     await init_discover();
     init_workflow_guardrails();
     CONFIG_NAME = /^(?:(playwright|vitest|vite|jest|cypress)(?:[.-]\w+)*\.config(?:\.\w+)*\.(?:[cm]?[jt]s|json)|(wdio)(?:[.-]\w+)*\.conf(?:\.\w+)*\.[cm]?[jt]s|\.(mocha|ny|c8)c?rc(?:\.(?:[cm]?js|ya?ml|jsonc?))?|(bunfig)\.toml|(package)\.json)$/;
@@ -46438,9 +46468,10 @@ __export(sections_exports, {
   diffRevisions: () => diffRevisions,
   isQuiet: () => isQuiet,
   sectionsOf: () => sectionsOf,
+  sharedIncreases: () => sharedIncreases,
   turnedOffCount: () => turnedOffCount
 });
-import { existsSync as existsSync9 } from "node:fs";
+import { existsSync as existsSync9, readFileSync as readFileSync11 } from "node:fs";
 import path19 from "node:path";
 function emptyInventory(template) {
   return {
@@ -46461,6 +46492,33 @@ function diffRevisions(base, head) {
     const after = head.inventories[framework];
     return diffInventories(before ?? emptyInventory(after), after ?? emptyInventory(before));
   });
+}
+function sharedByFile(inventory) {
+  const waits = /* @__PURE__ */ new Map();
+  for (const test of inventory?.tests ?? []) {
+    const file = test.relativeFilePath;
+    waits.set(file, Math.max(waits.get(file) ?? 0, test.fixedWaits?.sharedHookMs ?? 0));
+  }
+  return waits;
+}
+function sharedIncreases(diff, base, head) {
+  if (diff.sharedHookWaits) return diff.sharedHookWaits;
+  const before = sharedByFile(base.inventories[diff.framework]);
+  const hooks = [];
+  for (const [file, ms] of sharedByFile(head.inventories[diff.framework])) {
+    if (ms <= (before.get(file) ?? 0)) continue;
+    const code2 = stripCodeComments(readFileSync11(path19.join(head.root, file), "utf8"));
+    const locations = [...code2.matchAll(/\b(beforeAll|afterAll|aroundAll|before|after)\s*\(/g)];
+    const single = locations.length === 1 ? locations[0] : null;
+    hooks.push({
+      relativeFilePath: file,
+      ms,
+      hasNonLiteral: false,
+      fullName: single ? single[1] : "Shared hooks",
+      lineStart: single ? code2.slice(0, single.index).split("\n").length : 1
+    });
+  }
+  return hooks;
 }
 function rowsOf(tests) {
   const rows = [];
@@ -46568,6 +46626,18 @@ function compareRevisions(base, head, changedFiles, options) {
   let weakenedElsewhere = 0;
   const diffs = diffRevisions(base, head);
   for (const diff of diffs) {
+    for (const hook of sharedIncreases(diff, base, head)) {
+      const file = hook.relativeFilePath;
+      if (!wontRun.has(file) && !FIXTURE_PATH.test(file))
+        sections.fixedWaits.push({
+          file,
+          line: hook.lineStart,
+          name: hook.fullName,
+          perTestMs: 0,
+          sharedHookMs: hook.ms,
+          hasNonLiteral: hook.hasNonLiteral
+        });
+    }
     const beforeTests = base.inventories[diff.framework]?.tests ?? [];
     const afterTests = head.inventories[diff.framework]?.tests ?? [];
     const previousBodies = new Map(beforeTests.map((test) => [test.id, test.bodyHash]));
@@ -46691,6 +46761,7 @@ var ref, byLocation;
 var init_sections = __esm({
   async "src/sections.ts"() {
     "use strict";
+    init_comments();
     await init_dist3();
     await init_guardrails2();
     init_section_utils();
@@ -46739,6 +46810,8 @@ function buildSarif(base, head, sections, coreVersion, diffs = diffRevisions(bas
   const configRetries = sections.guardrails.filter((item) => item.kind === "retries-raised");
   const alignedDiffs = diffs.map((diff) => ({
     ...diff,
+    // Shared hooks come from the same reviewed rows as the PR comment.
+    sharedHookWaits: [],
     changes: diff.changes.map((change) => alignChangeForSarif(change, wontRun, rewritten)).filter((change) => change !== null),
     guardrails: []
   }));
@@ -46778,6 +46851,15 @@ function buildSarif(base, head, sections, coreVersion, diffs = diffRevisions(bas
         });
       }
     }
+  }
+  for (const item of sections.fixedWaits) {
+    if (item.sharedHookMs === void 0) continue;
+    results.push({
+      ruleId: "test-inventory/diff-fixed-wait",
+      level: "note",
+      message: { text: `${item.name} added or increased shared waits (${item.sharedHookMs}ms).` },
+      locations: [{ physicalLocation: { artifactLocation: { uri: item.file }, region: { startLine: item.line } } }]
+    });
   }
   for (const entry of sections.wontRun) {
     const prefix = entry.change === "new" ? "New" : "Previously collected";
@@ -46979,7 +47061,7 @@ var init_scan2 = __esm({
 
 // src/main.ts
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync as existsSync10, mkdirSync, readFileSync as readFileSync11, realpathSync as realpathSync7, statSync as statSync7, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync as existsSync10, mkdirSync, readFileSync as readFileSync12, realpathSync as realpathSync7, statSync as statSync7, writeFileSync } from "node:fs";
 import path20 from "node:path";
 
 // node_modules/test-inventory/package.json
@@ -47107,7 +47189,8 @@ function buildAnnotations(sections, head, failedOn = []) {
     }
   }
   for (const item of sections.fixedWaits) {
-    const wait = item.perTestMs > 0 && item.hasNonLiteral ? `${item.perTestMs}ms + dynamic` : item.hasNonLiteral ? "dynamic" : `${item.perTestMs}ms`;
+    const ms = item.sharedHookMs ?? item.perTestMs;
+    const wait = ms > 0 && item.hasNonLiteral ? `${ms}ms + dynamic` : item.hasNonLiteral ? "dynamic" : `${ms}ms`;
     candidates.push({
       level: levelOf("fixed-waits"),
       file: item.file,
@@ -47455,15 +47538,15 @@ function renderReport(sections, facts, limit, source, failedOn = []) {
     );
   }
   if (sections.fixedWaits.length > 0) {
-    const waitLabel = (item) => item.perTestMs > 0 && item.hasNonLiteral ? `${item.perTestMs}ms + dynamic` : item.hasNonLiteral ? "dynamic" : `${item.perTestMs}ms`;
+    const waitLabel = (item) => (item.sharedHookMs ?? item.perTestMs) > 0 && item.hasNonLiteral ? `${item.sharedHookMs ?? item.perTestMs}ms + dynamic` : item.hasNonLiteral ? "dynamic" : `${item.sharedHookMs ?? item.perTestMs}ms`;
     section(
       "Fixed waits",
-      plural(sections.fixedWaits.length, "test"),
-      "Tests introducing or increasing hardcoded sleeps/waits (such as `page.waitForTimeout(ms)`, `cy.wait(ms)`, `browser.pause(ms)`, `Bun.sleep(ms)` or `setTimeout` sleeps). Prefer waiting on an assertion or condition.",
+      plural(sections.fixedWaits.length, "location"),
+      "Tests and shared hooks introducing or increasing hardcoded sleeps/waits (such as `page.waitForTimeout(ms)`, `cy.wait(ms)`, `browser.pause(ms)`, `Bun.sleep(ms)` or `setTimeout` sleeps). Prefer waiting on an assertion or condition.",
       "reference/output#tests"
     );
     rowsOf2(
-      ["Test", "Location", "Wait"],
+      ["Test or hook", "Location", "Wait"],
       sections.fixedWaits.map((item) => [text(item.name), atHead(item), waitLabel(item)]),
       ["---", "---", "--:"]
     );
@@ -47914,7 +47997,8 @@ function parseReport(value) {
       fixedWaits: array(sections.fixedWaits === void 0 ? [] : sections.fixedWaits, "fixedWaits", (entry, at2) => {
         const item = object(entry, at2);
         const hasNonLiteral = typeof item.hasNonLiteral === "boolean" ? item.hasNonLiteral : invalid(`${at2}.hasNonLiteral`);
-        return { ...testRef(entry, at2), perTestMs: count(item.perTestMs, `${at2}.perTestMs`), hasNonLiteral };
+        const shared2 = item.sharedHookMs === void 0 ? {} : { sharedHookMs: count(item.sharedHookMs, `${at2}.sharedHookMs`) };
+        return { ...testRef(entry, at2), ...shared2, perTestMs: count(item.perTestMs, `${at2}.perTestMs`), hasNonLiteral };
       }),
       guardrails: array(sections.guardrails === void 0 ? [] : sections.guardrails, "guardrails", (entry, at2) => {
         const item = object(entry, at2);
@@ -48123,7 +48207,7 @@ function prefixRevisionScan(scanResult, subdir, repoRoot) {
 }
 async function scanPullRequest(context) {
   const { env, git, scan: scan2 } = context;
-  const event = JSON.parse(readFileSync11(required(env, "GITHUB_EVENT_PATH"), "utf8"));
+  const event = JSON.parse(readFileSync12(required(env, "GITHUB_EVENT_PATH"), "utf8"));
   const summary = required(env, "GITHUB_STEP_SUMMARY");
   const pull = event.pull_request;
   if (!pull) {
@@ -48277,7 +48361,7 @@ function enforceFailOn(triggered, counts) {
 }
 async function commentOnPullRequest(context) {
   const { env } = context;
-  const event = JSON.parse(readFileSync11(required(env, "GITHUB_EVENT_PATH"), "utf8"));
+  const event = JSON.parse(readFileSync12(required(env, "GITHUB_EVENT_PATH"), "utf8"));
   const run = event.workflow_run;
   if (!run) throw new Error("Comment mode runs in a workflow_run workflow, after the workflow that scans.");
   const repository = required(env, "GITHUB_REPOSITORY");
@@ -48289,7 +48373,7 @@ async function commentOnPullRequest(context) {
   };
   let rawReport;
   if (existsSync10(file)) {
-    rawReport = readFileSync11(file, "utf8");
+    rawReport = readFileSync12(file, "utf8");
   } else {
     const runId = Number(optional(env, "RUN_ID") ?? run.id);
     if (!Number.isSafeInteger(runId) || runId <= 0) {

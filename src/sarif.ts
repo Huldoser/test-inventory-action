@@ -84,6 +84,8 @@ export function buildSarif(
 
   const alignedDiffs = diffs.map((diff) => ({
     ...diff,
+    // Shared hooks come from the same reviewed rows as the PR comment.
+    sharedHookWaits: [],
     changes: diff.changes
       .map((change) => alignChangeForSarif(change, wontRun, rewritten))
       .filter((change): change is TestChange => change !== null),
@@ -127,6 +129,16 @@ export function buildSarif(
         });
       }
     }
+  }
+
+  for (const item of sections.fixedWaits) {
+    if (item.sharedHookMs === undefined) continue;
+    results.push({
+      ruleId: 'test-inventory/diff-fixed-wait',
+      level: 'note',
+      message: { text: `${item.name} added or increased shared waits (${item.sharedHookMs}ms).` },
+      locations: [{ physicalLocation: { artifactLocation: { uri: item.file }, region: { startLine: item.line } } }],
+    });
   }
 
   for (const entry of sections.wontRun) {

@@ -39,6 +39,7 @@ describe('the runners and possible test files of a repository', () => {
       'test/jest_results.spec.js':
         "describe('Jest results import', () => {\n  it('reads a failed fill', () => {});\n});\n",
       'docs/examples/cypress_watchlist.cy.js': "describe('watchlist', () => {\n  it('adds a symbol', () => {});\n});\n",
+      'src/orders.test.ts': "// import {test} from 'node:test';\n/* require('bun:test') */",
       'src/importers/jasmine.js': 'export function importJasmineResults(report) {\n  return report.suites;\n}\n',
       'docs/examples/place-order.ts':
         "import { test } from '@playwright/test';\ntest('places a limit order', async () => {});\n",

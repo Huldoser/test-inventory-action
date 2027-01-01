@@ -24,7 +24,10 @@ const REPORT: Report = {
     ineffectiveAssertions: [{ ...test, count: 1 }],
     weakenedAssertions: [{ ...test, weak: 1, specificFrom: 2, specificTo: 1 }],
     unawaitedAssertions: [{ ...test, count: 1 }],
-    fixedWaits: [{ ...test, perTestMs: 250, hasNonLiteral: false }],
+    fixedWaits: [
+      { ...test, perTestMs: 250, hasNonLiteral: false },
+      { ...test, name: 'beforeAll', perTestMs: 0, sharedHookMs: 500, hasNonLiteral: false },
+    ],
     guardrails: [
       {
         kind: 'coverage-lowered',
@@ -84,7 +87,7 @@ describe("the scan's report, as the comment step reads it", () => {
     expect(ineffectiveAssertions).toHaveLength(1);
     expect(weakenedAssertions).toHaveLength(1);
     expect(unawaitedAssertions).toHaveLength(1);
-    expect(fixedWaits).toHaveLength(1);
+    expect(fixedWaits).toHaveLength(2);
     expect(guardrails).toHaveLength(1);
     const { failedOn, ...withoutFailedOn } = REPORT;
     expect(failedOn).toEqual(['wont-run', 'focused', 'ineffective-assertions', 'guardrails']);

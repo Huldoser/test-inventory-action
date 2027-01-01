@@ -53,7 +53,7 @@ export interface Sections {
   /** Tests that added or introduced unawaited async assertions. */
   unawaitedAssertions: (TestRef & { count: number })[];
   /** Tests that added or increased fixed waits or sleeps. */
-  fixedWaits: (TestRef & { perTestMs: number; hasNonLiteral: boolean })[];
+  fixedWaits: (TestRef & { perTestMs: number; sharedHookMs?: number; hasNonLiteral: boolean })[];
   /** Runner config, package.json test script, or CI workflow test guardrails weakened in this pull request. */
   guardrails: SectionGuardrail[];
   copiedBodies: { added: TestRef; existing: TestRef }[];

@@ -1,4 +1,5 @@
-import { existsSync } from 'node:fs';
+import { stripCodeComments } from './comments.ts';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { diffInventories, type Framework, type Inventory, type InventoryDiff, type TestRecord } from 'test-inventory';
 import { detectGuardrails, type GuardrailOptions } from './guardrails.ts';
@@ -45,6 +46,49 @@ export function diffRevisions(base: RevisionScan, head: RevisionScan): Inventory
     const after = head.inventories[framework];
     return diffInventories(before ?? emptyInventory(after as Inventory), after ?? emptyInventory(before as Inventory));
   });
+}
+
+interface HookWait {
+  relativeFilePath: string;
+  lineStart: number;
+  fullName: string;
+  ms: number;
+  hasNonLiteral: boolean;
+}
+
+/** Core 0.21 records only the shared time inherited by each test. Compare the maximum in each
+ * file once, so an unchanged hook does not become a new wait when a child test is added. */
+function sharedByFile(inventory: Inventory | undefined) {
+  const waits = new Map<string, number>();
+  for (const test of inventory?.tests ?? []) {
+    const file = test.relativeFilePath;
+    waits.set(file, Math.max(waits.get(file) ?? 0, test.fixedWaits?.sharedHookMs ?? 0));
+  }
+  return waits;
+}
+
+export function sharedIncreases(
+  diff: InventoryDiff & { sharedHookWaits?: HookWait[] },
+  base: RevisionScan,
+  head: RevisionScan,
+): HookWait[] {
+  if (diff.sharedHookWaits) return diff.sharedHookWaits;
+  const before = sharedByFile(base.inventories[diff.framework]);
+  const hooks: HookWait[] = [];
+  for (const [file, ms] of sharedByFile(head.inventories[diff.framework])) {
+    if (ms <= (before.get(file) ?? 0)) continue;
+    const code = stripCodeComments(readFileSync(path.join(head.root, file), 'utf8'));
+    const locations = [...code.matchAll(/\b(beforeAll|afterAll|aroundAll|before|after)\s*\(/g)];
+    const single = locations.length === 1 ? locations[0] : null;
+    hooks.push({
+      relativeFilePath: file,
+      ms,
+      hasNonLiteral: false,
+      fullName: single ? single[1] : 'Shared hooks',
+      lineStart: single ? code.slice(0, single.index).split('\n').length : 1,
+    });
+  }
+  return hooks;
 }
 
 /** The turned-off tests as rows: one for each describe that turns off two or more of them, one for each other test. */
@@ -181,6 +225,18 @@ export function compareRevisions(
   let weakenedElsewhere = 0;
   const diffs = diffRevisions(base, head);
   for (const diff of diffs) {
+    for (const hook of sharedIncreases(diff, base, head)) {
+      const file = hook.relativeFilePath;
+      if (!wontRun.has(file) && !FIXTURE_PATH.test(file))
+        sections.fixedWaits.push({
+          file,
+          line: hook.lineStart,
+          name: hook.fullName,
+          perTestMs: 0,
+          sharedHookMs: hook.ms,
+          hasNonLiteral: hook.hasNonLiteral,
+        });
+    }
     const beforeTests = base.inventories[diff.framework]?.tests ?? [];
     const afterTests = head.inventories[diff.framework]?.tests ?? [];
     const previousBodies = new Map(beforeTests.map((test) => [test.id, test.bodyHash]));

@@ -142,12 +142,8 @@ export function buildAnnotations(sections: Sections, head: RevisionScan, failedO
     }
   }
   for (const item of sections.fixedWaits) {
-    const wait =
-      item.perTestMs > 0 && item.hasNonLiteral
-        ? `${item.perTestMs}ms + dynamic`
-        : item.hasNonLiteral
-          ? 'dynamic'
-          : `${item.perTestMs}ms`;
+    const ms = item.sharedHookMs ?? item.perTestMs;
+    const wait = ms > 0 && item.hasNonLiteral ? `${ms}ms + dynamic` : item.hasNonLiteral ? 'dynamic' : `${ms}ms`;
     candidates.push({
       level: levelOf('fixed-waits'),
       file: item.file,
