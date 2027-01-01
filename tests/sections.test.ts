@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { discover } from '../src/discover.ts';
 import { scanRevision } from '../src/scan.ts';
-import { compareRevisions, isQuiet, sectionsOf } from '../src/sections.ts';
+import { buildSarif } from '../src/sarif.ts';
+import { diffRevisions, sharedIncreases, compareRevisions, isQuiet, sectionsOf } from '../src/sections.ts';
 import { folder, VITEST_PACKAGE, write } from './project.ts';
 
 const CONFIG = "export default { test: { include: ['tests/**/*.test.ts'] } };\n";
@@ -493,6 +494,32 @@ describe("a pull request's test changes, by section", () => {
     expect(sections.assertsNothing).toEqual([]);
   });
 
+  it('reports an increased shared wait once at its hook, independent of new tests', async () => {
+    const file = 'tests/orders.test.ts';
+    const code = (ms: number) =>
+      `import { beforeAll, it } from 'vitest';\nbeforeAll(async()=>{await new Promise(resolve=>setTimeout(resolve,${ms}));});\nit('matches the bid',()=>{});\nit('matches the ask',()=>{});`;
+    const files = { 'package.json': VITEST_PACKAGE, 'vitest.config.ts': CONFIG, [file]: code(50) };
+    const [base, head] = await scans(files, { [file]: code(500) });
+    const sections = sectionsOf(base, head, [file]);
+    expect(sections.fixedWaits).toEqual([
+      { file, line: 2, name: 'beforeAll', perTestMs: 0, sharedHookMs: 500, hasNonLiteral: false },
+    ]);
+    expect(
+      buildSarif(base, head, sections, '0.21.0').runs[0].results.filter((r) => r.ruleId.endsWith('fixed-wait')),
+    ).toHaveLength(1);
+    expect(
+      (await compare(files, { [file]: code(50) + "\nit('matches a limit order',()=>{});" }, [file])).fixedWaits,
+    ).toEqual([]);
+    const ignored = 'tests/fixtures/quotes.test.ts';
+    expect((await compare(files, { [ignored]: code(500) }, [ignored])).fixedWaits).toEqual([]);
+    const [diff] = diffRevisions(base, head);
+    expect(sharedIncreases({ ...diff, sharedHookWaits: [] }, base, head)).toEqual([]);
+    const both = code(500) + '\nbeforeAll(()=>{});';
+    const [multiBase, multiHead] = await scans(files, { [file]: both });
+    const legacy = { ...diffRevisions(multiBase, multiHead)[0] };
+    Reflect.deleteProperty(legacy, 'sharedHookWaits');
+    expect(sharedIncreases(legacy, multiBase, multiHead)).toMatchObject([{ fullName: 'Shared hooks' }]);
+  });
   it('reports added and increased fixed waits (literal and dynamic)', async () => {
     const file = 'tests/orders/waits.test.ts';
     const before = [

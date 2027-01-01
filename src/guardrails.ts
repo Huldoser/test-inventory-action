@@ -1,3 +1,5 @@
+import { stripCodeComments } from './comments.ts';
+export { stripCodeComments };
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { InventoryDiff } from 'test-inventory';
@@ -36,17 +38,6 @@ const REASON_LIMIT = 200;
 
 /** The deepest setting read and the longest key kept, so that a config can't make the scan run out of memory. */
 const [DEPTH_LIMIT, KEY_LIMIT] = [12, 200];
-
-/**
- * Removes comments from JavaScript or JSON source, with every string and line break kept. The end of
- * a string is optional here and below, so that a source full of unmatched quotes is still read only once.
- */
-export function stripCodeComments(source: string): string {
-  return source.replace(
-    /"(?:\\[^]|[^"\\\n])*"?|'(?:\\[^]|[^'\\\n])*'?|`(?:\\[^]|[^`\\])*`?|\/\/[^\n]*|\/\*[^]*?(?:\*\/|$)/g,
-    (match) => (match.startsWith('/') ? match.replace(/[^\n]+/g, '') : match),
-  );
-}
 
 /** A setting as the config writes it: its value's source and its line. */
 interface Setting {
@@ -171,6 +162,28 @@ const matching = (config: Config, name: RegExp): [string, Setting[]][] =>
 /** Coverage thresholds by where they apply, as in `global.lines`; null for one the text doesn't give as a number. */
 function thresholdsOf({ runner, settings }: Config): Map<string, { value: number | null; line: number }> {
   const thresholds = new Map<string, { value: number | null; line: number }>();
+  if (runner === 'bunfig') {
+    const threshold = settings.get('test.coverageThreshold')?.[0];
+    const reporter = settings.get('test.coverageReporter')?.[0].value;
+    if (
+      !threshold ||
+      settings.get('test.coverage')?.[0].value !== 'true' ||
+      (reporter && !/['"]text['"]/.test(reporter))
+    )
+      return thresholds;
+    const { value, line } = threshold;
+    const add = (metric: string, ratio: string) => {
+      if (/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(ratio))
+        thresholds.set(metric, { value: Number((Number(ratio) * 100).toPrecision(15)), line });
+    };
+    if (value.startsWith('{') && value.endsWith('}')) {
+      for (const entry of value.slice(1, -1).split(',')) {
+        const pair = /^\s*(lines|functions)\s*=\s*(\S+)\s*$/.exec(entry);
+        if (pair) add(pair[1], pair[2]);
+      }
+    } else add('overall', value);
+    return thresholds;
+  }
   for (const [key, entries] of settings) {
     const parts = key.split('.');
     const at = parts.findIndex((part) => part === 'thresholds' || part === 'coverageThreshold');
@@ -238,6 +251,8 @@ function compareConfig(file: string, was: Config, now: Config | undefined, other
   const unread = now !== undefined && after.size === 0 && /\b(?:thresholds|coverageThreshold)\b/.test(now.text);
   for (const [name, { value: old }] of before) {
     if (old === null) continue;
+    const label = (value: number) =>
+      value < 0 ? `${-value} uncovered` : was.runner === 'bunfig' ? `${value}%` : String(value);
     const found = after.get(name);
     if (found) {
       // Below zero, Jest and Vitest count the uncovered lines allowed, which doesn't compare with a percentage.
@@ -246,16 +261,17 @@ function compareConfig(file: string, was: Config, now: Config | undefined, other
           'coverage-lowered',
           file,
           found.line,
-          `Lowered the ${name} coverage threshold from ${old} to ${found.value}`,
+          `Lowered the ${name} coverage threshold from ${label(old)} to ${label(found.value)}`,
         );
       continue;
     }
+    if (was.runner === 'bunfig') continue;
     const moved =
       [...others, now].some((config) => config?.runner === 'package' && THRESHOLD_FLAG.test(config.text)) ||
       elsewhere.some((config) => config.has(name) && (config.get(name)?.value ?? old) >= old);
     if (mayInherit || unread || moved) continue;
     const line = now ? lineOf(now.text, /\b(?:thresholds|coverageThreshold|coverage)\b/) : 0;
-    push('coverage-lowered', file, line, `Removed the ${name} coverage threshold of ${old}`);
+    push('coverage-lowered', file, line, `Removed the ${name} coverage threshold of ${label(old)}`);
   }
   if (!now) return;
 

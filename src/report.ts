@@ -159,7 +159,9 @@ export function parseReport(value: unknown): Report {
         const item = object(entry, at);
         const hasNonLiteral =
           typeof item.hasNonLiteral === 'boolean' ? item.hasNonLiteral : invalid(`${at}.hasNonLiteral`);
-        return { ...testRef(entry, at), perTestMs: count(item.perTestMs, `${at}.perTestMs`), hasNonLiteral };
+        const shared =
+          item.sharedHookMs === undefined ? {} : { sharedHookMs: count(item.sharedHookMs, `${at}.sharedHookMs`) };
+        return { ...testRef(entry, at), ...shared, perTestMs: count(item.perTestMs, `${at}.perTestMs`), hasNonLiteral };
       }),
       guardrails: array(sections.guardrails === undefined ? [] : sections.guardrails, 'guardrails', (entry, at) => {
         const item = object(entry, at);

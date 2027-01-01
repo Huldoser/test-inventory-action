@@ -411,19 +411,19 @@ export function renderReport(
   }
   if (sections.fixedWaits.length > 0) {
     const waitLabel = (item: Sections['fixedWaits'][number]) =>
-      item.perTestMs > 0 && item.hasNonLiteral
-        ? `${item.perTestMs}ms + dynamic`
+      (item.sharedHookMs ?? item.perTestMs) > 0 && item.hasNonLiteral
+        ? `${item.sharedHookMs ?? item.perTestMs}ms + dynamic`
         : item.hasNonLiteral
           ? 'dynamic'
-          : `${item.perTestMs}ms`;
+          : `${item.sharedHookMs ?? item.perTestMs}ms`;
     section(
       'Fixed waits',
-      plural(sections.fixedWaits.length, 'test'),
-      'Tests introducing or increasing hardcoded sleeps/waits (such as `page.waitForTimeout(ms)`, `cy.wait(ms)`, `browser.pause(ms)`, `Bun.sleep(ms)` or `setTimeout` sleeps). Prefer waiting on an assertion or condition.',
+      plural(sections.fixedWaits.length, 'location'),
+      'Tests and shared hooks introducing or increasing hardcoded sleeps/waits (such as `page.waitForTimeout(ms)`, `cy.wait(ms)`, `browser.pause(ms)`, `Bun.sleep(ms)` or `setTimeout` sleeps). Prefer waiting on an assertion or condition.',
       'reference/output#tests',
     );
     rowsOf(
-      ['Test', 'Location', 'Wait'],
+      ['Test or hook', 'Location', 'Wait'],
       sections.fixedWaits.map((item) => [text(item.name), atHead(item), waitLabel(item)]),
       ['---', '---', '--:'],
     );

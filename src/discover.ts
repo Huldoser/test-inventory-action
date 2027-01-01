@@ -1,3 +1,4 @@
+import { stripCodeComments } from './comments.ts';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { discoverRunners, type Framework } from 'test-inventory';
@@ -104,7 +105,8 @@ export function discover(
   testPackages: readonly string[] = [],
   ignore: readonly string[] = [],
 ): Discovery {
-  const declared = new Set<Framework>(discoverRunners({ root, ignore: ignoredGlobs(ignore) }));
+  const options = { root, ignore: ignoredGlobs(ignore), declaredOnly: true };
+  const declared = new Set<Framework>(discoverRunners(options));
   const imports = new Set<Framework>();
   const customPackages = new Set(testPackages);
   const isIgnored = ignoreMatcher(ignore);
@@ -121,7 +123,7 @@ export function discover(
       }
       if (!item.isFile() || !SOURCE.test(item.name)) continue;
       const code = readFileSync(file, 'utf8');
-      const specifiers = [...code.matchAll(IMPORTS)].map((match) => match[1]);
+      const specifiers = [...stripCodeComments(code).matchAll(IMPORTS)].map((match) => match[1]);
       const imported = specifiers.flatMap((specifier) => RUNNER_IMPORTS.get(specifier) ?? []);
       for (const runner of imported) if (runner === 'node' || runner === 'bun') imports.add(runner);
       const importsCustom = customPackages.size > 0 && specifiers.some((specifier) => customPackages.has(specifier));
